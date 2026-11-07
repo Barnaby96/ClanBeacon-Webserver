@@ -293,7 +293,8 @@ def expected_simulated_count(baseline):
 def test_existing_100_activations_unchanged(baseline):
     result = baseline[3].validate_reviews()
 
-    assert len(result) == len(baseline[1]["reviews"])
+    assert len(baseline[1]["reviews"]) == 135
+    assert len(result) == 138
 
     unresolved_by_id = dict(result)
     activated = [
@@ -747,5 +748,5 @@ def test_elemental_bypass_condition_temple_of_ikov_preserved(
 
     result = validator.validate_reviews()
 
-    assert len(result) == 135
+    assert len(result) == 138
     assert dict(result)["temple_of_ikov"] == 0

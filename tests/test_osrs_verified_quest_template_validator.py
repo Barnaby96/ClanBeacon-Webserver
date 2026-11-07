@@ -504,7 +504,7 @@ def test_troll_agility_condition_remains_blocked(baseline):
 def test_live_ledger_remains_valid_and_unactivated(baseline):
     result = baseline[3].validate_reviews()
 
-    assert len(result) == 135
+    assert len(result) == 138
 
     by_id = {
         item["quest_id"]: item

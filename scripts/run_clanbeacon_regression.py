@@ -14,7 +14,7 @@ PROTECTED = {
     "utils/osrs_quest_data.py":
         "238362f39d12381d84e54411f3b923cb9f0a229337932e8fc1e155d8a331d851",
     "data/osrs_requirement_reviews_v1.json":
-        "b2bf915d50d854fb46e28839cfbac0a1735c41441990d0beab7a199716496bd6",
+        "1d5c21b82c367579c6431895490e5c672b2d247994114c078434344caa59af21",
 }
 
 # Each group executes in its own Python process.
@@ -198,7 +198,7 @@ def main():
     selection.add_argument(
         "--osrs-only",
         action="store_true",
-        help="Run only the 1,057 OSRS tests.",
+        help="Run only the 1,118 OSRS tests.",
     )
 
     args = parser.parse_args()
@@ -211,9 +211,9 @@ def main():
 
     print("=== CLANBEACON REGRESSION RUNNER ===", flush=True)
     print("Repository:", ROOT, flush=True)
-    print("OSRS: 66 modules / 1,057 tests", flush=True)
+    print("OSRS: 66 modules / 1,118 tests", flush=True)
     print("Other: 50 modules / 688 tests", flush=True)
-    print("Expected total: 1,745 tests", flush=True)
+    print("Expected total: 1,806 tests", flush=True)
     print("Protected source fingerprints: PASS", flush=True)
 
     if args.check:
@@ -238,7 +238,7 @@ def main():
             "OSRS",
             ROOT,
             [str(path.relative_to(ROOT)) for path in osrs],
-            1057,
+            1118,
         ),
         (
             "OTHER CLANBEACON",

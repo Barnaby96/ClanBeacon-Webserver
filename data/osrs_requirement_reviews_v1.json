@@ -7985,6 +7985,192 @@
         "approved_at_utc": "2026-11-03T18:09:14Z",
         "decision_notes": "The ClanBeacon organiser explicitly authorised requirements-review approval of all 17 remaining pending reviews in Step 279.5. This approval has REQUIREMENTS_REVIEW_ONLY scope. All documented skill requirements, prerequisites, verified exceptions, practical conditions, alternative routes, conditional requirements and planning assumptions remain applicable. Approval does not establish independently verified player eligibility or authorise quest import, activation, deployment or other catalogue changes. Creature of Fenkenstrain remains an approved but non-curated prerequisite. No import is authorised."
       }
+    },
+    {
+      "quest_id": "elemental_workshop_ii",
+      "wiki_revision": 15271178,
+      "review_status": "APPROVED",
+      "activation_status": "NOT_ACTIVATED",
+      "existing_curated_record": false,
+      "proposed_direct_skill_requirements": {
+        "magic": 20,
+        "smithing": 30
+      },
+      "proposed_direct_prerequisite_quest_ids": [
+        "elemental_workshop_i"
+      ],
+      "reviewer_evidence_refs": [
+        "https://oldschool.runescape.wiki/w/Elemental_Workshop_II",
+        "https://oldschool.runescape.wiki/w/Quests/Requirements_by_quest"
+      ],
+      "review_notes": "Phase 4 initial intake. Direct requirements copied from frozen proposal observations. Independent source verification and all special findings remain unresolved. No requirements approval, player eligibility decision, catalogue activation or deployment is authorised. Step 280.179: Independent published OSRS Wiki evidence cross-checked against frozen requirements. General source verification resolved. Magic and Smithing start-status flags remain unknown and unresolved. No approval, player eligibility decision or activation authorised. Step 280.183: Unknown quest-start flags handled using the established approved Regicide precedent. Both boostable skill thresholds remain requirements for completed-quest access. The actual start conditions remain unknown and are not claimed as verified. The review finding is resolved as a documentation and policy decision only. No approval, independent player eligibility determination or activation authorised.",
+      "review_findings": [
+        {
+          "code": "INDEPENDENT_SOURCE_VERIFICATION",
+          "source_line": 1,
+          "detail": "Independently verify the complete published OSRS Wiki requirements against the frozen revision. Include skills, boostability, direct and inherited prerequisites, quest points, alternatives, contextual requirements and practical restrictions where applicable.",
+          "status": "RESOLVED",
+          "resolution": "Independent published OSRS Wiki evidence confirms 20 boostable Magic, 30 boostable Smithing and completion of Elemental Workshop I as the direct requirements. No additional direct Quest Point requirement is listed. Combat level 15 is recommended, not mandatory. Two level 35 Earth elementals are encountered if the required elemental metal bars are not already available. The Wiki explicitly marks the start requirement status of both skills as unknown; that issue remains unresolved in the separate QUEST_START_FLAGS_REQUIRE_REVIEW finding.",
+          "resolution_evidence_refs": [
+            "https://oldschool.runescape.wiki/w/Elemental_Workshop_II",
+            "https://oldschool.runescape.wiki/w/Quests/Requirements_by_quest"
+          ]
+        },
+        {
+          "code": "QUEST_START_FLAGS_REQUIRE_REVIEW",
+          "source_line": 1,
+          "detail": "Determine whether the 20 Magic and 30 Smithing requirements must be met before starting the quest. Both frozen Questreqstart flags are unspecified.",
+          "status": "RESOLVED",
+          "resolution": "The frozen OSRS Wiki revision does not specify whether 20 Magic or 30 Smithing must be met before starting Elemental Workshop II. Preserve both unknown start flags. Retain both boostable numeric requirements when assessing access to the completed quest, together with completion of Elemental Workshop I. Do not infer that either skill is required to start, or that either can be bypassed. This resolves the review-handling decision by documenting the uncertainty, following the existing approved Regicide precedent; it does not independently establish quest-start eligibility.",
+          "resolution_evidence_refs": [
+            "https://oldschool.runescape.wiki/w/Elemental_Workshop_II",
+            "https://oldschool.runescape.wiki/w/Quests/Requirements_by_quest"
+          ]
+        }
+      ],
+      "approval": {
+        "scope": "REQUIREMENTS_REVIEW_ONLY",
+        "wiki_revision": 15271178,
+        "approved_by": "ClanBeacon organiser (explicit approval in ChatGPT)",
+        "approved_at_utc": "2026-11-06T17:03:09Z",
+        "decision_notes": "The ClanBeacon organiser explicitly approved the requirements reviews for Elemental Workshop II, Mourning's End Part II and The Fremennik Isles in Step 280.185. Approval scope is REQUIREMENTS_REVIEW_ONLY. All documented requirements, prerequisite chains, boostability, practical conditions and planning assumptions remain applicable. Elemental Workshop II's actual quest-start skill timing remains unknown. The Fremennik Isles' combat and item-acquisition conditions are not independently measured player eligibility. This approval does not establish verified player eligibility or authorise quest import, catalogue activation, database changes, deployment, Git staging, commit or push."
+      }
+    },
+    {
+      "quest_id": "mournings_end_part_ii",
+      "wiki_revision": 15351344,
+      "review_status": "APPROVED",
+      "activation_status": "NOT_ACTIVATED",
+      "existing_curated_record": false,
+      "proposed_direct_skill_requirements": {},
+      "proposed_direct_prerequisite_quest_ids": [
+        "mournings_end_part_i"
+      ],
+      "reviewer_evidence_refs": [
+        "https://oldschool.runescape.wiki/w/Mourning%27s_End_Part_II",
+        "https://oldschool.runescape.wiki/w/Quests/Requirements_by_quest"
+      ],
+      "review_notes": "Phase 4 initial intake. Direct requirements copied from frozen proposal observations. Independent source verification and all special findings remain unresolved. No requirements approval, player eligibility decision, catalogue activation or deployment is authorised. Step 280.180: Published OSRS Wiki evidence independently cross-checked against the frozen requirements. Both findings resolved. All inherited quest requirements and practical Death Altar conditions remain applicable. Recommended levels and optional diary requirements must not become mandatory direct requirements. No approval, eligibility decision or activation authorised.",
+      "review_findings": [
+        {
+          "code": "INDEPENDENT_SOURCE_VERIFICATION",
+          "source_line": 1,
+          "detail": "Independently verify the complete published OSRS Wiki requirements against the frozen revision. Include skills, boostability, direct and inherited prerequisites, quest points, alternatives, contextual requirements and practical restrictions where applicable.",
+          "status": "RESOLVED",
+          "resolution": "Published OSRS Wiki requirements confirm completion of Mourning's End Part I as the only direct quest prerequisite. No additional direct skill or Quest Point requirement is listed. The recommended 75+ Agility, 43+ Prayer and 65+ Combat are not mandatory level requirements. The optional 65 Runecraft diary activity must not become a quest requirement. Access to the Death Altar involves an appropriate talisman or tiara, or an exchange of 50 items; these remain practical, non-skill planning conditions.",
+          "resolution_evidence_refs": [
+            "https://oldschool.runescape.wiki/w/Mourning%27s_End_Part_II",
+            "https://oldschool.runescape.wiki/w/Quests/Requirements_by_quest"
+          ]
+        },
+        {
+          "code": "INHERITED_PREREQUISITE_CHAIN_REVIEW",
+          "source_line": 2,
+          "detail": "Verify that Mourning's End Part I is the only direct prerequisite and that its eight nested prerequisite lines remain inherited rather than being duplicated as direct requirements.",
+          "status": "RESOLVED",
+          "resolution": "The nested entries for Roving Elves, Regicide, Underground Pass, Biohazard, Plague City, Waterfall Quest, Big Chompy Bird Hunting and Sheep Herder are inherited through Mourning's End Part I. The eight nested lines are not independent direct prerequisites of Mourning's End Part II.",
+          "resolution_evidence_refs": [
+            "https://oldschool.runescape.wiki/w/Mourning%27s_End_Part_II",
+            "https://oldschool.runescape.wiki/w/Quests/Requirements_by_quest"
+          ]
+        }
+      ],
+      "approval": {
+        "scope": "REQUIREMENTS_REVIEW_ONLY",
+        "wiki_revision": 15351344,
+        "approved_by": "ClanBeacon organiser (explicit approval in ChatGPT)",
+        "approved_at_utc": "2026-11-06T17:03:09Z",
+        "decision_notes": "The ClanBeacon organiser explicitly approved the requirements reviews for Elemental Workshop II, Mourning's End Part II and The Fremennik Isles in Step 280.185. Approval scope is REQUIREMENTS_REVIEW_ONLY. All documented requirements, prerequisite chains, boostability, practical conditions and planning assumptions remain applicable. Elemental Workshop II's actual quest-start skill timing remains unknown. The Fremennik Isles' combat and item-acquisition conditions are not independently measured player eligibility. This approval does not establish verified player eligibility or authorise quest import, catalogue activation, database changes, deployment, Git staging, commit or push."
+      }
+    },
+    {
+      "quest_id": "the_fremennik_isles",
+      "wiki_revision": 15380442,
+      "review_status": "APPROVED",
+      "activation_status": "NOT_ACTIVATED",
+      "existing_curated_record": false,
+      "proposed_direct_skill_requirements": {
+        "construction": 20
+      },
+      "proposed_direct_prerequisite_quest_ids": [
+        "the_fremennik_trials"
+      ],
+      "reviewer_evidence_refs": [
+        "https://oldschool.runescape.wiki/w/The_Fremennik_Isles",
+        "https://oldschool.runescape.wiki/w/Quests/Requirements_by_quest"
+      ],
+      "review_notes": "Phase 4 initial intake. Direct requirements copied from frozen proposal observations. Independent source verification and all special findings remain unresolved. No requirements approval, player eligibility decision, catalogue activation or deployment is authorised. Step 280.181: Published OSRS Wiki evidence independently compared with frozen requirements. All three review findings resolved. Construction is a boostable later-stage requirement. Combat and item-acquisition conditions remain planning assumptions rather than measured eligibility. No requirements approval, player eligibility decision or catalogue activation authorised. Step 280.196: Under the organiser's separate explicit Step 280.194 authorisation, a source-locked conditional Construction annotation and resolved finding were added. Level 20 Construction remains a boostable completion requirement, not a quest-start requirement or bypass. Combat and equipment restrictions remain unmeasured. The existing requirements-review approval is preserved. No catalogue import, activation, deployment, database change, Git commit or push is authorised.",
+      "review_findings": [
+        {
+          "code": "INDEPENDENT_SOURCE_VERIFICATION",
+          "source_line": 1,
+          "detail": "Independently verify the complete published OSRS Wiki requirements against the frozen revision. Include skills, boostability, direct and inherited prerequisites, quest points, alternatives, contextual requirements and practical restrictions where applicable.",
+          "status": "RESOLVED",
+          "resolution": "Independent published OSRS Wiki evidence agrees with the frozen requirements: The Fremennik Trials is the direct quest prerequisite; 20 Construction is boostable and not required to start. Completion requires fighting ten ice trolls and the level 122 Ice Troll King. No additional direct Quest Point requirement is listed. Recommended Combat, Prayer and optional Agility levels must not be treated as mandatory direct requirements. Equipment and item-acquisition conditions remain practical planning considerations.",
+          "resolution_evidence_refs": [
+            "https://oldschool.runescape.wiki/w/The_Fremennik_Isles",
+            "https://oldschool.runescape.wiki/w/Quests/Requirements_by_quest"
+          ]
+        },
+        {
+          "code": "CONTEXTUAL_SKILL_REQUIREMENT_REVIEW",
+          "source_line": 2,
+          "detail": "Independently verify that 20 Construction is boostable and needed later to repair bridges, rather than being mandatory to start the quest.",
+          "status": "RESOLVED",
+          "resolution": "Level 20 Construction is needed later when repairing the two bridges. It is boostable and explicitly marked as not required to start the quest. The threshold is retained as a completion requirement, not removed or treated as an initial access gate. Split logs can be obtained from other players by accounts allowed to trade; 56 Woodcutting is therefore not a universal additional quest requirement. Restricted accounts may need separate acquisition planning.",
+          "resolution_evidence_refs": [
+            "https://oldschool.runescape.wiki/w/The_Fremennik_Isles",
+            "https://oldschool.runescape.wiki/w/Quests/Requirements_by_quest"
+          ]
+        },
+        {
+          "code": "PRACTICAL_COMBAT_REQUIREMENT_REVIEW",
+          "source_line": 3,
+          "detail": "Review the level 122 Troll King and ten ice troll encounters. Preserve practical combat conditions without inventing a minimum combat level.",
+          "status": "RESOLVED",
+          "resolution": "Quest completion requires ten ice troll kills in a multicombat encounter and defeating the level 122 Ice Troll King. No mandatory player Combat level is specified. Neitiznot shield and yak-hide armour acquisition, combat supplies and account-specific 56 Woodcutting or 46 Crafting considerations remain practical restrictions. They must not be converted into universal direct skill thresholds or claimed as independently measurable combat readiness.",
+          "resolution_evidence_refs": [
+            "https://oldschool.runescape.wiki/w/The_Fremennik_Isles",
+            "https://oldschool.runescape.wiki/w/Quests/Requirements_by_quest"
+          ]
+        },
+        {
+          "code": "VERIFIED_CONDITIONAL_SKILL_ANNOTATION",
+          "source_line": 2,
+          "detail": "Verify that the Construction footnote describes a mandatory later-stage bridge repair requirement, not an optional skill level or accessible bypass.",
+          "status": "RESOLVED",
+          "resolution": "20 Construction remains mandatory for completing The Fremennik Isles and is boostable. It is not required to start the quest; it is needed later to repair the bridges. This annotation does not provide a skill bypass. Mandatory combat encounters and practical equipment conditions remain documented but are not independently measured player eligibility.",
+          "resolution_evidence_refs": [
+            "https://oldschool.runescape.wiki/w/The_Fremennik_Isles"
+          ]
+        }
+      ],
+      "approval": {
+        "scope": "REQUIREMENTS_REVIEW_ONLY",
+        "wiki_revision": 15380442,
+        "approved_by": "ClanBeacon organiser (explicit approval in ChatGPT)",
+        "approved_at_utc": "2026-11-06T17:03:09Z",
+        "decision_notes": "The ClanBeacon organiser explicitly approved the requirements reviews for Elemental Workshop II, Mourning's End Part II and The Fremennik Isles in Step 280.185. Approval scope is REQUIREMENTS_REVIEW_ONLY. All documented requirements, prerequisite chains, boostability, practical conditions and planning assumptions remain applicable. Elemental Workshop II's actual quest-start skill timing remains unknown. The Fremennik Isles' combat and item-acquisition conditions are not independently measured player eligibility. This approval does not establish verified player eligibility or authorise quest import, catalogue activation, database changes, deployment, Git staging, commit or push."
+      },
+      "verified_conditional_skill_annotations": [
+        {
+          "quest_id": "the_fremennik_isles",
+          "wiki_revision": 15380442,
+          "source_line": 2,
+          "source_text": "*{{SCP|Construction|20|link=yes}} {{Boostable|yes}}  {{Questreqstart|no}} <ref>Only required to fix the bridges later in the quest.</ref>",
+          "source_wikitext_sha256": "c5917ec8a9e528bd531fd6eebacaf210d76ff5305d7ef0113e7fb9a89c001dcc",
+          "skill": "construction",
+          "source_level": 20,
+          "source_boostability": "yes",
+          "condition_kind": "CONTEXTUAL_REVIEW",
+          "annotation_kind": "LATER_STAGE_BRIDGE_REPAIR",
+          "verified_interpretation": "20 Construction remains mandatory for completing The Fremennik Isles and is boostable. It is not required to start the quest; it is needed later to repair the bridges. This annotation does not provide a skill bypass. Mandatory combat encounters and practical equipment conditions remain documented but are not independently measured player eligibility.",
+          "verification_decision": "VERIFIED_CONDITIONAL_SKILL_ANNOTATION",
+          "evidence_refs": [
+            "https://oldschool.runescape.wiki/w/The_Fremennik_Isles"
+          ]
+        }
+      ]
     }
   ]
 }

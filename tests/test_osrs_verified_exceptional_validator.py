@@ -287,7 +287,7 @@ def validate_temporary_records(tmp_path, records):
 
     assert isinstance(original_document, dict)
     assert "reviews" in original_document
-    assert len(original_document["reviews"]) == 135
+    assert len(original_document["reviews"]) == 138
     assert len(records) == 135
 
     original_document["reviews"] = records

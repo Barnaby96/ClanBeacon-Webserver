@@ -344,11 +344,105 @@ def load_staged_quest_requirements():
         for record in current_records
     }
 
+    # Preserve the historical 135-review inventory while
+    # recognising the three independently approved, inactive
+    # Phase 4 reviews. No additional review IDs are permitted.
+    phase4_specs = {
+        "elemental_workshop_ii": (
+            15271178,
+            {"magic": 20, "smithing": 30},
+            ["elemental_workshop_i"],
+        ),
+        "mournings_end_part_ii": (
+            15351344,
+            {},
+            ["mournings_end_part_i"],
+        ),
+        "the_fremennik_isles": (
+            15380442,
+            {"construction": 20},
+            ["the_fremennik_trials"],
+        ),
+    }
+
+    # Full-record fingerprints for the three approved,
+    # inactive Phase 4 reviews. Any evidence amendment
+    # requires separate verification and explicit approval.
+    phase4_record_sha256 = {
+        "elemental_workshop_ii": (
+            "ef27bbfbde2f3ae58a005e1b94566"
+            "f0787b28c811f76abf4f59f80119391c1d4"
+        ),
+        "mournings_end_part_ii": (
+            "fbeb515bc204bffe92d4b72c2c50"
+            "aa362c83e2130258e3cc2197fd8b7418a47e"
+        ),
+        "the_fremennik_isles": (
+            "e61de2a8086f14ca77e9026b60c"
+            "708935718fcc59781630d1be609c8578326b6"
+        ),
+    }
+
+    historical_ids = set(reviews)
+    current_ids = set(current_reviews)
+    additional_ids = current_ids - historical_ids
+
     _require(
-        len(current_records) == len(current_reviews) == 135
-        and set(current_reviews) == set(reviews),
+        len(current_records) == len(current_reviews)
+        and historical_ids.issubset(current_ids)
+        and additional_ids in (
+            set(),
+            set(phase4_specs),
+        ),
         "Current review inventory differs from historical evidence",
     )
+
+    for quest_id in additional_ids:
+        current = current_reviews[quest_id]
+        revision, skills, prerequisites = phase4_specs[quest_id]
+        proposal = proposals[quest_id]
+        approval = current.get("approval")
+
+        _require(
+            current.get("review_status") == "APPROVED"
+            and current.get("activation_status") == "NOT_ACTIVATED"
+            and current.get("existing_curated_record") is False
+            and "activation" not in current
+            and quest_id not in live_ids
+            and current.get("wiki_revision") == revision
+            and proposal["wiki_revision"] == revision
+            and current.get("proposed_direct_skill_requirements")
+                == skills
+            and current.get(
+                "proposed_direct_prerequisite_quest_ids"
+            ) == prerequisites
+            and isinstance(approval, dict)
+            and approval.get("scope")
+                == "REQUIREMENTS_REVIEW_ONLY"
+            and approval.get("wiki_revision") == revision
+            and isinstance(current.get("review_findings"), list)
+            and bool(current["review_findings"])
+            and all(
+                finding.get("status") == "RESOLVED"
+                for finding in current["review_findings"]
+            ),
+            f"Invalid additional Phase 4 review: {quest_id}",
+        )
+
+
+        canonical_review = json.dumps(
+            current,
+            sort_keys=True,
+            separators=(",", ":"),
+            ensure_ascii=False,
+            allow_nan=False,
+        ).encode("utf-8")
+
+        _require(
+            hashlib.sha256(canonical_review).hexdigest()
+            == phase4_record_sha256[quest_id],
+            f"Phase 4 review evidence fingerprint mismatch: {quest_id}",
+        )
 
     historical_activated = {
         quest_id

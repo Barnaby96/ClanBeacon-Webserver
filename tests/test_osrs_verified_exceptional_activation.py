@@ -664,7 +664,7 @@ def test_real_review_and_curated_data_remain_unchanged(
         for review in actual_reviews
     }
 
-    assert len(actual_reviews) == len(actual_by_id) == 135
+    assert len(actual_reviews) == len(actual_by_id) == 138
 
     actual_quests = tuple(
         get_curated_quest_requirements()
@@ -714,7 +714,7 @@ def test_real_review_and_curated_data_remain_unchanged(
     assert sum(
         review["activation_status"] == "NOT_ACTIVATED"
         for review in actual_reviews
-    ) == 12 - len(integrated_ids)
+    ) == 12 - len(integrated_ids) + 3
 
     # Every later-phase review must agree with whether
     # its quest has actually joined the catalogue.
