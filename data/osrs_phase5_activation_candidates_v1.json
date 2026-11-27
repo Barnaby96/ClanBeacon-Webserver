@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "purpose": "INACTIVE_CURATED_ACTIVATION_CANDIDATES",
+  "historical_review_ledger_sha256": "bbe8df620bd96afc00c719bbb32a18dc3ed925c66b38efe3f1b639784b2944eb",
+  "historical_review_batches_sha256": "f8901147e7c35a66fd625799d5ae2c61ed61c08217ccba9f85e34abf192863fc",
+  "baseline_curated_count": 148,
+  "candidate_count": 3,
+  "activation_authorisation": "NOT_GRANTED",
+  "activated_quest_ids": [],
+  "candidates": [
+    {
+      "quest_id": "elemental_workshop_ii",
+      "wiki_revision": 15271178,
+      "approved_review_sha256": "ef27bbfbde2f3ae58a005e1b94566f0787b28c811f76abf4f59f80119391c1d4"
+    },
+    {
+      "quest_id": "mournings_end_part_ii",
+      "wiki_revision": 15351344,
+      "approved_review_sha256": "fbeb515bc204bffe92d4b72c2c50aa362c83e2130258e3cc2197fd8b7418a47e"
+    },
+    {
+      "quest_id": "the_fremennik_isles",
+      "wiki_revision": 15380442,
+      "approved_review_sha256": "e61de2a8086f14ca77e9026b60c708935718fcc59781630d1be609c8578326b6"
+    }
+  ]
+}

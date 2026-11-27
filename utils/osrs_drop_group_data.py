@@ -565,6 +565,8 @@ DROP_GROUP_DATA = ({'drop_group_id': '3rd_age_unique',
   'access_notes': ('Requires Quest: Regicide',
                    'Requires Level 92 Slayer; Requires Slayer Task',
                    'Requires Level 85 Slayer: Requires Slayer Task',
+                   'Requires Level 87 Slayer; Requires Level 50 Magic: Requires Slayer '
+                   'Task',
                    'Requires Level 93 Slayer: Requires Slayer Task',
                    'Requires Level 75 Slayer: Requires Slayer Task',
                    'Requires Level 95 Slayer, Requires Slayer Task'),
@@ -1854,8 +1856,9 @@ DROP_GROUP_DATA = ({'drop_group_id': '3rd_age_unique',
   'drop_rates': ('1/200', '1/200 - 1/40'),
   'drop_counting_modes': ('distinct_drops', 'distinct_drops'),
   'drop_quantities': ('1', '1'),
-  'access_notes': ('Requires Quest: Sins of the Father; Requires Level 87 Agility; '
-                   'Requires Level 84 Thieving',
+  'access_notes': ('Requires Quest: Sins of the Father; Grand Hallowed Coffin: (Level '
+                   '87 Agility AND Level 84 Thieving) OR (Level 92 Agility AND Level '
+                   '66 Thieving)',
                    'Requires Quest: Sins of the Father; Requires Level 52 Agility; '
                    'Requires Level 66 Thieving'),
   'notes': (),
@@ -1945,8 +1948,7 @@ DROP_GROUP_DATA = ({'drop_group_id': '3rd_age_unique',
   'drop_counting_modes': ('distinct_drops', 'distinct_drops'),
   'drop_quantities': ('1', '1'),
   'access_notes': ('Requires Level 87 Slayer; Requires Level 50 Magic: Requires Slayer '
-                   'Task',
-                   'Requires Level 93 Slayer: Requires Slayer Task'),
+                   'Task',),
   'notes': (),
   'include_pet': False},
  {'drop_group_id': 'lunar_chest_uniques',
@@ -6562,7 +6564,8 @@ DROP_ROW_DATA = ({'source_ids': ('chambers_of_xeric',),
   'drop_quantity': '1',
   'include_in_unique_group': True,
   'include_pet': False,
-  'access_notes': 'Requires Level 93 Slayer: Requires Slayer Task',
+  'access_notes': 'Requires Level 87 Slayer; Requires Level 50 Magic: Requires Slayer '
+                  'Task',
   'notes': ''},
  {'source_ids': ('thermonuclear_smoke_devil',),
   'source_names': ('Thermonuclear smoke devil',),
@@ -8098,8 +8101,9 @@ DROP_ROW_DATA = ({'source_ids': ('chambers_of_xeric',),
   'drop_quantity': '1',
   'include_in_unique_group': True,
   'include_pet': False,
-  'access_notes': 'Requires Quest: Sins of the Father; Requires Level 87 Agility; '
-                  'Requires Level 84 Thieving',
+  'access_notes': 'Requires Quest: Sins of the Father; Grand Hallowed Coffin: (Level '
+                  '87 Agility AND Level 84 Thieving) OR (Level 92 Agility AND Level 66 '
+                  'Thieving)',
   'notes': ''},
  {'source_ids': ('hallowed_sepulchre',),
   'source_names': ('Hallowed Sepulchre',),

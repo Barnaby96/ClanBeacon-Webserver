@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "purpose": "PHASE6_LOCAL_CURATED_CORRECTIONS_AUTHORISATION",
+  "authorisation_status": "GRANTED",
+  "implementation_status": "AUTHORISED_NOT_APPLIED",
+  "scope": "LOCAL_QUEST_ACCESS_RESOLVER_ONLY",
+  "authorised_by": "ClanBeacon organiser (explicit approval in ChatGPT)",
+  "recorded_at_utc": "2026-11-13T08:08:34Z",
+  "authorised_correction_ids": [
+    "shilo_village",
+    "client_of_kourend",
+    "animal_magnetism"
+  ],
+  "corrections": [
+    {
+      "quest_id": "shilo_village",
+      "wiki_revision": 15350305,
+      "original_review_sha256": "ac3429ea759fe7428442ad5508c7f0c53e155fbe81c3bc1fd1cb1a3f7dcd480c",
+      "historical_review_status": "PENDING",
+      "independent_review_approved": false,
+      "unresolved_finding_codes": [
+        "CURATED_SKILL_REQUIREMENTS_OMITTED"
+      ],
+      "original_direct_skill_requirements": {},
+      "original_direct_skill_boostability": {},
+      "original_direct_prerequisite_quest_ids": [
+        "jungle_potion"
+      ],
+      "corrected_direct_skill_requirements": {
+        "crafting": 20,
+        "agility": 32
+      },
+      "corrected_direct_skill_boostability": {
+        "crafting": "yes",
+        "agility": "yes"
+      },
+      "corrected_direct_prerequisite_quest_ids": [
+        "jungle_potion"
+      ]
+    },
+    {
+      "quest_id": "client_of_kourend",
+      "wiki_revision": 15315592,
+      "original_review_sha256": "51e08d008af7ff8f8df52a733ccf7fb8e4cd4308993d9b944132908d99689c78",
+      "historical_review_status": "PENDING",
+      "independent_review_approved": false,
+      "unresolved_finding_codes": [
+        "CURATED_DIRECT_PREREQUISITE_OMISSION"
+      ],
+      "original_direct_skill_requirements": {},
+      "original_direct_skill_boostability": {},
+      "original_direct_prerequisite_quest_ids": [],
+      "corrected_direct_skill_requirements": {},
+      "corrected_direct_skill_boostability": {},
+      "corrected_direct_prerequisite_quest_ids": [
+        "x_marks_the_spot"
+      ]
+    },
+    {
+      "quest_id": "animal_magnetism",
+      "wiki_revision": 15365722,
+      "original_review_sha256": "9c8ebacf29b61531c0b25da6f05f40fc04b57fa2618e8f7fb9ba9aae9cc81e10",
+      "historical_review_status": "PENDING",
+      "independent_review_approved": true,
+      "unresolved_finding_codes": [],
+      "original_direct_skill_requirements": {
+        "slayer": 18,
+        "crafting": 19,
+        "ranged": 30,
+        "woodcutting": 35
+      },
+      "original_direct_skill_boostability": {},
+      "original_direct_prerequisite_quest_ids": [
+        "ernest_the_chicken",
+        "priest_in_peril",
+        "the_restless_ghost"
+      ],
+      "corrected_direct_skill_requirements": {
+        "slayer": 18,
+        "crafting": 19,
+        "ranged": 30,
+        "woodcutting": 35
+      },
+      "corrected_direct_skill_boostability": {
+        "slayer": "no",
+        "crafting": "no",
+        "ranged": "no",
+        "woodcutting": "no"
+      },
+      "corrected_direct_prerequisite_quest_ids": [
+        "ernest_the_chicken",
+        "priest_in_peril",
+        "the_restless_ghost"
+      ]
+    }
+  ],
+  "correction_inventory_sha256": "3ffc48433c287caffb49fb64a3d5d5f650b5fe9f233a98a553d756f72f21d32f",
+  "protected_source_sha256": {
+    "data/osrs_requirement_proposals_v1.json": "b6ade6c79881550bb6ea58aab7d78833736f3c60395f53640429e04c1141b416",
+    "data/osrs_requirement_reviews_v1.json": "bbe8df620bd96afc00c719bbb32a18dc3ed925c66b38efe3f1b639784b2944eb",
+    "data/osrs_requirement_review_batches_v1.json": "f8901147e7c35a66fd625799d5ae2c61ed61c08217ccba9f85e34abf192863fc",
+    "data/osrs_phase6_review_approval_batch01_v1.json": "8704cca96f58efa8bf994c5b9c16bc405019c2a63c707b4f6de3e7419571d59e",
+    "data/osrs_phase6_review_approval_batch02_v1.json": "b149a86c66ddaff2debe9ba33e045fc7220e3c82f20db08b85276cbfe70506a5",
+    "scripts/validate_osrs_phase6_review_approvals.py": "58ba8d9bb0d9bb976d7ad95382d324b9d8a9704dd55c0fa630b4122d3134a1af",
+    "utils/osrs_quest_data.py": "238362f39d12381d84e54411f3b923cb9f0a229337932e8fc1e155d8a331d851",
+    "utils/osrs_quest_requirements.py": "3b5884ef8ca00fc5dff277c9f5a7b1fea932eca2371572e9efd02d2464eaf2e7",
+    "scripts/osrs_phase5_authorised_catalogue.py": "3400bcd07b023ee44181461ca280ec5a6b7d79d45cf9e26795db4ed1b4f69b42",
+    "utils/osrs_phase5_quest_resolver.py": "b23a3c16f6ad271a4f9fbdde9c856c6a5544abb5ea0f20a92529d108a2fa4b88"
+  },
+  "historical_curated_source_modifications_authorised": false,
+  "historical_review_modifications_authorised": false,
+  "new_quest_activations_authorised": false,
+  "database_modifications_authorised": false,
+  "git_operations_authorised": false,
+  "deployment_authorised": false
+}

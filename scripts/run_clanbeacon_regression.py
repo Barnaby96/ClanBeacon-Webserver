@@ -14,7 +14,11 @@ PROTECTED = {
     "utils/osrs_quest_data.py":
         "238362f39d12381d84e54411f3b923cb9f0a229337932e8fc1e155d8a331d851",
     "data/osrs_requirement_reviews_v1.json":
-        "1d5c21b82c367579c6431895490e5c672b2d247994114c078434344caa59af21",
+        "bbe8df620bd96afc00c719bbb32a18dc3ed925c66b38efe3f1b639784b2944eb",
+    "data/osrs_requirement_review_batches_v1.json":
+        "f8901147e7c35a66fd625799d5ae2c61ed61c08217ccba9f85e34abf192863fc",
+    "scripts/osrs_review_batch_registry.py":
+        "953cc920c63a6f65de7fcd04e338f5a788bc8c6720db5161bc15ee4b5148350d",
 }
 
 # Each group executes in its own Python process.
@@ -168,7 +172,7 @@ def discover_tests():
         if path not in osrs
     ]
 
-    if (len(modules), len(osrs), len(other)) != (116, 66, 50):
+    if (len(modules), len(osrs), len(other)) != (118, 68, 50):
         raise RuntimeError(
             "Unexpected test inventory: "
             f"{len(modules)} total, "
@@ -198,7 +202,7 @@ def main():
     selection.add_argument(
         "--osrs-only",
         action="store_true",
-        help="Run only the 1,118 OSRS tests.",
+        help="Run only the 1,142 OSRS tests.",
     )
 
     args = parser.parse_args()
@@ -211,9 +215,9 @@ def main():
 
     print("=== CLANBEACON REGRESSION RUNNER ===", flush=True)
     print("Repository:", ROOT, flush=True)
-    print("OSRS: 66 modules / 1,118 tests", flush=True)
+    print("OSRS: 68 modules / 1,142 tests", flush=True)
     print("Other: 50 modules / 688 tests", flush=True)
-    print("Expected total: 1,806 tests", flush=True)
+    print("Expected total: 1,830 tests", flush=True)
     print("Protected source fingerprints: PASS", flush=True)
 
     if args.check:
@@ -238,7 +242,7 @@ def main():
             "OSRS",
             ROOT,
             [str(path.relative_to(ROOT)) for path in osrs],
-            1118,
+            1142,
         ),
         (
             "OTHER CLANBEACON",
@@ -286,14 +290,14 @@ def main():
 
     if args.osrs_only:
         print("\n=== OSRS-ONLY CLANBEACON REGRESSION ===")
-        print("OSRS: 1,057 / 1,057 PASS")
+        print("OSRS: 1,142 / 1,142 PASS")
         print("Other tests: NOT RUN")
-        print("TOTAL EXECUTED: 1,057 / 1,057 PASS")
+        print("TOTAL EXECUTED: 1,142 / 1,142 PASS")
     else:
         print("\n=== COMPLETE CLANBEACON REGRESSION ===")
-        print("OSRS: 1,057 / 1,057 PASS")
+        print("OSRS: 1,142 / 1,142 PASS")
         print("Other: 688 / 688 PASS")
-        print("TOTAL: 1,745 / 1,745 PASS")
+        print("TOTAL: 1,830 / 1,830 PASS")
 
     print("Database restricted to local danbot_test")
     print("No source activation or deployment")

@@ -290,11 +290,73 @@ def expected_simulated_count(baseline):
     )
 
 
+def _assert_live_review_inventory(result):
+    """Match live validation to the protected review batches."""
+    from scripts.osrs_review_batch_registry import (
+        load_review_batch_registry,
+    )
+
+    current = json.loads(
+        (
+            ROOT / "data/osrs_requirement_reviews_v1.json"
+        ).read_text(encoding="utf-8-sig")
+    )["reviews"]
+
+    historical = json.loads(
+        (
+            ROOT / "data/osrs_requirement_reviews_pre_activation_snapshot_v1.json"
+        ).read_text(encoding="utf-8-sig")
+    )["reviews"]
+
+    phase4_ids = {
+        "elemental_workshop_ii",
+        "mournings_end_part_ii",
+        "the_fremennik_isles",
+    }
+
+    historical_ids = {
+        item["quest_id"] for item in historical
+    }
+    baseline_ids = historical_ids | phase4_ids
+
+    registry = load_review_batch_registry()
+    entries = [
+        entry
+        for batch in registry["batches"]
+        for entry in batch["reviews"]
+    ]
+    additional_ids = [
+        entry["quest_id"] for entry in entries
+    ]
+
+    current_ids = [
+        item["quest_id"] for item in current
+    ]
+    result_ids = [
+        quest_id for quest_id, _ in result
+    ]
+
+    assert len(historical_ids) == 135
+    assert len(baseline_ids) == 138
+    assert len(additional_ids) == len(set(additional_ids))
+    assert not (baseline_ids & set(additional_ids))
+
+    expected_ids = baseline_ids | set(additional_ids)
+
+    assert len(current_ids) == len(expected_ids)
+    assert len(current_ids) == len(set(current_ids))
+    assert set(current_ids) == expected_ids
+
+    assert len(result_ids) == len(expected_ids)
+    assert len(result_ids) == len(set(result_ids))
+    assert set(result_ids) == expected_ids
+
+
 def test_existing_100_activations_unchanged(baseline):
     result = baseline[3].validate_reviews()
 
     assert len(baseline[1]["reviews"]) == 135
-    assert len(result) == 138
+    _assert_live_review_inventory(result)
 
     unresolved_by_id = dict(result)
     activated = [
@@ -748,5 +810,5 @@ def test_elemental_bypass_condition_temple_of_ikov_preserved(
 
     result = validator.validate_reviews()
 
-    assert len(result) == 138
+    _assert_live_review_inventory(result)
     assert dict(result)["temple_of_ikov"] == 0

@@ -114,6 +114,26 @@
         </section>
 
         <form method="post">
+            {% if generation_mode == 'procedural_kc' %}
+                <input type="hidden" name="procedural_preview_token" value="{{ procedural_preview_token }}">
+            {% endif %}
+            <input type="hidden" name="preview_generation_mode" value="{{ generation_mode|default('curated') }}">
+            <div class="osrs-panel-body">
+                <label for="generation_mode">Board generation mode</label>
+                <select id="generation_mode" name="generation_mode">
+                    <option value="curated" {% if generation_mode != 'procedural_kc' %}selected{% endif %}>Curated (current default)</option>
+                    <option value="procedural_kc" {% if generation_mode == 'procedural_kc' %}selected{% endif %}>Experimental procedural KC preview</option>
+                </select>
+                <input type="hidden" name="preview_kc_weekly_hours" value="{{ kc_weekly_hours|default('20') }}">
+                <input type="hidden" name="preview_kc_tier_weights" value="{{ kc_tier_weights|default('1,2,4,7,11') }}">
+                <label for="kc_weekly_hours">Expected playing hours per player per week</label>
+                <input id="kc_weekly_hours" name="kc_weekly_hours" value="{{ kc_weekly_hours|default('20') }}" inputmode="decimal">
+                <label for="kc_tier_weights">Point-tier weights (1 to 5, comma-separated)</label>
+                <input id="kc_tier_weights" name="kc_tier_weights" value="{{ kc_tier_weights|default('1,2,4,7,11') }}">
+                <p>Procedural KC is preview-only. Boss rates are provisional;
+                   suggested weights 1/2/4/7/11 and 20 hours/week are editable planning assumptions. The 80% participation factor is retained.
+                   Only KC access is newly verified; other tile types retain legacy handling.</p>
+            </div>
             <div class="osrs-form-actions">
                 <button
                     type="submit"
@@ -244,6 +264,13 @@
                         tiles with these 25 generated tiles. Replacement will
                         be blocked if any existing tile has recorded progress
                         or evidence.
+                        {% if generation_mode == 'procedural_kc' %}
+                            This procedural preview is signed for two hours.
+                            Applying it rechecks event dates, WOM team eligibility,
+                            difficulty settings and the exact 25 tiles. Only KC
+                            routes have new verified access checks; other tiles
+                            continue to use existing catalogue handling.
+                        {% endif %}
                     </p>
                 </header>
 

@@ -1,0 +1,205 @@
+{
+  "schema_version": 1,
+  "purpose": "PHASE6_INDEPENDENT_REQUIREMENTS_REVIEW_APPROVAL_BATCH",
+  "batch_id": "phase6-review-approval-001",
+  "approval_status": "APPROVED",
+  "activation_status": "NOT_ACTIVATED",
+  "recorded_at_utc": "2026-11-13T00:02:17Z",
+  "authorised_by": "ClanBeacon organiser (explicit approval in ChatGPT)",
+  "approved_quest_ids": [
+    "death_to_the_dorgeshuun",
+    "defender_of_varrock",
+    "enlightened_journey",
+    "grim_tales",
+    "miniquest_bear_your_soul",
+    "miniquest_daddys_home",
+    "miniquest_enter_the_abyss",
+    "miniquest_family_pest",
+    "miniquest_in_search_of_knowledge",
+    "miniquest_into_the_tombs",
+    "miniquest_mage_arena_i",
+    "miniquest_skippy_and_the_mogres",
+    "miniquest_the_enchanted_key",
+    "miniquest_the_frozen_door"
+  ],
+  "approval_inventory_sha256": "b453e61e7971def7a8fdfb0abf48f5f994193d4fa77f2dbd4e59a78980c43b7c",
+  "protected_source_sha256": {
+    "data/osrs_requirement_proposals_v1.json": "b6ade6c79881550bb6ea58aab7d78833736f3c60395f53640429e04c1141b416",
+    "data/osrs_requirement_reviews_v1.json": "bbe8df620bd96afc00c719bbb32a18dc3ed925c66b38efe3f1b639784b2944eb",
+    "data/osrs_requirement_review_batches_v1.json": "f8901147e7c35a66fd625799d5ae2c61ed61c08217ccba9f85e34abf192863fc",
+    "data/osrs_phase5_activation_record_v1.json": "a263f6955021ef561ce8f3d194b74bf6f68014e5c81e2c7bd828a1201315796e"
+  },
+  "historical_reviews_modified": false,
+  "historical_batches_modified": false,
+  "activation_authorised": false,
+  "approvals": [
+    {
+      "quest_id": "death_to_the_dorgeshuun",
+      "original_review_sha256": "13f5403199a5adba3918ba563c85812e7f96b650bfd47ad06a97155059358744",
+      "historical_review_status": "PENDING",
+      "approval": {
+        "scope": "REQUIREMENTS_REVIEW_ONLY",
+        "wiki_revision": 15373692,
+        "approved_by": "ClanBeacon organiser (explicit approval in ChatGPT)",
+        "approved_at_utc": "2026-11-13T00:02:17Z",
+        "decision_notes": "Requirements-review-only approval authorised by the organiser for this 14-quest batch. Frozen-source and review consistency checks passed at Steps 280.455-280.456; in-memory resolver checks passed at Steps 280.458-280.460. No quest activation authorised."
+      }
+    },
+    {
+      "quest_id": "defender_of_varrock",
+      "original_review_sha256": "f0336c18b445c7316f4ed32d2cdf3ab9edebbd1c3df6697af66f39f72b87f940",
+      "historical_review_status": "PENDING",
+      "approval": {
+        "scope": "REQUIREMENTS_REVIEW_ONLY",
+        "wiki_revision": 15372163,
+        "approved_by": "ClanBeacon organiser (explicit approval in ChatGPT)",
+        "approved_at_utc": "2026-11-13T00:02:17Z",
+        "decision_notes": "Requirements-review-only approval authorised by the organiser for this 14-quest batch. Frozen-source and review consistency checks passed at Steps 280.455-280.456; in-memory resolver checks passed at Steps 280.458-280.460. No quest activation authorised."
+      }
+    },
+    {
+      "quest_id": "enlightened_journey",
+      "original_review_sha256": "0da283c68d73be9662d431ba3c4b0a8f8e23bfe3a48ad8fd6b1d2c86d338a0cc",
+      "historical_review_status": "PENDING",
+      "approval": {
+        "scope": "REQUIREMENTS_REVIEW_ONLY",
+        "wiki_revision": 15375125,
+        "approved_by": "ClanBeacon organiser (explicit approval in ChatGPT)",
+        "approved_at_utc": "2026-11-13T00:02:17Z",
+        "decision_notes": "Requirements-review-only approval authorised by the organiser for this 14-quest batch. Frozen-source and review consistency checks passed at Steps 280.455-280.456; in-memory resolver checks passed at Steps 280.458-280.460. No quest activation authorised."
+      }
+    },
+    {
+      "quest_id": "grim_tales",
+      "original_review_sha256": "12ca439a539a04b3b9e98ea28f111c4fb010e7c663ae6d179b49637278c18903",
+      "historical_review_status": "PENDING",
+      "approval": {
+        "scope": "REQUIREMENTS_REVIEW_ONLY",
+        "wiki_revision": 15363205,
+        "approved_by": "ClanBeacon organiser (explicit approval in ChatGPT)",
+        "approved_at_utc": "2026-11-13T00:02:17Z",
+        "decision_notes": "Requirements-review-only approval authorised by the organiser for this 14-quest batch. Frozen-source and review consistency checks passed at Steps 280.455-280.456; in-memory resolver checks passed at Steps 280.458-280.460. No quest activation authorised."
+      }
+    },
+    {
+      "quest_id": "miniquest_bear_your_soul",
+      "original_review_sha256": "4e11b39aee95f4d59ff24357b4a38a34ad4ee7a7b8aebc035b4f0c3503da6018",
+      "historical_review_status": "PENDING",
+      "approval": {
+        "scope": "REQUIREMENTS_REVIEW_ONLY",
+        "wiki_revision": 15311949,
+        "approved_by": "ClanBeacon organiser (explicit approval in ChatGPT)",
+        "approved_at_utc": "2026-11-13T00:02:17Z",
+        "decision_notes": "Requirements-review-only approval authorised by the organiser for this 14-quest batch. Frozen-source and review consistency checks passed at Steps 280.455-280.456; in-memory resolver checks passed at Steps 280.458-280.460. No quest activation authorised."
+      }
+    },
+    {
+      "quest_id": "miniquest_daddys_home",
+      "original_review_sha256": "c4e45f7718736ac42dbbbf9a42fbdb75423c58b7e2d0a21e73f413cab73a49ab",
+      "historical_review_status": "PENDING",
+      "approval": {
+        "scope": "REQUIREMENTS_REVIEW_ONLY",
+        "wiki_revision": 15337234,
+        "approved_by": "ClanBeacon organiser (explicit approval in ChatGPT)",
+        "approved_at_utc": "2026-11-13T00:02:17Z",
+        "decision_notes": "Requirements-review-only approval authorised by the organiser for this 14-quest batch. Frozen-source and review consistency checks passed at Steps 280.455-280.456; in-memory resolver checks passed at Steps 280.458-280.460. No quest activation authorised."
+      }
+    },
+    {
+      "quest_id": "miniquest_enter_the_abyss",
+      "original_review_sha256": "47489c8947bfb3583b321c90e8721bd189a166d6267c059732b6e250f64d0af1",
+      "historical_review_status": "PENDING",
+      "approval": {
+        "scope": "REQUIREMENTS_REVIEW_ONLY",
+        "wiki_revision": 15292255,
+        "approved_by": "ClanBeacon organiser (explicit approval in ChatGPT)",
+        "approved_at_utc": "2026-11-13T00:02:17Z",
+        "decision_notes": "Requirements-review-only approval authorised by the organiser for this 14-quest batch. Frozen-source and review consistency checks passed at Steps 280.455-280.456; in-memory resolver checks passed at Steps 280.458-280.460. No quest activation authorised."
+      }
+    },
+    {
+      "quest_id": "miniquest_family_pest",
+      "original_review_sha256": "ccedf7dbb156807c7394b934ec09c2de78193768bc00fd89b78437c6c31f83a6",
+      "historical_review_status": "PENDING",
+      "approval": {
+        "scope": "REQUIREMENTS_REVIEW_ONLY",
+        "wiki_revision": 15237154,
+        "approved_by": "ClanBeacon organiser (explicit approval in ChatGPT)",
+        "approved_at_utc": "2026-11-13T00:02:17Z",
+        "decision_notes": "Requirements-review-only approval authorised by the organiser for this 14-quest batch. Frozen-source and review consistency checks passed at Steps 280.455-280.456; in-memory resolver checks passed at Steps 280.458-280.460. No quest activation authorised."
+      }
+    },
+    {
+      "quest_id": "miniquest_in_search_of_knowledge",
+      "original_review_sha256": "41ed480b59c1deb1368bda9742dbbeb465461bdee4a627297a975541b80785db",
+      "historical_review_status": "PENDING",
+      "approval": {
+        "scope": "REQUIREMENTS_REVIEW_ONLY",
+        "wiki_revision": 15378368,
+        "approved_by": "ClanBeacon organiser (explicit approval in ChatGPT)",
+        "approved_at_utc": "2026-11-13T00:02:17Z",
+        "decision_notes": "Requirements-review-only approval authorised by the organiser for this 14-quest batch. Frozen-source and review consistency checks passed at Steps 280.455-280.456; in-memory resolver checks passed at Steps 280.458-280.460. No quest activation authorised."
+      }
+    },
+    {
+      "quest_id": "miniquest_into_the_tombs",
+      "original_review_sha256": "8db5fe3193c0785056329df0cec15c6d221eec0535db8d4f7be1239ef1a1bd5b",
+      "historical_review_status": "PENDING",
+      "approval": {
+        "scope": "REQUIREMENTS_REVIEW_ONLY",
+        "wiki_revision": 15218542,
+        "approved_by": "ClanBeacon organiser (explicit approval in ChatGPT)",
+        "approved_at_utc": "2026-11-13T00:02:17Z",
+        "decision_notes": "Requirements-review-only approval authorised by the organiser for this 14-quest batch. Frozen-source and review consistency checks passed at Steps 280.455-280.456; in-memory resolver checks passed at Steps 280.458-280.460. No quest activation authorised."
+      }
+    },
+    {
+      "quest_id": "miniquest_mage_arena_i",
+      "original_review_sha256": "d6cbcdb58110d045ece992ce1cf12b64431eac930e39c6a68e380761f6b6071e",
+      "historical_review_status": "PENDING",
+      "approval": {
+        "scope": "REQUIREMENTS_REVIEW_ONLY",
+        "wiki_revision": 15237146,
+        "approved_by": "ClanBeacon organiser (explicit approval in ChatGPT)",
+        "approved_at_utc": "2026-11-13T00:02:17Z",
+        "decision_notes": "Requirements-review-only approval authorised by the organiser for this 14-quest batch. Frozen-source and review consistency checks passed at Steps 280.455-280.456; in-memory resolver checks passed at Steps 280.458-280.460. No quest activation authorised."
+      }
+    },
+    {
+      "quest_id": "miniquest_skippy_and_the_mogres",
+      "original_review_sha256": "2f5c909c5f9fc632dec22ae824b8789ba3aaf810b6a7bf8aa5ffb7f76d6e3052",
+      "historical_review_status": "PENDING",
+      "approval": {
+        "scope": "REQUIREMENTS_REVIEW_ONLY",
+        "wiki_revision": 15292393,
+        "approved_by": "ClanBeacon organiser (explicit approval in ChatGPT)",
+        "approved_at_utc": "2026-11-13T00:02:17Z",
+        "decision_notes": "Requirements-review-only approval authorised by the organiser for this 14-quest batch. Frozen-source and review consistency checks passed at Steps 280.455-280.456; in-memory resolver checks passed at Steps 280.458-280.460. No quest activation authorised."
+      }
+    },
+    {
+      "quest_id": "miniquest_the_enchanted_key",
+      "original_review_sha256": "232c877035b1f6285c0cc25ddc85e91882d66db072d4c09c97aea7bbd2f47ce2",
+      "historical_review_status": "PENDING",
+      "approval": {
+        "scope": "REQUIREMENTS_REVIEW_ONLY",
+        "wiki_revision": 15336907,
+        "approved_by": "ClanBeacon organiser (explicit approval in ChatGPT)",
+        "approved_at_utc": "2026-11-13T00:02:17Z",
+        "decision_notes": "Requirements-review-only approval authorised by the organiser for this 14-quest batch. Frozen-source and review consistency checks passed at Steps 280.455-280.456; in-memory resolver checks passed at Steps 280.458-280.460. No quest activation authorised."
+      }
+    },
+    {
+      "quest_id": "miniquest_the_frozen_door",
+      "original_review_sha256": "0930677e980fe5cbd9b74a75bd69587bc6fec3b92b36c557ec56e1bd8929ac5a",
+      "historical_review_status": "PENDING",
+      "approval": {
+        "scope": "REQUIREMENTS_REVIEW_ONLY",
+        "wiki_revision": 15166745,
+        "approved_by": "ClanBeacon organiser (explicit approval in ChatGPT)",
+        "approved_at_utc": "2026-11-13T00:02:17Z",
+        "decision_notes": "Requirements-review-only approval authorised by the organiser for this 14-quest batch. Frozen-source and review consistency checks passed at Steps 280.455-280.456; in-memory resolver checks passed at Steps 280.458-280.460. No quest activation authorised."
+      }
+    }
+  ]
+}

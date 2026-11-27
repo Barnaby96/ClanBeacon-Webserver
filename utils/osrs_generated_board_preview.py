@@ -230,6 +230,66 @@ def get_candidate_by_generated_board_key(candidates):
     }
 
 
+def build_verified_killcount_route_access_profiles(candidates):
+    """Build verified KC route metadata for the EXISTING team evaluator.
+
+    This is an opt-in metadata helper, not an access approval. It only
+    supplies reviewed registry profiles for single-route WOM KC tiles.
+    Unknown/unverified sources receive no metadata and consequently
+    remain unknown in build_candidate_access_by_team(). The team
+    evaluator still checks each player's full mandatory skill gates.
+    Other tile types and the default organiser workflow are untouched.
+    """
+    from utils.board_generation import TileCandidate, TileCategory, TrackingSource
+    from utils.osrs_content_access import (
+        ContentAccessError,
+        build_access_profile_for_content,
+        get_content_access_requirement,
+    )
+
+    if not isinstance(candidates, (tuple, list)):
+        raise ValueError("KC route metadata requires a candidate sequence.")
+
+    profiles = {}
+    for candidate in candidates:
+        if not isinstance(candidate, TileCandidate):
+            raise ValueError("Invalid KC metadata candidate.")
+        if candidate.primary_category != TileCategory.KILLCOUNT:
+            continue
+        if len(candidate.routes) != 1:
+            continue
+
+        route = candidate.routes[0]
+        if (
+            route.route_type != TileCategory.KILLCOUNT
+            or route.tracking_source != TrackingSource.WOM
+            or not isinstance(route.source_id, str)
+            or not route.source_id
+            or route.source_id != route.source_id.strip()
+            or not isinstance(route.boss_id, str)
+            or not route.boss_id
+        ):
+            continue
+
+        try:
+            requirement = get_content_access_requirement(route.source_id)
+        except ContentAccessError:
+            # Unreviewed sources remain unknown; do not infer permission.
+            continue
+        if requirement.requirements_verified is not True:
+            continue
+
+        key = build_generated_board_candidate_key(candidate)
+        if key in profiles:
+            raise ValueError("Ambiguous duplicate KC candidate identity.")
+        profiles[key] = ({
+            "access_profile": build_access_profile_for_content(route.source_id),
+            "requirements_verified": True,
+        },)
+
+    return profiles
+
+
 def build_candidate_access_by_team(
     candidates,
     *,
@@ -428,6 +488,101 @@ def assemble_preview_board(
     return assemble_board_candidates(
         generation_candidates,
         **kwargs,
+    )
+
+
+def get_opt_in_procedural_killcount_board_preview_summary(
+    *,
+    killcount_candidates,
+    capability_result,
+    participating_team_names,
+    capability_profiles=None,
+    kept_tile_keys=(),
+    banned_tile_keys=(),
+    random_seed=None,
+):
+    """Preview procedural KC with real team checks and the existing assembler.
+
+    Only explicitly supplied procedural KC candidates receive the new
+    verified-access filter. Other tiles retain the legacy preview handling;
+    their access is NOT implicitly verified. An unknown/inaccessible KC
+    route is excluded for every team, never silently approved.
+
+    This is opt-in only; the organiser's default preview remains unchanged.
+    """
+    from utils.board_generation import TileCategory
+    from utils.osrs_tile_catalogue import (
+        get_procedural_tile_generation_candidates,
+    )
+
+    if not isinstance(killcount_candidates, (tuple, list)) or not killcount_candidates:
+        raise ValueError("Supply a nonempty procedural KC candidate sequence.")
+    if (
+        not isinstance(participating_team_names, (tuple, list))
+        or not participating_team_names
+        or any(
+            not isinstance(name, str)
+            or not name
+            or name != name.strip()
+            for name in participating_team_names
+        )
+        or len(set(participating_team_names)) != len(participating_team_names)
+    ):
+        raise ValueError("Specify distinct, valid participating team names.")
+
+    # The existing catalogue replaces only the opted-in bosses and applies
+    # indirect-source family tags before handing candidates to the assembler.
+    candidate_pool = get_procedural_tile_generation_candidates(
+        killcount_candidates=tuple(killcount_candidates),
+    )
+    selected_keys = {
+        build_generated_board_candidate_key(candidate)
+        for candidate in killcount_candidates
+    }
+    if len(selected_keys) != len(killcount_candidates):
+        raise ValueError("Duplicate procedural KC candidate identities.")
+
+    selected_kc = tuple(
+        candidate for candidate in candidate_pool
+        if build_generated_board_candidate_key(candidate) in selected_keys
+    )
+    if len(selected_kc) != len(selected_keys) or any(
+        candidate.primary_category != TileCategory.KILLCOUNT
+        for candidate in selected_kc
+    ):
+        raise ValueError("Procedural KC candidates not retained unambiguously.")
+
+    route_profiles = build_verified_killcount_route_access_profiles(selected_kc)
+    assessments = build_candidate_access_by_team(
+        selected_kc,
+        capability_result=capability_result,
+        participating_team_names=participating_team_names,
+        route_access_profiles_by_candidate=route_profiles,
+    )
+    if set(assessments) != set(participating_team_names):
+        raise ValueError("Unable to assess every participating team.")
+
+    eligible_kc = build_access_filtered_generation_candidates(
+        selected_kc,
+        candidate_access_by_team=assessments,
+    )
+    if not eligible_kc:
+        raise ValueError("No verified procedural KC routes accessible to every team.")
+    eligible_keys = {
+        build_generated_board_candidate_key(candidate)
+        for candidate in eligible_kc
+    }
+    filtered_pool = tuple(
+        candidate for candidate in candidate_pool
+        if build_generated_board_candidate_key(candidate) not in selected_keys
+        or build_generated_board_candidate_key(candidate) in eligible_keys
+    )
+    return get_curated_generated_board_preview_summary(
+        capability_profiles=capability_profiles,
+        kept_tile_keys=kept_tile_keys,
+        banned_tile_keys=banned_tile_keys,
+        generation_candidates=filtered_pool,
+        random_seed=random_seed,
     )
 
 

@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "purpose": "PHASE6_INDEPENDENT_REQUIREMENTS_REVIEW_APPROVAL_BATCH",
+  "batch_id": "phase6-review-approval-005",
+  "approval_status": "APPROVED",
+  "activation_status": "NOT_ACTIVATED",
+  "recorded_at_utc": "2026-11-13T12:24:28Z",
+  "authorised_by": "ClanBeacon organiser (explicit approval in ChatGPT)",
+  "approval_mode": "EXPLICIT_TWO_QUEST_APPROVAL_AFTER_RECONCILIATION",
+  "approved_quest_ids": [
+    "lunar_diplomacy",
+    "a_tail_of_two_cats"
+  ],
+  "approval_inventory_sha256": "7bff54446991e6a04a39d3976026ee23a03061867d242812ff2c86b95f484e0b",
+  "previous_approval_batches": [
+    {
+      "batch_id": "phase6-review-approval-001",
+      "record_sha256": "8704cca96f58efa8bf994c5b9c16bc405019c2a63c707b4f6de3e7419571d59e",
+      "approved_quest_count": 14
+    },
+    {
+      "batch_id": "phase6-review-approval-002",
+      "record_sha256": "b149a86c66ddaff2debe9ba33e045fc7220e3c82f20db08b85276cbfe70506a5",
+      "approved_quest_count": 3
+    },
+    {
+      "batch_id": "phase6-review-approval-003",
+      "record_sha256": "da2dc2a76fbc4f677ca2de5ef9fd23b90a9f99dc92bf5f8e2d3ec576579b0fae",
+      "approved_quest_count": 2
+    },
+    {
+      "batch_id": "phase6-review-approval-004",
+      "record_sha256": "3fff93b5ea97cc0a4bac1ee2a32b9bcec447eaffa5afbdc2ba614613a3572598",
+      "approved_quest_count": 2
+    }
+  ],
+  "protected_source_sha256": {
+    "data/osrs_phase5_activation_record_v1.json": "a263f6955021ef561ce8f3d194b74bf6f68014e5c81e2c7bd828a1201315796e",
+    "data/osrs_phase6_curated_corrections_authorisation_batch02_v1.json": "e5d4e74f45b8fb9ab8b985262e8d412e97cf45aa5a961c1a48db1503e1fb94c2",
+    "data/osrs_phase6_curated_corrections_authorisation_v1.json": "00b84624d198147da50653400753c421d3e6ee963e903b59e30746ba3d25e8ce",
+    "data/osrs_phase6_review_approval_batch01_v1.json": "8704cca96f58efa8bf994c5b9c16bc405019c2a63c707b4f6de3e7419571d59e",
+    "data/osrs_phase6_review_approval_batch02_v1.json": "b149a86c66ddaff2debe9ba33e045fc7220e3c82f20db08b85276cbfe70506a5",
+    "data/osrs_phase6_review_approval_batch03_v1.json": "da2dc2a76fbc4f677ca2de5ef9fd23b90a9f99dc92bf5f8e2d3ec576579b0fae",
+    "data/osrs_phase6_review_approval_batch04_v1.json": "3fff93b5ea97cc0a4bac1ee2a32b9bcec447eaffa5afbdc2ba614613a3572598",
+    "data/osrs_requirement_proposals_v1.json": "b6ade6c79881550bb6ea58aab7d78833736f3c60395f53640429e04c1141b416",
+    "data/osrs_requirement_review_batches_v1.json": "f8901147e7c35a66fd625799d5ae2c61ed61c08217ccba9f85e34abf192863fc",
+    "data/osrs_requirement_reviews_v1.json": "bbe8df620bd96afc00c719bbb32a18dc3ed925c66b38efe3f1b639784b2944eb",
+    "scripts/osrs_phase5_authorised_catalogue.py": "3400bcd07b023ee44181461ca280ec5a6b7d79d45cf9e26795db4ed1b4f69b42",
+    "scripts/run_clanbeacon_regression.py": "6a016a6498144e2a9b8abf5455ac254c443fc2262e0b483f2658f76e658e5515",
+    "tests/test_osrs_content_access.py": "270c462d4fea0b90075636e9f3c56699bc06991c69657a2e0606a34354dee7d7",
+    "utils/osrs_phase5_quest_resolver.py": "f583674cca51608aa475b8bf47a1bab2f4ff6630a6c92dace10158c48281f99c",
+    "utils/osrs_phase6_curated_corrections.py": "68f448b4a14862e5a3ea90ad4e3446552ff9361c94af1c94ba04021375fbd4ba",
+    "utils/osrs_phase6_curated_corrections_batch02.py": "184ba126ea28cac699cbc03090d21f086fb5d0b93c0d6026a2880178a5803e07",
+    "utils/osrs_quest_data.py": "238362f39d12381d84e54411f3b923cb9f0a229337932e8fc1e155d8a331d851"
+  },
+  "historical_reviews_modified": false,
+  "historical_batches_modified": false,
+  "curated_catalogue_modified": false,
+  "activation_authorised": false,
+  "database_modifications_authorised": false,
+  "git_operations_authorised": false,
+  "deployment_authorised": false,
+  "approvals": [
+    {
+      "quest_id": "lunar_diplomacy",
+      "historical_review_status": "PENDING",
+      "historical_unresolved_finding": "CURATED_HERBLORE_REQUIREMENT_OMITTED",
+      "original_review_sha256": "74fb2cdfd2c307695f43302f0304d75a498bd9c46d713bdd157de90918584427",
+      "reconciliation_status": "INDEPENDENTLY_RECONCILED_LOCAL_CORRECTION_ACTIVE",
+      "correction_authorisation_sha256": "e5d4e74f45b8fb9ab8b985262e8d412e97cf45aa5a961c1a48db1503e1fb94c2",
+      "corrected_resolver_sha256": "f583674cca51608aa475b8bf47a1bab2f4ff6630a6c92dace10158c48281f99c",
+      "correction_module_sha256": "184ba126ea28cac699cbc03090d21f086fb5d0b93c0d6026a2880178a5803e07",
+      "regression_checkpoint": "STEP_280_499_1142_OF_1142_PASS",
+      "approval": {
+        "scope": "REQUIREMENTS_REVIEW_ONLY",
+        "wiki_revision": 15373056,
+        "approved_by": "ClanBeacon organiser (explicit approval in ChatGPT)",
+        "approved_at_utc": "2026-11-13T12:24:28Z",
+        "decision_notes": "Explicit organiser approval following Step 280.500 independent reconciliation. Local corrections were independently authorised, integrated and regression-tested at Steps 280.493-280.499; historical pending findings are preserved. Requirements-review approval only; no activation or historical amendments authorised."
+      }
+    },
+    {
+      "quest_id": "a_tail_of_two_cats",
+      "historical_review_status": "PENDING",
+      "historical_unresolved_finding": "CURATED_DIRECT_PREREQUISITE_REDUNDANCY",
+      "original_review_sha256": "78327324e2b940da9a4e3ab6cb5784200e7a017c67572b8a9b52bf2ad4a799b1",
+      "reconciliation_status": "INDEPENDENTLY_RECONCILED_LOCAL_CORRECTION_ACTIVE",
+      "correction_authorisation_sha256": "e5d4e74f45b8fb9ab8b985262e8d412e97cf45aa5a961c1a48db1503e1fb94c2",
+      "corrected_resolver_sha256": "f583674cca51608aa475b8bf47a1bab2f4ff6630a6c92dace10158c48281f99c",
+      "correction_module_sha256": "184ba126ea28cac699cbc03090d21f086fb5d0b93c0d6026a2880178a5803e07",
+      "regression_checkpoint": "STEP_280_499_1142_OF_1142_PASS",
+      "approval": {
+        "scope": "REQUIREMENTS_REVIEW_ONLY",
+        "wiki_revision": 15364081,
+        "approved_by": "ClanBeacon organiser (explicit approval in ChatGPT)",
+        "approved_at_utc": "2026-11-13T12:24:28Z",
+        "decision_notes": "Explicit organiser approval following Step 280.500 independent reconciliation. Local corrections were independently authorised, integrated and regression-tested at Steps 280.493-280.499; historical pending findings are preserved. Requirements-review approval only; no activation or historical amendments authorised."
+      }
+    }
+  ]
+}

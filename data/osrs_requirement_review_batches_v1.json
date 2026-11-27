@@ -1,0 +1,408 @@
+{
+  "schema_version": 1,
+  "purpose": "PINNED_ADDITIONAL_REQUIREMENTS_REVIEWS",
+  "baseline_review_count": 138,
+  "batches": [
+    {
+      "batch_id": "biohazard_pending_review",
+      "reviews": [
+        {
+          "quest_id": "biohazard",
+          "review_sha256": "ca021127ca5cdac54b252e22331895889bbdb384234d4422f3d58514f3cb8999"
+        }
+      ]
+    },
+    {
+      "batch_id": "a_tail_of_two_cats_pending_review",
+      "reviews": [
+        {
+          "quest_id": "a_tail_of_two_cats",
+          "review_sha256": "78327324e2b940da9a4e3ab6cb5784200e7a017c67572b8a9b52bf2ad4a799b1"
+        }
+      ]
+    },
+    {
+      "batch_id": "a_taste_of_hope_pending_review",
+      "reviews": [
+        {
+          "quest_id": "a_taste_of_hope",
+          "review_sha256": "3645492013d71c9710084694bad48df767f84cccab6da13750d789d6665d6cf6"
+        }
+      ]
+    },
+    {
+      "batch_id": "animal_magnetism_pending_review",
+      "reviews": [
+        {
+          "quest_id": "animal_magnetism",
+          "review_sha256": "9c8ebacf29b61531c0b25da6f05f40fc04b57fa2618e8f7fb9ba9aae9cc81e10"
+        }
+      ]
+    },
+    {
+      "batch_id": "bone_voyage_pending_review",
+      "reviews": [
+        {
+          "quest_id": "bone_voyage",
+          "review_sha256": "f5f24c6c8a8166c006d3c4957296627833985920473ba489cbff907990aa6a9e"
+        }
+      ]
+    },
+    {
+      "batch_id": "client_of_kourend_pending_review",
+      "reviews": [
+        {
+          "quest_id": "client_of_kourend",
+          "review_sha256": "51e08d008af7ff8f8df52a733ccf7fb8e4cd4308993d9b944132908d99689c78"
+        }
+      ]
+    },
+    {
+      "batch_id": "darkness_of_hallowvale_pending_review",
+      "reviews": [
+        {
+          "quest_id": "darkness_of_hallowvale",
+          "review_sha256": "b1e08531ec14e702b3a92d758e6a2190f0bd830604fee23f218f50283c0a9eea"
+        }
+      ]
+    },
+    {
+      "batch_id": "in_aid_of_the_myreque_pending_review",
+      "reviews": [
+        {
+          "quest_id": "in_aid_of_the_myreque",
+          "review_sha256": "e044ff2c8528fba88a5d6bd97eb0e374df6c9f85018d5571305cb93cdc8010e6"
+        }
+      ]
+    },
+    {
+      "batch_id": "dragon_slayer_ii_pending_review",
+      "reviews": [
+        {
+          "quest_id": "dragon_slayer_ii",
+          "review_sha256": "a061a8c26e78cc0f7382fa2207a7059498170d79fa1031dc18e603595b2c4b94"
+        }
+      ]
+    },
+    {
+      "batch_id": "dream_mentor_pending_review",
+      "reviews": [
+        {
+          "quest_id": "dream_mentor",
+          "review_sha256": "d2f531d425280d5176d0bdd2c65307f8ecb4cfa919fe8ec18e340f477401fd1f"
+        }
+      ]
+    },
+    {
+      "batch_id": "lunar_diplomacy_pending_review",
+      "reviews": [
+        {
+          "quest_id": "lunar_diplomacy",
+          "review_sha256": "74fb2cdfd2c307695f43302f0304d75a498bd9c46d713bdd157de90918584427"
+        }
+      ]
+    },
+    {
+      "batch_id": "mixed_five_quest_pending_reviews_2026_11_09",
+      "reviews": [
+        {
+          "quest_id": "shilo_village",
+          "review_sha256": "ac3429ea759fe7428442ad5508c7f0c53e155fbe81c3bc1fd1cb1a3f7dcd480c"
+        },
+        {
+          "quest_id": "sins_of_the_father",
+          "review_sha256": "1df098a7678fda10b5af2c5cfa01090c1180206d004602ac93843b2ea8954b6c"
+        },
+        {
+          "quest_id": "a_ruff_situation",
+          "review_sha256": "cc81ce6c0850ad6c044e76558b48542f6b08ac4aa6abe1c478d40c7d25f63294"
+        },
+        {
+          "quest_id": "crab_quest",
+          "review_sha256": "aaa41dd17552e338bd661ad006c36138743c059cd69562aef5a51568b9a07a82"
+        },
+        {
+          "quest_id": "current_affairs",
+          "review_sha256": "97e8c09960150f76b974fd1c717e45bd883923443df1091be88c6ae1c20c09aa"
+        }
+      ]
+    },
+    {
+      "batch_id": "five_noncurated_pending_reviews_2026_11_09",
+      "reviews": [
+        {
+          "quest_id": "enlightened_journey",
+          "review_sha256": "0da283c68d73be9662d431ba3c4b0a8f8e23bfe3a48ad8fd6b1d2c86d338a0cc"
+        },
+        {
+          "quest_id": "recipe_for_disaster_another_cooks_quest",
+          "review_sha256": "04064877be3721fb073fe2d8c7ede6c050fa8ebc74fd6db700362a6b05cba14f"
+        },
+        {
+          "quest_id": "ratcatchers",
+          "review_sha256": "e3d95c5e21d83003f4374592c7b9b4604ebe368ae99f54a7eb0ac102be62895c"
+        },
+        {
+          "quest_id": "death_to_the_dorgeshuun",
+          "review_sha256": "13f5403199a5adba3918ba563c85812e7f96b650bfd47ad06a97155059358744"
+        },
+        {
+          "quest_id": "swan_song",
+          "review_sha256": "99b305b491fe791552ad65db155dc9ec02524d435b53dbf35f1feb025825c2e8"
+        }
+      ]
+    },
+    {
+      "batch_id": "third_five_quest_pending_reviews_2026_11_09",
+      "reviews": [
+        {
+          "quest_id": "kings_ransom",
+          "review_sha256": "d80444f70a71ef6366b24c39be1f52adca07592bd4a176530220e453f924d7bd"
+        },
+        {
+          "quest_id": "defender_of_varrock",
+          "review_sha256": "f0336c18b445c7316f4ed32d2cdf3ab9edebbd1c3df6697af66f39f72b87f940"
+        },
+        {
+          "quest_id": "enakhras_lament",
+          "review_sha256": "45de7ec78d4c57e3b698e432e2c6f9bc108f1c9513229c43c0e7df230a284a3d"
+        },
+        {
+          "quest_id": "grim_tales",
+          "review_sha256": "12ca439a539a04b3b9e98ea28f111c4fb010e7c663ae6d179b49637278c18903"
+        },
+        {
+          "quest_id": "rum_deal",
+          "review_sha256": "12fad8f47c2470381323c0657bacf80bdfde73ddf6e3ed6f3487f4697fefb1ce"
+        }
+      ]
+    },
+    {
+      "batch_id": "fourth_five_quest_pending_reviews_2026_11_09",
+      "reviews": [
+        {
+          "quest_id": "a_kingdom_divided",
+          "review_sha256": "3c56c6a6e300c722af51ff0377c59049b5a410bd6c28b7a78cec9cc2b9087251"
+        },
+        {
+          "quest_id": "my_arms_big_adventure",
+          "review_sha256": "aeb3ec0e1fa6a699754af02f954294b288e6de91d5dce05c97cbba74c9ceb955"
+        },
+        {
+          "quest_id": "miniquest_bear_your_soul",
+          "review_sha256": "4e11b39aee95f4d59ff24357b4a38a34ad4ee7a7b8aebc035b4f0c3503da6018"
+        },
+        {
+          "quest_id": "miniquest_daddys_home",
+          "review_sha256": "c4e45f7718736ac42dbbbf9a42fbdb75423c58b7e2d0a21e73f413cab73a49ab"
+        },
+        {
+          "quest_id": "miniquest_enter_the_abyss",
+          "review_sha256": "47489c8947bfb3583b321c90e8721bd189a166d6267c059732b6e250f64d0af1"
+        }
+      ]
+    },
+    {
+      "batch_id": "fifth_five_quest_pending_reviews_2026_11_09",
+      "reviews": [
+        {
+          "quest_id": "miniquest_in_search_of_knowledge",
+          "review_sha256": "41ed480b59c1deb1368bda9742dbbeb465461bdee4a627297a975541b80785db"
+        },
+        {
+          "quest_id": "miniquest_mage_arena_i",
+          "review_sha256": "d6cbcdb58110d045ece992ce1cf12b64431eac930e39c6a68e380761f6b6071e"
+        },
+        {
+          "quest_id": "miniquest_skippy_and_the_mogres",
+          "review_sha256": "2f5c909c5f9fc632dec22ae824b8789ba3aaf810b6a7bf8aa5ffb7f76d6e3052"
+        },
+        {
+          "quest_id": "miniquest_family_pest",
+          "review_sha256": "ccedf7dbb156807c7394b934ec09c2de78193768bc00fd89b78437c6c31f83a6"
+        },
+        {
+          "quest_id": "miniquest_the_enchanted_key",
+          "review_sha256": "232c877035b1f6285c0cc25ddc85e91882d66db072d4c09c97aea7bbd2f47ce2"
+        }
+      ]
+    },
+    {
+      "batch_id": "sixth_ten_quest_pending_reviews_2026_11_09",
+      "reviews": [
+        {
+          "quest_id": "miniquest_vale_totems",
+          "review_sha256": "0c56438b9956f0f60018ec92a2386a4e8aa8f3e35cf541d7bbc1c9ff51215832"
+        },
+        {
+          "quest_id": "miniquest_the_frozen_door",
+          "review_sha256": "0930677e980fe5cbd9b74a75bd69587bc6fec3b92b36c557ec56e1bd8929ac5a"
+        },
+        {
+          "quest_id": "miniquest_into_the_tombs",
+          "review_sha256": "8db5fe3193c0785056329df0cec15c6d221eec0535db8d4f7be1239ef1a1bd5b"
+        },
+        {
+          "quest_id": "miniquest_barbarian_training",
+          "review_sha256": "832617b36dea43b811892973e2fbc159704d423b00410fca4f30b3604038bc3d"
+        },
+        {
+          "quest_id": "miniquest_curse_of_the_empty_lord",
+          "review_sha256": "4573ac0695e82f9d54b1d7151be3f0f61d12caff9dc68372cfccc55e75eccea6"
+        },
+        {
+          "quest_id": "miniquest_mage_arena_ii",
+          "review_sha256": "6b66566215ff3d906df532a6c5101c47cbf91614ed3f4c781c285b58505dede0"
+        },
+        {
+          "quest_id": "temple_of_the_eye",
+          "review_sha256": "f83291231d9cfe947dad326e7a257d94d40c310a7b8a4b7f0e086c4e7af01bdf"
+        },
+        {
+          "quest_id": "cabin_fever",
+          "review_sha256": "d7188fb2e97db77b821a7a06e705cfa974ea804f4281c02f54d81334cb45eb31"
+        },
+        {
+          "quest_id": "land_of_the_goblins",
+          "review_sha256": "31d53c176dbc217b86d46acd33496ced25efbadea2c5d652c041cb43a5827960"
+        },
+        {
+          "quest_id": "another_slice_of_h_a_m",
+          "review_sha256": "64bb4f7e6831e7596dc6ec2d67f80e49df05fdf5b3546896f9e6a233e69b4a24"
+        }
+      ]
+    },
+    {
+      "batch_id": "seventh_ten_quest_pending_reviews_2026_11_09",
+      "reviews": [
+        {
+          "quest_id": "wanted",
+          "review_sha256": "d7ccc42fa5026d28cde2096b8052d497ccf1b0a997470ed5e98b14fabda83d5b"
+        },
+        {
+          "quest_id": "the_fremennik_exiles",
+          "review_sha256": "ca7eb97065da4f0196b9646ca00253b134894158998d2dabb86efc37805d129f"
+        },
+        {
+          "quest_id": "the_curse_of_arrav",
+          "review_sha256": "91eb8020060e295c0d1e3fbf10d6d9f386bf93e579639aa431f763d12596c44f"
+        },
+        {
+          "quest_id": "song_of_the_elves",
+          "review_sha256": "8b4f1d87dcd1aa260922b291e307c07fae4d661c9b2d99ed7a3430796ec9d3e3"
+        },
+        {
+          "quest_id": "making_friends_with_my_arm",
+          "review_sha256": "9fc850bdf1159c6419eb5360e06ad6324c18575fb5577a634ab064ff25e1af37"
+        },
+        {
+          "quest_id": "miniquest_hopespears_will",
+          "review_sha256": "32f436d3ccf7d2ae43bb40c1f3da3fc4d4d106f93c1804d38540cb89816e44e3"
+        },
+        {
+          "quest_id": "rag_and_bone_man_ii",
+          "review_sha256": "36eda2781a6fe2769846afdc4725c1c667fe3dd19ed7cf4e8bcbef2f3cb94451"
+        },
+        {
+          "quest_id": "recipe_for_disaster_freeing_the_goblin_generals",
+          "review_sha256": "7d073c976577c931d427612d9dd314a728052a9c5d7e4d691c294ea23278ce90"
+        },
+        {
+          "quest_id": "recipe_for_disaster_freeing_the_mountain_dwarf",
+          "review_sha256": "633629ffe4d85c4e357a31918c9c2c5b981e8e7a7ae9b6f8aa565475942cb9c3"
+        },
+        {
+          "quest_id": "recipe_for_disaster_freeing_evil_dave",
+          "review_sha256": "0363b3b7138962cec8f6f5d61f5c61abd1c596853fc64e0eabf865443e07d20d"
+        }
+      ]
+    },
+    {
+      "batch_id": "eighth_ten_quest_pending_reviews_2026_11_11",
+      "reviews": [
+        {
+          "quest_id": "recipe_for_disaster_freeing_pirate_pete",
+          "review_sha256": "db12225c2d5d6c8174711b313dfd02e35df19d568997ee020a87ec41ddbcdb1c"
+        },
+        {
+          "quest_id": "recipe_for_disaster_freeing_the_lumbridge_guide",
+          "review_sha256": "84a1094a4f1df57b88a9d1a10ad676067af1ab46a3fed63c1c9ce323d9ed5475"
+        },
+        {
+          "quest_id": "recipe_for_disaster_freeing_skrach_uglogwee",
+          "review_sha256": "6a87c152ad75033012710dd56590570b2411c07e0a0fa069895f005797291547"
+        },
+        {
+          "quest_id": "recipe_for_disaster_freeing_king_awowogei",
+          "review_sha256": "c40532438ca47cc05c0393e4c5e7ab559dbdf32730fb12c6e53ba81146a3bebd"
+        },
+        {
+          "quest_id": "devious_minds",
+          "review_sha256": "90236a03a002a98a515978637daec450a95836e7a48172b185c13e89576a99a7"
+        },
+        {
+          "quest_id": "the_slug_menace",
+          "review_sha256": "2ec7e3498d8da430a203cedbd94340158d90d3078c47555c03f0cdf76245abdb"
+        },
+        {
+          "quest_id": "while_guthix_sleeps",
+          "review_sha256": "db4a57dcb26a35f24b086db99a87de7c50b4868eed140cf393093caa6ae5bf5e"
+        },
+        {
+          "quest_id": "recipe_for_disaster_freeing_sir_amik_varze",
+          "review_sha256": "d3be375434461bad765c20600954d7d7e8e68b9bb2912b406f2b9960de4b53e8"
+        },
+        {
+          "quest_id": "the_great_brain_robbery",
+          "review_sha256": "c33cde0e06ac6f45bf88078b2878705ae442d341530e10ea97853b52f73dd5e5"
+        },
+        {
+          "quest_id": "miniquest_the_fractured_archive",
+          "review_sha256": "6e2c0af5a407ac716e46c92f18f6efded6c74811372abf7c50bbb0b0d67a454f"
+        }
+      ]
+    },
+    {
+      "batch_id": "final_five_pending_reviews_2026_11_11",
+      "reviews": [
+        {
+          "quest_id": "desert_treasure_ii_the_fallen_empire",
+          "review_sha256": "521e8fcc7394c094bf4918908d1fb39c246ffd9beedf0c3194b14206cff5b6d2"
+        },
+        {
+          "quest_id": "monkey_madness_ii",
+          "review_sha256": "b4193171157842bb7ee269f802fb9de596e2987fa8802997f461dc8e8eb952cb"
+        },
+        {
+          "quest_id": "recipe_for_disaster_defeating_the_culinaromancer",
+          "review_sha256": "97ca8ee99ce8325fb686c728e579c1655e643a8fb77a9a4509b94def86ff1b0e"
+        },
+        {
+          "quest_id": "secrets_of_the_north",
+          "review_sha256": "fd3f0f03e0d4315235e5d956dc041b802691d269902ef2b836f606335b12d914"
+        },
+        {
+          "quest_id": "a_porcine_of_interest",
+          "review_sha256": "e9652eb040c91e3b99d4e728afe21d9625467aca3cc171fb226e5f0acd7c9a89"
+        }
+      ]
+    },
+    {
+      "batch_id": "miniquest_missing_skill_inheritance_pending_reviews_2026_11_12",
+      "reviews": [
+        {
+          "quest_id": "miniquest_his_faithful_servants",
+          "review_sha256": "ae94415f03280e1adbf10d384a0203684ec38fc24176cd936d7c9422157e3fc8"
+        },
+        {
+          "quest_id": "miniquest_lair_of_tarn_razorlor",
+          "review_sha256": "3293ee88d21149d5b2e50a0324628c9bf03e2826130f12e4632459f374afd39d"
+        },
+        {
+          "quest_id": "miniquest_the_generals_shadow",
+          "review_sha256": "2a5445075d7cb083d996742e7d132e36c23bee328694f71a716a30c0ae535a32"
+        }
+      ]
+    }
+  ]
+}

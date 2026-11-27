@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "purpose": "PHASE6_INDEPENDENT_REQUIREMENTS_REVIEW_APPROVAL_BATCH",
+  "batch_id": "phase6-review-approval-002",
+  "approval_status": "APPROVED",
+  "activation_status": "NOT_ACTIVATED",
+  "recorded_at_utc": "2026-11-13T07:44:36Z",
+  "authorised_by": "ClanBeacon organiser (explicit approval in ChatGPT)",
+  "approved_quest_ids": [
+    "biohazard",
+    "bone_voyage",
+    "animal_magnetism"
+  ],
+  "approval_inventory_sha256": "9599764692035695534517cc3df4199d0bfc387f316435f169c68b626cab4b1b",
+  "protected_source_sha256": {
+    "data/osrs_requirement_proposals_v1.json": "b6ade6c79881550bb6ea58aab7d78833736f3c60395f53640429e04c1141b416",
+    "data/osrs_requirement_reviews_v1.json": "bbe8df620bd96afc00c719bbb32a18dc3ed925c66b38efe3f1b639784b2944eb",
+    "data/osrs_requirement_review_batches_v1.json": "f8901147e7c35a66fd625799d5ae2c61ed61c08217ccba9f85e34abf192863fc",
+    "data/osrs_phase6_review_approval_batch01_v1.json": "8704cca96f58efa8bf994c5b9c16bc405019c2a63c707b4f6de3e7419571d59e",
+    "scripts/validate_osrs_phase6_review_approvals.py": "9abffd3f1367fb23ea8e617b02bee070c8b363902540d0c141af1f7fb7f34896",
+    "tests/test_osrs_review_batch_registry.py": "89281dba381171af67701e9643da61b04c851ace3dc30869344153bfce39aca5",
+    "utils/osrs_quest_data.py": "238362f39d12381d84e54411f3b923cb9f0a229337932e8fc1e155d8a331d851"
+  },
+  "historical_reviews_modified": false,
+  "historical_batches_modified": false,
+  "activation_authorised": false,
+  "approvals": [
+    {
+      "quest_id": "biohazard",
+      "original_review_sha256": "ca021127ca5cdac54b252e22331895889bbdb384234d4422f3d58514f3cb8999",
+      "historical_review_status": "PENDING",
+      "approval": {
+        "scope": "REQUIREMENTS_REVIEW_ONLY",
+        "wiki_revision": 15327977,
+        "approved_by": "ClanBeacon organiser (explicit approval in ChatGPT)",
+        "approved_at_utc": "2026-11-13T07:44:36Z",
+        "decision_notes": "Requirements-review approval explicitly authorised by the ClanBeacon organiser for Phase 6 Batch 2 following Steps 280.468-280.471. Approval does not authorise quest activation, curated-data amendments, database modifications, Git operations or deployment."
+      }
+    },
+    {
+      "quest_id": "bone_voyage",
+      "original_review_sha256": "f5f24c6c8a8166c006d3c4957296627833985920473ba489cbff907990aa6a9e",
+      "historical_review_status": "PENDING",
+      "approval": {
+        "scope": "REQUIREMENTS_REVIEW_ONLY",
+        "wiki_revision": 15364304,
+        "approved_by": "ClanBeacon organiser (explicit approval in ChatGPT)",
+        "approved_at_utc": "2026-11-13T07:44:36Z",
+        "decision_notes": "Requirements-review approval explicitly authorised by the ClanBeacon organiser for Phase 6 Batch 2 following Steps 280.468-280.471. Approval does not authorise quest activation, curated-data amendments, database modifications, Git operations or deployment."
+      }
+    },
+    {
+      "quest_id": "animal_magnetism",
+      "original_review_sha256": "9c8ebacf29b61531c0b25da6f05f40fc04b57fa2618e8f7fb9ba9aae9cc81e10",
+      "historical_review_status": "PENDING",
+      "approval": {
+        "scope": "REQUIREMENTS_REVIEW_ONLY",
+        "wiki_revision": 15365722,
+        "approved_by": "ClanBeacon organiser (explicit approval in ChatGPT)",
+        "approved_at_utc": "2026-11-13T07:44:36Z",
+        "decision_notes": "Requirements-review approval explicitly authorised by the ClanBeacon organiser for Phase 6 Batch 2 following Steps 280.468-280.471. Approval does not authorise quest activation, curated-data amendments, database modifications, Git operations or deployment. OUTSTANDING CURATED RECONCILIATION: The frozen source verifies 18 Slayer, 19 Crafting, 30 Ranged and 35 Woodcutting as unboostable, but the existing curated record has unknown boostability metadata. The existing prerequisite list has the same members in a different order. In-memory correction rehearsal passed Step 280.471. No curated correction is authorised or applied by this approval."
+      }
+    }
+  ]
+}

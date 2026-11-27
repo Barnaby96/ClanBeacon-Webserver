@@ -627,7 +627,40 @@ def test_wrong_curated_boostability_still_blocks(baseline):
 def test_live_ledger_unchanged_and_valid(baseline):
     result = baseline[3].validate_reviews()
 
-    assert len(result) == 138
+    # The original 138 reviews remain the protected
+    # baseline. Additional reviews must be registered.
+    from scripts.osrs_review_batch_registry import (
+        load_review_batch_registry,
+    )
+
+    registry = load_review_batch_registry()
+    registered_ids = [
+        entry["quest_id"]
+        for batch in registry["batches"]
+        for entry in batch["reviews"]
+    ]
+
+    current_document = json.loads(
+        (
+            ROOT / "data/osrs_requirement_reviews_v1.json"
+        ).read_text(encoding="utf-8-sig")
+    )
+
+    current_ids = [
+        item["quest_id"]
+        for item in current_document["reviews"]
+    ]
+
+    result_ids = [
+        quest_id for quest_id, _ in result
+    ]
+
+    assert registry["baseline_review_count"] == 138
+    assert len(registered_ids) == len(set(registered_ids))
+    assert len(current_ids) == len(set(current_ids))
+    assert len(result_ids) == len(set(result_ids))
+    assert len(result_ids) == 138 + len(registered_ids)
+    assert set(result_ids) == set(current_ids)
 
     reviews = baseline[1]["reviews"]
 
@@ -724,7 +757,30 @@ def fremennik_bridge_case(baseline):
             ROOT / "data/osrs_requirement_reviews_v1.json"
         ).read_text(encoding="utf-8-sig")
     )
-    assert len(current_document["reviews"]) == 138
+    # Preserve the original 138-review baseline while
+    # recognising only explicitly registered additions.
+    from scripts.osrs_review_batch_registry import (
+        load_review_batch_registry,
+    )
+
+    register = load_review_batch_registry()
+    entries = [
+        entry
+        for batch in register["batches"]
+        for entry in batch["reviews"]
+    ]
+    registered_ids = {
+        entry["quest_id"] for entry in entries
+    }
+    current_ids = [
+        item["quest_id"]
+        for item in current_document["reviews"]
+    ]
+
+    assert len(registered_ids) == len(entries)
+    assert len(current_ids) == len(set(current_ids))
+    assert len(current_ids) == 138 + len(registered_ids)
+    assert registered_ids.issubset(set(current_ids))
 
     matches = [
         item for item in current_document["reviews"]

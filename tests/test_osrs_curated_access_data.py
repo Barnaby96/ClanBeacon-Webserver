@@ -115,11 +115,17 @@ def test_all_curated_content_access_profiles_resolve():
             content_id
         )
 
-        # Every prerequisite quest's skill requirements
-        # must carry into the resulting source profile.
+        # Every prerequisite quest's skill requirements must be preserved.
+        # Direct mandatory boss skills add to (and can strengthen) those
+        # requirements; they must not replace inherited quest requirements.
+        expected_effective = dict(resolved.effective_skill_requirements)
+        for skill, required_level in record.mandatory_skill_requirements.items():
+            expected_effective[skill] = max(
+                expected_effective.get(skill, 0),
+                required_level,
+            )
         assert (
-            profile.effective_skill_requirements
-            == resolved.effective_skill_requirements
+            profile.effective_skill_requirements == expected_effective
         ), content_id
 
         assert (

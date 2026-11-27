@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "purpose": "PHASE6_LOCAL_CURATED_CORRECTION_AUTHORISATION",
+  "authorisation_id": "phase6-curated-corrections-batch02",
+  "authorisation_status": "GRANTED",
+  "application_status": "AUTHORISED_NOT_APPLIED",
+  "scope": "LOCAL_QUEST_ACCESS_RESOLVER_ONLY",
+  "authorised_by": "ClanBeacon organiser (explicit approval in ChatGPT)",
+  "recorded_at_utc": "2026-11-13T09:18:24Z",
+  "previous_correction_authorisation_sha256": "00b84624d198147da50653400753c421d3e6ee963e903b59e30746ba3d25e8ce",
+  "catalogue_quest_count": 151,
+  "correction_count": 2,
+  "correction_inventory_sha256": "eefb6e43c9665236a1b831dab0dc3f38087d66acbbe68a247d6109b78f8abd81",
+  "protected_source_sha256": {
+    "data/osrs_requirement_proposals_v1.json": "b6ade6c79881550bb6ea58aab7d78833736f3c60395f53640429e04c1141b416",
+    "data/osrs_requirement_reviews_v1.json": "bbe8df620bd96afc00c719bbb32a18dc3ed925c66b38efe3f1b639784b2944eb",
+    "data/osrs_requirement_review_batches_v1.json": "f8901147e7c35a66fd625799d5ae2c61ed61c08217ccba9f85e34abf192863fc",
+    "data/osrs_phase6_curated_corrections_authorisation_v1.json": "00b84624d198147da50653400753c421d3e6ee963e903b59e30746ba3d25e8ce",
+    "utils/osrs_phase6_curated_corrections.py": "68f448b4a14862e5a3ea90ad4e3446552ff9361c94af1c94ba04021375fbd4ba",
+    "utils/osrs_phase5_quest_resolver.py": "544be08338813e48af3a3d718b7dd0cff590201716c6a379ea639b1e5136777e",
+    "utils/osrs_quest_data.py": "238362f39d12381d84e54411f3b923cb9f0a229337932e8fc1e155d8a331d851",
+    "scripts/osrs_phase5_authorised_catalogue.py": "3400bcd07b023ee44181461ca280ec5a6b7d79d45cf9e26795db4ed1b4f69b42",
+    "data/osrs_phase6_review_approval_batch04_v1.json": "3fff93b5ea97cc0a4bac1ee2a32b9bcec447eaffa5afbdc2ba614613a3572598",
+    "scripts/validate_osrs_phase6_review_approvals.py": "31a87a5a56d30e7bb6e4fd0cdb886fc61e818e51d90856a535bfc4462cd976d0",
+    "tests/test_osrs_content_access.py": "270c462d4fea0b90075636e9f3c56699bc06991c69657a2e0606a34354dee7d7"
+  },
+  "historical_curated_source_modifications_authorised": false,
+  "historical_review_modifications_authorised": false,
+  "independent_requirements_review_approvals_authorised": false,
+  "new_quest_activations_authorised": false,
+  "database_changes_authorised": false,
+  "git_operations_authorised": false,
+  "deployment_authorised": false,
+  "corrections": [
+    {
+      "quest_id": "lunar_diplomacy",
+      "wiki_revision": 15373056,
+      "original_review_sha256": "74fb2cdfd2c307695f43302f0304d75a498bd9c46d713bdd157de90918584427",
+      "historical_review_status": "PENDING",
+      "historical_unresolved_finding": "CURATED_HERBLORE_REQUIREMENT_OMITTED",
+      "independent_review_approved": false,
+      "previous_direct_skill_requirements": {
+        "defence": 40,
+        "firemaking": 49,
+        "magic": 65,
+        "mining": 60,
+        "woodcutting": 55,
+        "crafting": 61
+      },
+      "previous_direct_skill_boostability": {},
+      "previous_direct_prerequisite_quest_ids": [
+        "lost_city",
+        "rune_mysteries",
+        "shilo_village",
+        "the_fremennik_trials"
+      ],
+      "corrected_direct_skill_requirements": {
+        "herblore": 5,
+        "crafting": 61,
+        "defence": 40,
+        "firemaking": 49,
+        "magic": 65,
+        "mining": 60,
+        "woodcutting": 55
+      },
+      "corrected_direct_skill_boostability": {
+        "herblore": "no",
+        "crafting": "no",
+        "defence": "no",
+        "firemaking": "no",
+        "magic": "no",
+        "mining": "no",
+        "woodcutting": "no"
+      },
+      "corrected_direct_prerequisite_quest_ids": [
+        "lost_city",
+        "rune_mysteries",
+        "shilo_village",
+        "the_fremennik_trials"
+      ],
+      "scope": "LOCAL_QUEST_ACCESS_RESOLVER_ONLY"
+    },
+    {
+      "quest_id": "a_tail_of_two_cats",
+      "wiki_revision": 15364081,
+      "original_review_sha256": "78327324e2b940da9a4e3ab6cb5784200e7a017c67572b8a9b52bf2ad4a799b1",
+      "historical_review_status": "PENDING",
+      "historical_unresolved_finding": "CURATED_DIRECT_PREREQUISITE_REDUNDANCY",
+      "independent_review_approved": false,
+      "previous_direct_skill_requirements": {},
+      "previous_direct_skill_boostability": {},
+      "previous_direct_prerequisite_quest_ids": [
+        "gertrudes_cat",
+        "icthlarins_little_helper"
+      ],
+      "corrected_direct_skill_requirements": {},
+      "corrected_direct_skill_boostability": {},
+      "corrected_direct_prerequisite_quest_ids": [
+        "icthlarins_little_helper"
+      ],
+      "scope": "LOCAL_QUEST_ACCESS_RESOLVER_ONLY"
+    }
+  ]
+}

@@ -74,9 +74,9 @@ def test_quest_chain_preserves_separate_thresholds():
 @pytest.mark.parametrize(
     ("level", "expected"),
     [
-        (1, "inaccessible"),
-        (12, "inaccessible"),
-        (14, "inaccessible"),
+        (1, "unknown"),
+        (12, "unknown"),
+        (14, "unknown"),
         (15, "unknown"),
         (20, "unknown"),
         (25, "unknown"),
@@ -116,6 +116,23 @@ def test_unboostable_requirement_takes_precedence():
     assert assess(
         profile,
         {"hunter": 27, "fishing": 10},
+    ) == "accessible"
+
+    # Conflicting boostability at the same highest
+    # level must retain the stricter interpretation.
+    tied = AccessProfile(
+        effective_skill_requirements={"hunter": 27},
+        skill_boostability_thresholds={
+            "hunter": {"yes": 27, "no": 27},
+        },
+    )
+
+    assert assess(
+        tied, {"hunter": 26}
+    ) == "inaccessible"
+
+    assert assess(
+        tied, {"hunter": 27}
     ) == "accessible"
 
 

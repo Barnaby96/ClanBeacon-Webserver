@@ -1,4 +1,4 @@
-﻿from dataclasses import dataclass, field
+﻿from dataclasses import dataclass, field, replace
 
 from utils.board_generation import (
     AccessConfidence,
@@ -10,7 +10,9 @@ from utils.osrs_quest_data import (
     DARKMEYER_REQUIRED_QUEST_IDS,
     VORKATH_REQUIRED_QUEST_IDS,
     ZULRAH_REQUIRED_QUEST_IDS,
-    build_curated_access_profile_from_quests,
+)
+from utils.osrs_phase5_quest_resolver import (
+    build_phase5_access_profile_from_quests,
 )
 
 
@@ -24,6 +26,8 @@ class ContentAccessRequirement:
     display_name: str
     required_quest_ids: tuple[str, ...] = field(default_factory=tuple)
     recommended_skill_requirements: dict[str, int] = field(default_factory=dict)
+    mandatory_skill_requirements: dict[str, int] = field(default_factory=dict)
+    requirements_verified: bool = False
     additional_access_flags: frozenset[AccessFlag] = field(default_factory=frozenset)
     access_confidence: AccessConfidence = AccessConfidence.MEDIUM
 
@@ -62,6 +66,16 @@ class ContentAccessRequirement:
         )
         object.__setattr__(
             self,
+            "mandatory_skill_requirements",
+            normalise_skill_requirements(
+                self.mandatory_skill_requirements,
+                f"{self.display_name} mandatory"
+            )
+        )
+        if type(self.requirements_verified) is not bool:
+            raise ValueError("Access verification must be explicitly boolean.")
+        object.__setattr__(
+            self,
             "additional_access_flags",
             frozenset(
                 self.additional_access_flags
@@ -74,16 +88,58 @@ CURATED_CONTENT_ACCESS_REQUIREMENTS = (
         content_id="zulrah",
         display_name="Zulrah",
         required_quest_ids=ZULRAH_REQUIRED_QUEST_IDS,
+        requirements_verified=True,
     ),
     ContentAccessRequirement(
         content_id="vorkath",
         display_name="Vorkath",
         required_quest_ids=VORKATH_REQUIRED_QUEST_IDS,
+        requirements_verified=True,
     ),
     ContentAccessRequirement(
         content_id="darkmeyer",
         display_name="Darkmeyer",
         required_quest_ids=DARKMEYER_REQUIRED_QUEST_IDS,
+    ),
+    # Skill-gate reviews for the ten initial procedural KC bosses. The
+    # remaining eight do not have a separately measured mandatory skill gate
+    # other than Kraken's Slayer/Magic assignment requirements. Skill-free
+    # does NOT mean easy: combat preparedness is handled by tile balancing.
+    # Barrows: Priest in Peril is presumed completed under Bingo quest policy.
+    # Calvar'ion/Artio: a respective boss Slayer task is a diary alternative;
+    # acquisition of an obtainable task is presumed, not checked against WOM.
+    ContentAccessRequirement(
+        content_id="giant_mole", display_name="Giant Mole",
+        requirements_verified=True,
+    ),
+    ContentAccessRequirement(
+        content_id="scurrius", display_name="Scurrius",
+        requirements_verified=True,
+    ),
+    ContentAccessRequirement(
+        content_id="sarachnis", display_name="Sarachnis",
+        requirements_verified=True,
+    ),
+    ContentAccessRequirement(
+        content_id="barrows_chests", display_name="Barrows chests",
+        requirements_verified=True,
+    ),
+    ContentAccessRequirement(
+        content_id="kraken", display_name="Kraken",
+        mandatory_skill_requirements={"slayer": 87, "magic": 50},
+        requirements_verified=True,
+    ),
+    ContentAccessRequirement(
+        content_id="dagannoth_rex", display_name="Dagannoth Rex",
+        requirements_verified=True,
+    ),
+    ContentAccessRequirement(
+        content_id="calvarion", display_name="Calvar'ion",
+        requirements_verified=True,
+    ),
+    ContentAccessRequirement(
+        content_id="artio", display_name="Artio",
+        requirements_verified=True,
     ),
 )
 
@@ -131,9 +187,17 @@ def build_access_profile_for_content(content_id, content_access_requirements=Non
         content_access_requirements
     )
 
-    return build_curated_access_profile_from_quests(
+    profile = build_phase5_access_profile_from_quests(
         required_quest_ids=requirement.required_quest_ids,
         recommended_skill_requirements=requirement.recommended_skill_requirements,
         additional_access_flags=requirement.additional_access_flags,
         access_confidence=requirement.access_confidence,
     )
+    if not requirement.mandatory_skill_requirements:
+        return profile
+    # Merge explicit mandatory boss skill gates with any quest-chain skills.
+    # Keep the stricter requirement if the same skill appears in both.
+    merged = dict(profile.effective_skill_requirements)
+    for skill, level in requirement.mandatory_skill_requirements.items():
+        merged[skill] = max(merged.get(skill, 0), level)
+    return replace(profile, effective_skill_requirements=merged)

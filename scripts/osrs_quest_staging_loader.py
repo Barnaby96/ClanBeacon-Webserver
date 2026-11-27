@@ -10,6 +10,12 @@ import json
 from dataclasses import fields
 from pathlib import Path
 
+from scripts.osrs_review_batch_registry import (
+    ReviewBatchRegistryError,
+    load_review_batch_registry,
+    validate_additional_review_batches,
+)
+
 from utils.osrs_quest_data import get_curated_quest_requirements
 from utils.osrs_quest_requirements import (
     QuestRequirement,
@@ -344,9 +350,9 @@ def load_staged_quest_requirements():
         for record in current_records
     }
 
-    # Preserve the historical 135-review inventory while
-    # recognising the three independently approved, inactive
-    # Phase 4 reviews. No additional review IDs are permitted.
+    # Preserve the historical 135-review inventory and
+    # independently protected Phase 4 cohort. Further
+    # reviews require explicit batch registration.
     phase4_specs = {
         "elemental_workshop_ii": (
             15271178,
@@ -390,14 +396,14 @@ def load_staged_quest_requirements():
     _require(
         len(current_records) == len(current_reviews)
         and historical_ids.issubset(current_ids)
-        and additional_ids in (
-            set(),
-            set(phase4_specs),
+        and (
+            not additional_ids
+            or set(phase4_specs).issubset(additional_ids)
         ),
         "Current review inventory differs from historical evidence",
     )
 
-    for quest_id in additional_ids:
+    for quest_id in additional_ids & set(phase4_specs):
         current = current_reviews[quest_id]
         revision, skills, prerequisites = phase4_specs[quest_id]
         proposal = proposals[quest_id]
@@ -443,6 +449,45 @@ def load_staged_quest_requirements():
             == phase4_record_sha256[quest_id],
             f"Phase 4 review evidence fingerprint mismatch: {quest_id}",
         )
+
+    # Validate subsequent reviews against the independently
+    # pinned register, without granting activation.
+    try:
+        batch_registry = load_review_batch_registry()
+
+        if additional_ids:
+            validate_additional_review_batches(
+                batch_registry,
+                current_reviews,
+                historical_ids | set(phase4_specs),
+                proposals,
+                live_ids,
+            )
+        else:
+            # Preserve historical-only simulation support.
+            _require(
+                batch_registry == {
+                    'schema_version': 1,
+                    'purpose':
+                        'PINNED_ADDITIONAL_REQUIREMENTS_REVIEWS',
+                    'baseline_review_count': 138,
+                    'batches': [],
+                },
+                'Historical-only inventory has additional batches',
+            )
+    except ReviewBatchRegistryError as error:
+        message = str(error)
+        if message.startswith(
+            'Additional review inventory differs'
+        ):
+            raise StagingManifestError(
+                'Current review inventory differs from '
+                'historical evidence'
+            ) from error
+        raise StagingManifestError(
+            'Review-batch register validation failed: '
+            + message
+        ) from error
 
     historical_activated = {
         quest_id

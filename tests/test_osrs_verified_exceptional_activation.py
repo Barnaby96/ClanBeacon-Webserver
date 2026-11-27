@@ -664,7 +664,53 @@ def test_real_review_and_curated_data_remain_unchanged(
         for review in actual_reviews
     }
 
-    assert len(actual_reviews) == len(actual_by_id) == 138
+    # Preserve the historical and Phase 4 baseline.
+    # Any later reviews must appear in the pinned register
+    # and must remain inactive until separately authorised.
+    from scripts.osrs_review_batch_registry import (
+        load_review_batch_registry,
+    )
+
+    registry = load_review_batch_registry()
+
+    registered_entries = [
+        entry
+        for batch in registry["batches"]
+        for entry in batch["reviews"]
+    ]
+
+    registered_ids = {
+        entry["quest_id"] for entry in registered_entries
+    }
+
+    historical_ids = {
+        review["quest_id"] for review in historical_reviews
+    }
+
+    phase4_ids = {
+        "elemental_workshop_ii",
+        "mournings_end_part_ii",
+        "the_fremennik_isles",
+    }
+
+    baseline_ids = historical_ids | phase4_ids
+    expected_ids = baseline_ids | registered_ids
+
+    assert len(historical_ids) == 135
+    assert len(baseline_ids) == 138
+    assert len(registered_entries) == len(registered_ids)
+    assert not (baseline_ids & registered_ids)
+
+    assert len(actual_reviews) == len(actual_by_id)
+    assert len(actual_reviews) == len(expected_ids)
+    assert set(actual_by_id) == expected_ids
+
+    assert all(
+        actual_by_id[quest_id]["activation_status"]
+            == "NOT_ACTIVATED"
+        and "activation" not in actual_by_id[quest_id]
+        for quest_id in registered_ids
+    )
 
     actual_quests = tuple(
         get_curated_quest_requirements()
@@ -714,7 +760,7 @@ def test_real_review_and_curated_data_remain_unchanged(
     assert sum(
         review["activation_status"] == "NOT_ACTIVATED"
         for review in actual_reviews
-    ) == 12 - len(integrated_ids) + 3
+    ) == 12 - len(integrated_ids) + 3 + len(registered_ids)
 
     # Every later-phase review must agree with whether
     # its quest has actually joined the catalogue.

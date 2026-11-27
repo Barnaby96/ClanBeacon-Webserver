@@ -948,6 +948,19 @@ def test_phase_aware_lifecycle_scenarios(
             "get_curated_quest_requirements",
             return_value=catalogue,
         ),
+        # Historical lifecycle simulations predate the
+        # additional-review register. Keep that simulated
+        # register empty without changing production rules.
+        patch.object(
+            loader,
+            "load_review_batch_registry",
+            return_value={
+                "schema_version": 1,
+                "purpose": "PINNED_ADDITIONAL_REQUIREMENTS_REVIEWS",
+                "baseline_review_count": 138,
+                "batches": [],
+            },
+        ),
     ):
         if expected_failure is None:
             actual = loader.load_staged_quest_requirements()
@@ -986,8 +999,27 @@ def _phase4_current_review_document():
         loader._REVIEW_PATH.read_text(encoding="utf-8-sig")
     )
 
-    current_records = document["reviews"]
     historical_records = historical["reviews"]
+
+    # Isolate the original Phase 4 cohort. Later
+    # registered reviews have their own separate tests.
+    baseline_ids = {
+        item["quest_id"] for item in historical_records
+    } | set(_PHASE4_REVIEW_IDS)
+
+    full_records = document["reviews"]
+    full_ids = {
+        item["quest_id"] for item in full_records
+    }
+
+    assert len(full_records) == len(full_ids)
+    assert baseline_ids.issubset(full_ids)
+
+    document["reviews"] = [
+        item for item in full_records
+        if item["quest_id"] in baseline_ids
+    ]
+    current_records = document["reviews"]
 
     current_ids = {
         item["quest_id"] for item in current_records
@@ -1030,10 +1062,23 @@ def _phase4_load_with_simulated_reviews(document):
 
         return original_read(path)
 
+    # This fixture deliberately simulates the original
+    # Phase 4 inventory, before additional review batches.
+    empty_test_registry = {
+        "schema_version": 1,
+        "purpose": "PINNED_ADDITIONAL_REQUIREMENTS_REVIEWS",
+        "baseline_review_count": 138,
+        "batches": [],
+    }
+
     with patch.object(
         loader,
         "_read_json",
         side_effect=simulated_read,
+    ), patch.object(
+        loader,
+        "load_review_batch_registry",
+        return_value=empty_test_registry,
     ):
         try:
             return loader.load_staged_quest_requirements()

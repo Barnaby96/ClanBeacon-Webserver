@@ -1,0 +1,547 @@
+{
+  "schema_version": 1,
+  "purpose": "PHASE6_INDEPENDENT_REQUIREMENTS_REVIEW_APPROVAL_BATCH",
+  "batch_id": "phase6-review-approval-011",
+  "approval_status": "APPROVED",
+  "activation_status": "NOT_ACTIVATED",
+  "recorded_at_utc": "2026-11-13T13:42:09Z",
+  "authorised_by": "ClanBeacon organiser (standing delegated technical adjudication in ChatGPT)",
+  "approval_mode": "STANDING_DELEGATION_REQUIREMENTS_REVIEW_ONLY",
+  "approved_quest_ids": [
+    "miniquest_his_faithful_servants",
+    "miniquest_hopespears_will",
+    "miniquest_lair_of_tarn_razorlor",
+    "miniquest_the_generals_shadow",
+    "my_arms_big_adventure",
+    "recipe_for_disaster_freeing_sir_amik_varze",
+    "the_great_brain_robbery",
+    "secrets_of_the_north",
+    "desert_treasure_ii_the_fallen_empire"
+  ],
+  "approval_inventory_sha256": "dbab3c7e68373b89f065facf37a586d8d10d390a97f6813fae4c6cb14ecc534c",
+  "previous_approval_batches": [
+    {
+      "batch_id": "phase6-review-approval-001",
+      "record_sha256": "8704cca96f58efa8bf994c5b9c16bc405019c2a63c707b4f6de3e7419571d59e",
+      "approved_quest_count": 14
+    },
+    {
+      "batch_id": "phase6-review-approval-002",
+      "record_sha256": "b149a86c66ddaff2debe9ba33e045fc7220e3c82f20db08b85276cbfe70506a5",
+      "approved_quest_count": 3
+    },
+    {
+      "batch_id": "phase6-review-approval-003",
+      "record_sha256": "da2dc2a76fbc4f677ca2de5ef9fd23b90a9f99dc92bf5f8e2d3ec576579b0fae",
+      "approved_quest_count": 2
+    },
+    {
+      "batch_id": "phase6-review-approval-004",
+      "record_sha256": "3fff93b5ea97cc0a4bac1ee2a32b9bcec447eaffa5afbdc2ba614613a3572598",
+      "approved_quest_count": 2
+    },
+    {
+      "batch_id": "phase6-review-approval-005",
+      "record_sha256": "5b4304e222df8888fcec33b973a7323b6d015779f9b6698c3b63c02eb61602b9",
+      "approved_quest_count": 2
+    },
+    {
+      "batch_id": "phase6-review-approval-006",
+      "record_sha256": "64537cc1475f49333fabcc7429ef54048e6dc579141a666724df5dcc8ca18f2f",
+      "approved_quest_count": 12
+    },
+    {
+      "batch_id": "phase6-review-approval-007",
+      "record_sha256": "b82501fe5b619cce90c510a6ff263baceaeb34ffe6a05f73dac920f156f42505",
+      "approved_quest_count": 8
+    },
+    {
+      "batch_id": "phase6-review-approval-008",
+      "record_sha256": "865c2a214aa2db2187cfa5f7d8a8301d690e1903827cad23d1a24bad803ddc24",
+      "approved_quest_count": 4
+    },
+    {
+      "batch_id": "phase6-review-approval-009",
+      "record_sha256": "e4e6258fab341c70a47ef0dc04fec35abbf5aafb8b5993fc44226c88b563e87a",
+      "approved_quest_count": 8
+    },
+    {
+      "batch_id": "phase6-review-approval-010",
+      "record_sha256": "2c75ff58cbe716460641c14d70d27a56091b885c9d00dcd0b2160551a2071eb8",
+      "approved_quest_count": 6
+    }
+  ],
+  "protected_source_sha256": {
+    "data/osrs_phase5_activation_record_v1.json": "a263f6955021ef561ce8f3d194b74bf6f68014e5c81e2c7bd828a1201315796e",
+    "data/osrs_phase6_curated_corrections_authorisation_batch02_v1.json": "e5d4e74f45b8fb9ab8b985262e8d412e97cf45aa5a961c1a48db1503e1fb94c2",
+    "data/osrs_phase6_curated_corrections_authorisation_v1.json": "00b84624d198147da50653400753c421d3e6ee963e903b59e30746ba3d25e8ce",
+    "data/osrs_phase6_review_approval_batch01_v1.json": "8704cca96f58efa8bf994c5b9c16bc405019c2a63c707b4f6de3e7419571d59e",
+    "data/osrs_phase6_review_approval_batch02_v1.json": "b149a86c66ddaff2debe9ba33e045fc7220e3c82f20db08b85276cbfe70506a5",
+    "data/osrs_phase6_review_approval_batch03_v1.json": "da2dc2a76fbc4f677ca2de5ef9fd23b90a9f99dc92bf5f8e2d3ec576579b0fae",
+    "data/osrs_phase6_review_approval_batch04_v1.json": "3fff93b5ea97cc0a4bac1ee2a32b9bcec447eaffa5afbdc2ba614613a3572598",
+    "data/osrs_phase6_review_approval_batch05_v1.json": "5b4304e222df8888fcec33b973a7323b6d015779f9b6698c3b63c02eb61602b9",
+    "data/osrs_phase6_review_approval_batch06_v1.json": "64537cc1475f49333fabcc7429ef54048e6dc579141a666724df5dcc8ca18f2f",
+    "data/osrs_phase6_review_approval_batch07_v1.json": "b82501fe5b619cce90c510a6ff263baceaeb34ffe6a05f73dac920f156f42505",
+    "data/osrs_phase6_review_approval_batch08_v1.json": "865c2a214aa2db2187cfa5f7d8a8301d690e1903827cad23d1a24bad803ddc24",
+    "data/osrs_phase6_review_approval_batch09_v1.json": "e4e6258fab341c70a47ef0dc04fec35abbf5aafb8b5993fc44226c88b563e87a",
+    "data/osrs_phase6_review_approval_batch10_v1.json": "2c75ff58cbe716460641c14d70d27a56091b885c9d00dcd0b2160551a2071eb8",
+    "data/osrs_requirement_proposals_v1.json": "b6ade6c79881550bb6ea58aab7d78833736f3c60395f53640429e04c1141b416",
+    "data/osrs_requirement_review_batches_v1.json": "f8901147e7c35a66fd625799d5ae2c61ed61c08217ccba9f85e34abf192863fc",
+    "data/osrs_requirement_reviews_v1.json": "bbe8df620bd96afc00c719bbb32a18dc3ed925c66b38efe3f1b639784b2944eb",
+    "scripts/osrs_phase5_authorised_catalogue.py": "3400bcd07b023ee44181461ca280ec5a6b7d79d45cf9e26795db4ed1b4f69b42",
+    "scripts/run_clanbeacon_regression.py": "6a016a6498144e2a9b8abf5455ac254c443fc2262e0b483f2658f76e658e5515",
+    "scripts/validate_osrs_phase6_review_batch07.py": "9473f20b87a2ebc049532e573d6d44165477471bc525e1a907cbd15f2d5f094c",
+    "scripts/validate_osrs_phase6_review_batch08.py": "e2f48d8d2657d3511865b06217c533d318b97fdff9b6d9cda22d2c600f082728",
+    "scripts/validate_osrs_phase6_review_batch09.py": "a5f98f3430d3a467bdb0787bcaa996144403429b9584a08d8544e418ba5ecaa1",
+    "scripts/validate_osrs_phase6_review_batch10.py": "38bf1e8abe0833c853650f960da5378cffae02909daac3630ce859781cb4a619",
+    "scripts/validate_osrs_phase6_review_batches_05_06.py": "2461d88ac8e624b26c1d072eb9fc7b2ad41d445ffa63936100d50af33fb576e5",
+    "tests/test_osrs_content_access.py": "270c462d4fea0b90075636e9f3c56699bc06991c69657a2e0606a34354dee7d7",
+    "utils/osrs_phase5_quest_resolver.py": "f583674cca51608aa475b8bf47a1bab2f4ff6630a6c92dace10158c48281f99c",
+    "utils/osrs_phase6_curated_corrections.py": "68f448b4a14862e5a3ea90ad4e3446552ff9361c94af1c94ba04021375fbd4ba",
+    "utils/osrs_phase6_curated_corrections_batch02.py": "184ba126ea28cac699cbc03090d21f086fb5d0b93c0d6026a2880178a5803e07",
+    "utils/osrs_quest_data.py": "238362f39d12381d84e54411f3b923cb9f0a229337932e8fc1e155d8a331d851"
+  },
+  "historical_reviews_modified": false,
+  "historical_batches_modified": false,
+  "curated_catalogue_modified": false,
+  "activation_authorised": false,
+  "database_modifications_authorised": false,
+  "git_operations_authorised": false,
+  "deployment_authorised": false,
+  "automatic_eligibility_claim_authorised": false,
+  "source_metadata_complete": false,
+  "approvals": [
+    {
+      "quest_id": "miniquest_his_faithful_servants",
+      "original_review_sha256": "ae94415f03280e1adbf10d384a0203684ec38fc24176cd936d7c9422157e3fc8",
+      "historical_review_status": "PENDING",
+      "historical_activation_status": "NOT_ACTIVATED",
+      "source_verification": "RESOLVED",
+      "historical_unresolved_findings": [
+        "PRIEST_IN_PERIL_LINK_NOT_PARSED_AS_PREREQUISITE"
+      ],
+      "reviewed_direct_skill_requirements": {},
+      "reviewed_direct_skill_boostability": {},
+      "reviewed_skill_required_to_start": {},
+      "unspecified_start_skill_ids": [],
+      "unspecified_boostability_skill_ids": [],
+      "reviewed_direct_prerequisite_quest_ids": [],
+      "start_timing_complete": true,
+      "boostability_complete": true,
+      "automatic_player_eligibility_claim_authorised": false,
+      "requires_outstanding_reconciliation_before_activation": true,
+      "unmodelled_condition_ids": [
+        "PRIEST_IN_PERIL_MISSING_PARSED_DIRECT_PREREQUISITE",
+        "BARROWS_BROTHERS_COMBAT",
+        "NO_ELIGIBILITY_CLAIM"
+      ],
+      "scope_limitation": "Review-only recognition of the documented Priest in Peril requirement; the required link is NOT in the parsed quest tree. Do not use zero parsed prerequisites as proof of eligibility. Separate parser repair and validation required before activation.",
+      "independent_wiki_reference": "https://oldschool.runescape.wiki/w/His_Faithful_Servants/Quick_guide",
+      "approval": {
+        "scope": "REQUIREMENTS_REVIEW_ONLY",
+        "wiki_revision": 15167680,
+        "approved_by": "ClanBeacon organiser (standing delegated technical adjudication in ChatGPT)",
+        "approved_at_utc": "2026-11-13T13:42:09Z",
+        "decision_notes": "His Faithful Servants has no numeric skill thresholds. Its official Wiki details and frozen independent review confirm completed Priest in Peril is required to enter Morytania for the Barrows miniquest, but the frozen direct-prerequisite parser captured no quest ID. Combat with the Barrows brothers and item access are separate. The observed empty prerequisite list is not evidence of no requirements."
+      }
+    },
+    {
+      "quest_id": "miniquest_hopespears_will",
+      "original_review_sha256": "32f436d3ccf7d2ae43bb40c1f3da3fc4d4d106f93c1804d38540cb89816e44e3",
+      "historical_review_status": "PENDING",
+      "historical_activation_status": "NOT_ACTIVATED",
+      "source_verification": "RESOLVED",
+      "historical_unresolved_findings": [
+        "STARTED_QUEST_MILESTONE_NOT_MODELLED",
+        "PRAYER_START_FLAG_SOURCE_DISCREPANCY",
+        "UNCURATED_DIRECT_PREREQUISITE"
+      ],
+      "reviewed_direct_skill_requirements": {
+        "prayer": 50
+      },
+      "reviewed_direct_skill_boostability": {
+        "prayer": "no"
+      },
+      "reviewed_skill_required_to_start": {
+        "prayer": "unknown"
+      },
+      "unspecified_start_skill_ids": [
+        "prayer"
+      ],
+      "unspecified_boostability_skill_ids": [],
+      "reviewed_direct_prerequisite_quest_ids": [
+        "desert_treasure_i",
+        "fairytale_ii_cure_a_queen",
+        "land_of_the_goblins"
+      ],
+      "start_timing_complete": false,
+      "boostability_complete": true,
+      "automatic_player_eligibility_claim_authorised": false,
+      "requires_outstanding_reconciliation_before_activation": true,
+      "unmodelled_condition_ids": [
+        "STARTED_THE_RESTLESS_GHOST_UNMODELLED",
+        "UNKNOWN_PRAYER_START_FLAG",
+        "LAND_OF_THE_GOBLINS_NOT_ACTIVATED"
+      ],
+      "scope_limitation": "The Restless Ghost started milestone is not a completed-quest requirement and is unmodelled; 50 Prayer start-time flag remains UNKNOWN in the frozen record despite the historical commentary. No automatic eligibility or activation.",
+      "independent_wiki_reference": "https://oldschool.runescape.wiki/w/Hopespear%27s_Will",
+      "approval": {
+        "scope": "REQUIREMENTS_REVIEW_ONLY",
+        "wiki_revision": 15335611,
+        "approved_by": "ClanBeacon organiser (standing delegated technical adjudication in ChatGPT)",
+        "approved_at_utc": "2026-11-13T13:42:09Z",
+        "decision_notes": "The frozen Wiki requirement confirms 50 unboostable Prayer; the Questreqstart flag in its requirements row is UNKNOWN. Completed Desert Treasure I, Fairytale II - Cure a Queen and Land of the Goblins are direct prerequisites. The Restless Ghost must have been STARTED, not necessarily completed. The Wiki historical commentary says Prayer is required to start, but the frozen field is still unspecified and must not be rewritten or inferred."
+      }
+    },
+    {
+      "quest_id": "miniquest_lair_of_tarn_razorlor",
+      "original_review_sha256": "3293ee88d21149d5b2e50a0324628c9bf03e2826130f12e4632459f374afd39d",
+      "historical_review_status": "PENDING",
+      "historical_activation_status": "NOT_ACTIVATED",
+      "source_verification": "RESOLVED",
+      "historical_unresolved_findings": [
+        "HAUNTED_MINE_ACCESS_PREREQUISITE_NOT_PARSED",
+        "SLAYER_START_FLAG_UNSPECIFIED"
+      ],
+      "reviewed_direct_skill_requirements": {
+        "slayer": 40
+      },
+      "reviewed_direct_skill_boostability": {
+        "slayer": "no"
+      },
+      "reviewed_skill_required_to_start": {
+        "slayer": "unknown"
+      },
+      "unspecified_start_skill_ids": [
+        "slayer"
+      ],
+      "unspecified_boostability_skill_ids": [],
+      "reviewed_direct_prerequisite_quest_ids": [],
+      "start_timing_complete": false,
+      "boostability_complete": true,
+      "automatic_player_eligibility_claim_authorised": false,
+      "requires_outstanding_reconciliation_before_activation": true,
+      "unmodelled_condition_ids": [
+        "HAUNTED_MINE_MISSING_PARSED_DIRECT_PREREQUISITE",
+        "UNKNOWN_SLAYER_START_FLAG",
+        "LAIR_ACCESS"
+      ],
+      "scope_limitation": "Haunted Mine is missing from parsed direct prerequisites; its inherited skill closure has not been established. 40 Slayer start-time remains UNKNOWN. Do not infer eligibility or activation.",
+      "independent_wiki_reference": "https://oldschool.runescape.wiki/w/The_Lair_of_Tarn_Razorlor",
+      "approval": {
+        "scope": "REQUIREMENTS_REVIEW_ONLY",
+        "wiki_revision": 15365600,
+        "approved_by": "ClanBeacon organiser (standing delegated technical adjudication in ChatGPT)",
+        "approved_at_utc": "2026-11-13T13:42:09Z",
+        "decision_notes": "The miniquest and Tarn's Lair Wiki pages confirm 40 unboostable Slayer and access requiring completion of Haunted Mine. Frozen direct_candidates lacks Haunted Mine. The Slayer Questreqstart flag is UNKNOWN, although the level 40 requirement is required to enter Tarn's room. The missing quest link must not be silently inherited."
+      }
+    },
+    {
+      "quest_id": "miniquest_the_generals_shadow",
+      "original_review_sha256": "2a5445075d7cb083d996742e7d132e36c23bee328694f71a716a30c0ae535a32",
+      "historical_review_status": "PENDING",
+      "historical_activation_status": "NOT_ACTIVATED",
+      "source_verification": "RESOLVED",
+      "historical_unresolved_findings": [
+        "CURSE_OF_THE_EMPTY_LORD_LINK_NOT_PARSED",
+        "FIGHT_ARENA_LINK_NOT_PARSED",
+        "TRANSITIVE_STARTED_DESERT_TREASURE_MILESTONE",
+        "CONDITIONAL_ANCESTOR_PRAYER_UNRESOLVED"
+      ],
+      "reviewed_direct_skill_requirements": {},
+      "reviewed_direct_skill_boostability": {},
+      "reviewed_skill_required_to_start": {},
+      "unspecified_start_skill_ids": [],
+      "unspecified_boostability_skill_ids": [],
+      "reviewed_direct_prerequisite_quest_ids": [],
+      "start_timing_complete": true,
+      "boostability_complete": true,
+      "automatic_player_eligibility_claim_authorised": false,
+      "requires_outstanding_reconciliation_before_activation": true,
+      "unmodelled_condition_ids": [
+        "FIGHT_ARENA_MISSING_PARSED_PREREQUISITE",
+        "CURSE_OF_EMPTY_LORD_MISSING_PARSED_PREREQUISITE",
+        "STARTED_DESERT_TREASURE_I_UNMODELLED",
+        "CONDITIONAL_PRAYER_ROUTE"
+      ],
+      "scope_limitation": "Both prerequisite links are omitted from the frozen parsed data. Started Desert Treasure I is not an additional completed quest; route-conditional Prayer cannot be assumed. Parser/conditional model reconciliation required before eligibility or activation.",
+      "independent_wiki_reference": "https://oldschool.runescape.wiki/w/The_General%27s_Shadow",
+      "approval": {
+        "scope": "REQUIREMENTS_REVIEW_ONLY",
+        "wiki_revision": 15380704,
+        "approved_by": "ClanBeacon organiser (standing delegated technical adjudication in ChatGPT)",
+        "approved_at_utc": "2026-11-13T13:42:09Z",
+        "decision_notes": "The Wiki requires Fight Arena and Curse of the Empty Lord for full ghostly robes; frozen direct_candidates is empty because these links were not parsed. Curse of the Empty Lord itself has an optional/conditional Prayer route and a STARTED Desert Treasure I milestone for visibility access. No direct numeric skill observations are recorded in the frozen miniquest; those transitive dependencies cannot be replaced by zero requirements."
+      }
+    },
+    {
+      "quest_id": "my_arms_big_adventure",
+      "original_review_sha256": "aeb3ec0e1fa6a699754af02f954294b288e6de91d5dce05c97cbba74c9ceb955",
+      "historical_review_status": "PENDING",
+      "historical_activation_status": "NOT_ACTIVATED",
+      "source_verification": "RESOLVED",
+      "historical_unresolved_findings": [
+        "WOODCUTTING_ALTERNATIVE_NOT_MODELLED",
+        "TAI_BWO_FAVOUR_REQUIREMENT_NOT_MODELLED"
+      ],
+      "reviewed_direct_skill_requirements": {
+        "farming": 29,
+        "woodcutting": 10
+      },
+      "reviewed_direct_skill_boostability": {
+        "farming": "yes",
+        "woodcutting": "no"
+      },
+      "reviewed_skill_required_to_start": {
+        "farming": "unknown",
+        "woodcutting": "unknown"
+      },
+      "unspecified_start_skill_ids": [
+        "farming",
+        "woodcutting"
+      ],
+      "unspecified_boostability_skill_ids": [],
+      "reviewed_direct_prerequisite_quest_ids": [
+        "eadgars_ruse",
+        "the_feud",
+        "jungle_potion"
+      ],
+      "start_timing_complete": false,
+      "boostability_complete": true,
+      "automatic_player_eligibility_claim_authorised": false,
+      "requires_outstanding_reconciliation_before_activation": true,
+      "unmodelled_condition_ids": [
+        "TAI_BWO_WANNAI_MINIMUM_60_PERCENT_FAVOUR",
+        "WOODCUTTING_BYPASS_ALTERNATIVE",
+        "UNKNOWN_FARMING_AND_WOODCUTTING_START_FLAGS"
+      ],
+      "scope_limitation": "Unmodelled 60% favour and Woodcutting bypass prohibit unconditional skill or player eligibility. Source facts remain reviewed but cannot be activated without alternative-route modelling. Unknown start flags remain UNKNOWN.",
+      "independent_wiki_reference": "https://oldschool.runescape.wiki/w/My_Arm%27s_Big_Adventure",
+      "approval": {
+        "scope": "REQUIREMENTS_REVIEW_ONLY",
+        "wiki_revision": 15326710,
+        "approved_by": "ClanBeacon organiser (standing delegated technical adjudication in ChatGPT)",
+        "approved_at_utc": "2026-11-13T13:42:09Z",
+        "decision_notes": "The frozen proposal and Wiki list boostable 29 Farming and unboostable 10 Woodcutting with UNKNOWN start-time flags; the three direct completed quests are Eadgar's Ruse, The Feud and Jungle Potion. The Wiki documents an alternative to cutting thatch via monsters, so 10 Woodcutting is not necessarily unavoidable. 60% Tai Bwo Wannai Cleanup favour is genuinely required BEFORE starting; 100% is merely separate diary advice."
+      }
+    },
+    {
+      "quest_id": "recipe_for_disaster_freeing_sir_amik_varze",
+      "original_review_sha256": "d3be375434461bad765c20600954d7d7e8e68b9bb2912b406f2b9960de4b53e8",
+      "historical_review_status": "PENDING",
+      "historical_activation_status": "NOT_ACTIVATED",
+      "source_verification": "RESOLVED",
+      "historical_unresolved_findings": [
+        "QUEST_POINTS_UNMEASURED_AND_START_FLAG_UNKNOWN",
+        "STARTED_LEGENDS_QUEST_ACCESS_NOT_MODELLED",
+        "UNCURATED_RECIPE_FOR_DISASTER_CHAPTER"
+      ],
+      "reviewed_direct_skill_requirements": {},
+      "reviewed_direct_skill_boostability": {},
+      "reviewed_skill_required_to_start": {},
+      "unspecified_start_skill_ids": [],
+      "unspecified_boostability_skill_ids": [],
+      "reviewed_direct_prerequisite_quest_ids": [
+        "family_crest",
+        "heroes_quest",
+        "recipe_for_disaster_another_cooks_quest",
+        "shilo_village",
+        "underground_pass",
+        "waterfall_quest"
+      ],
+      "start_timing_complete": true,
+      "boostability_complete": true,
+      "automatic_player_eligibility_claim_authorised": false,
+      "requires_outstanding_reconciliation_before_activation": true,
+      "unmodelled_condition_ids": [
+        "MINIMUM_107_QUEST_POINTS_START_UNKNOWN",
+        "STARTED_LEGENDS_QUEST_UNMODELLED",
+        "UNACTIVATED_ANOTHER_COOKS_QUEST",
+        "BLACK_DRAGON_COMBAT"
+      ],
+      "scope_limitation": "107 Quest Points cannot be checked by the current model; started Legends is not completed Legends; unactivated Another Cook chapter blocks activation. Do not infer eligibility or insert completed Legends Quest.",
+      "independent_wiki_reference": "https://oldschool.runescape.wiki/w/Recipe_for_Disaster/Freeing_Sir_Amik_Varze",
+      "approval": {
+        "scope": "REQUIREMENTS_REVIEW_ONLY",
+        "wiki_revision": 15382008,
+        "approved_by": "ClanBeacon organiser (standing delegated technical adjudication in ChatGPT)",
+        "approved_at_utc": "2026-11-13T13:42:09Z",
+        "decision_notes": "The dedicated subquest Wiki and frozen review agree on six completed quests (Family Crest, Heroes' Quest, Another Cook's Quest, Shilo Village, Underground Pass, Waterfall Quest) and no direct skill thresholds. 107 Quest Points and STARTED Legends' Quest for Kharazi Jungle access are separate restrictions, with the quest-point start flag unspecified; a level 227 black dragon must be defeated. Another Cook's Quest has not been activated."
+      }
+    },
+    {
+      "quest_id": "the_great_brain_robbery",
+      "original_review_sha256": "c33cde0e06ac6f45bf88078b2878705ae442d341530e10ea97853b52f73dd5e5",
+      "historical_review_status": "PENDING",
+      "historical_activation_status": "NOT_ACTIVATED",
+      "source_verification": "RESOLVED",
+      "historical_unresolved_findings": [
+        "SKILL_START_FLAGS_UNSPECIFIED",
+        "UNCURATED_AND_IN_BATCH_PREREQUISITES",
+        "WORKSHOP_OR_GRAND_EXCHANGE_ACCESS_NOT_MODELLED"
+      ],
+      "reviewed_direct_skill_requirements": {
+        "crafting": 16,
+        "construction": 30,
+        "prayer": 50
+      },
+      "reviewed_direct_skill_boostability": {
+        "crafting": "no",
+        "construction": "no",
+        "prayer": "no"
+      },
+      "reviewed_skill_required_to_start": {
+        "crafting": "unknown",
+        "construction": "unknown",
+        "prayer": "unknown"
+      },
+      "unspecified_start_skill_ids": [
+        "construction",
+        "crafting",
+        "prayer"
+      ],
+      "unspecified_boostability_skill_ids": [],
+      "reviewed_direct_prerequisite_quest_ids": [
+        "creature_of_fenkenstrain",
+        "cabin_fever",
+        "recipe_for_disaster_freeing_pirate_pete"
+      ],
+      "start_timing_complete": false,
+      "boostability_complete": true,
+      "automatic_player_eligibility_claim_authorised": false,
+      "requires_outstanding_reconciliation_before_activation": true,
+      "unmodelled_condition_ids": [
+        "UNKNOWN_CRAFTING_CONSTRUCTION_PRAYER_START_FLAGS",
+        "UNCURATED_DIRECT_PREREQUISITES",
+        "WORKSHOP_OR_GRAND_EXCHANGE_ACCESS",
+        "BARRELCHEST_COMBAT"
+      ],
+      "scope_limitation": "Unknown skill start flags, unactivated Cabin Fever and RFD chapter, and the workshop-or-GE alternative block automatic eligibility or activation.",
+      "independent_wiki_reference": "https://oldschool.runescape.wiki/w/The_Great_Brain_Robbery",
+      "approval": {
+        "scope": "REQUIREMENTS_REVIEW_ONLY",
+        "wiki_revision": 15364806,
+        "approved_by": "ClanBeacon organiser (standing delegated technical adjudication in ChatGPT)",
+        "approved_at_utc": "2026-11-13T13:42:09Z",
+        "decision_notes": "The Wiki and frozen proposal agree on unboostable 16 Crafting, 30 Construction and 50 Prayer; all three Questreqstart flags remain UNKNOWN. Completed Creature of Fenkenstrain, Cabin Fever and RFD Freeing Pirate Pete are direct prerequisites. A player-owned-house workshop/crafting table OR Grand Exchange access alternative is required, plus the ability to defeat a level 190 monster."
+      }
+    },
+    {
+      "quest_id": "secrets_of_the_north",
+      "original_review_sha256": "fd3f0f03e0d4315235e5d956dc041b802691d269902ef2b836f606335b12d914",
+      "historical_review_status": "PENDING",
+      "historical_activation_status": "NOT_ACTIVATED",
+      "source_verification": "RESOLVED",
+      "historical_unresolved_findings": [
+        "UNCURATED_DIRECT_PREREQUISITES",
+        "GENERALS_SHADOW_PARSER_OMISSION",
+        "TRANSITIVE_STARTED_QUEST_MILESTONE"
+      ],
+      "reviewed_direct_skill_requirements": {
+        "agility": 69,
+        "thieving": 64,
+        "hunter": 56
+      },
+      "reviewed_direct_skill_boostability": {
+        "agility": "no",
+        "thieving": "no",
+        "hunter": "no"
+      },
+      "reviewed_skill_required_to_start": {
+        "agility": "yes",
+        "thieving": "yes",
+        "hunter": "yes"
+      },
+      "unspecified_start_skill_ids": [],
+      "unspecified_boostability_skill_ids": [],
+      "reviewed_direct_prerequisite_quest_ids": [
+        "making_friends_with_my_arm",
+        "miniquest_the_generals_shadow",
+        "devious_minds",
+        "hazeel_cult"
+      ],
+      "start_timing_complete": true,
+      "boostability_complete": true,
+      "automatic_player_eligibility_claim_authorised": false,
+      "requires_outstanding_reconciliation_before_activation": true,
+      "unmodelled_condition_ids": [
+        "GENERALS_SHADOW_MISSING_PREREQUISITE_LINKS",
+        "STARTED_DESERT_TREASURE_I_MILESTONE",
+        "UNCURATED_DIRECT_PREREQUISITES"
+      ],
+      "scope_limitation": "Unparsed General Shadow antecedents, started Desert Treasure I access, and unactivated direct prerequisite chain make current eligibility incomplete. Do not activate or infer inherited completion thresholds.",
+      "independent_wiki_reference": "https://oldschool.runescape.wiki/w/Secrets_of_the_North",
+      "approval": {
+        "scope": "REQUIREMENTS_REVIEW_ONLY",
+        "wiki_revision": 15375062,
+        "approved_by": "ClanBeacon organiser (standing delegated technical adjudication in ChatGPT)",
+        "approved_at_utc": "2026-11-13T13:42:09Z",
+        "decision_notes": "The frozen proposal and Wiki main quest page agree on unboostable 69 Agility, 64 Thieving and 56 Hunter and direct completed quests Making Friends with My Arm, The General's Shadow, Devious Minds, and Hazeel Cult. The General's Shadow has unparsed antecedent quests Fight Arena and Curse of the Empty Lord. The ring-of-visibility milestone requires STARTED Desert Treasure I, not full completion. These are distinct from the direct completed-quest list."
+      }
+    },
+    {
+      "quest_id": "desert_treasure_ii_the_fallen_empire",
+      "original_review_sha256": "521e8fcc7394c094bf4918908d1fb39c246ffd9beedf0c3194b14206cff5b6d2",
+      "historical_review_status": "PENDING",
+      "historical_activation_status": "NOT_ACTIVATED",
+      "source_verification": "RESOLVED",
+      "historical_unresolved_findings": [
+        "UNCURATED_DIRECT_PREREQUISITES",
+        "UNREVIEWED_MINIQUEST_PARSER_OMISSION"
+      ],
+      "reviewed_direct_skill_requirements": {
+        "firemaking": 75,
+        "magic": 75,
+        "thieving": 70,
+        "herblore": 62,
+        "runecraft": 60,
+        "construction": 60
+      },
+      "reviewed_direct_skill_boostability": {
+        "firemaking": "no",
+        "magic": "no",
+        "thieving": "no",
+        "herblore": "no",
+        "runecraft": "no",
+        "construction": "no"
+      },
+      "reviewed_skill_required_to_start": {
+        "firemaking": "yes",
+        "magic": "yes",
+        "thieving": "yes",
+        "herblore": "yes",
+        "runecraft": "yes",
+        "construction": "yes"
+      },
+      "unspecified_start_skill_ids": [],
+      "unspecified_boostability_skill_ids": [],
+      "reviewed_direct_prerequisite_quest_ids": [
+        "desert_treasure_i",
+        "secrets_of_the_north",
+        "enakhras_lament",
+        "temple_of_the_eye",
+        "the_garden_of_death",
+        "below_ice_mountain",
+        "miniquest_his_faithful_servants"
+      ],
+      "start_timing_complete": true,
+      "boostability_complete": true,
+      "automatic_player_eligibility_claim_authorised": false,
+      "requires_outstanding_reconciliation_before_activation": true,
+      "unmodelled_condition_ids": [
+        "HIS_FAITHFUL_SERVANTS_MISSING_PRIEST_IN_PERIL_LINK",
+        "UNCURATED_DIRECT_PREREQUISITES",
+        "UNACTIVATED_ANCESTOR_QUESTS"
+      ],
+      "scope_limitation": "The four nonactivated/deferred prerequisite records and unparsed Priest in Peril link remain unresolved. Review of source facts does not make the dependency graph usable for automatic eligibility or activation.",
+      "independent_wiki_reference": "https://oldschool.runescape.wiki/w/Desert_Treasure_II_-_The_Fallen_Empire",
+      "approval": {
+        "scope": "REQUIREMENTS_REVIEW_ONLY",
+        "wiki_revision": 15374592,
+        "approved_by": "ClanBeacon organiser (standing delegated technical adjudication in ChatGPT)",
+        "approved_at_utc": "2026-11-13T13:42:09Z",
+        "decision_notes": "Frozen Wiki revision and independent review agree on six unboostable start skill levels: 75 Firemaking, 75 Magic, 70 Thieving, 62 Herblore, 60 Runecraft and 60 Construction. The seven documented direct completed quests include Secrets of the North, Enakhra's Lament, Temple of the Eye and His Faithful Servants. The latter's required Priest in Peril link is absent from the parsed prerequisites; the unfinished dependency chain must not be represented as complete."
+      }
+    }
+  ]
+}

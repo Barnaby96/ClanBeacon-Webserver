@@ -504,7 +504,63 @@ def test_troll_agility_condition_remains_blocked(baseline):
 def test_live_ledger_remains_valid_and_unactivated(baseline):
     result = baseline[3].validate_reviews()
 
-    assert len(result) == 138
+    # The historical fixture remains fixed at 135 reviews.
+    # The current ledger may contain registered additions.
+    from scripts.osrs_review_batch_registry import (
+        load_review_batch_registry,
+    )
+
+    registry = load_review_batch_registry()
+
+    registered_ids = [
+        entry["quest_id"]
+        for batch in registry["batches"]
+        for entry in batch["reviews"]
+    ]
+
+    historical_ids = {
+        item["quest_id"]
+        for item in baseline[1]["reviews"]
+    }
+
+    phase4_ids = {
+        "elemental_workshop_ii",
+        "mournings_end_part_ii",
+        "the_fremennik_isles",
+    }
+
+    baseline_ids = historical_ids | phase4_ids
+    expected_ids = baseline_ids | set(registered_ids)
+
+    current_document = json.loads(
+        (
+            ROOT / "data/osrs_requirement_reviews_v1.json"
+        ).read_text(encoding="utf-8-sig")
+    )
+
+    current_ids = [
+        item["quest_id"]
+        for item in current_document["reviews"]
+    ]
+
+    result_ids = [
+        quest_id for quest_id, _ in result
+    ]
+
+    assert len(historical_ids) == 135
+    assert len(baseline_ids) == 138
+    assert registry["baseline_review_count"] == 138
+
+    assert len(registered_ids) == len(set(registered_ids))
+    assert not (baseline_ids & set(registered_ids))
+
+    assert len(current_ids) == len(expected_ids)
+    assert len(current_ids) == len(set(current_ids))
+    assert set(current_ids) == expected_ids
+
+    assert len(result_ids) == len(expected_ids)
+    assert len(result_ids) == len(set(result_ids))
+    assert set(result_ids) == expected_ids
 
     by_id = {
         item["quest_id"]: item

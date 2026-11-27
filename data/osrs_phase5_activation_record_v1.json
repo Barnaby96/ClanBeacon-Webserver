@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "purpose": "PHASE5_LOCAL_RESOLVER_ACTIVATION_RECORD",
+  "recorded_at_utc": "2026-11-12T10:23:26Z",
+  "authorisation_status": "GRANTED",
+  "activation_status": "ACTIVE_IN_LOCAL_CONTENT_ACCESS",
+  "phase_completion_status": "SCOPED_LOCAL_RESOLVER_ACTIVATION_VERIFIED",
+  "activation_scope": "CURATED_QUEST_RESOLVER_ONLY",
+  "activated_quest_ids": [
+    "elemental_workshop_ii",
+    "mournings_end_part_ii",
+    "the_fremennik_isles"
+  ],
+  "historical_catalogue_count": 148,
+  "phase5_catalogue_count": 151,
+  "historical_catalogue_modified": false,
+  "production_entrypoint": "utils/osrs_content_access.py:build_access_profile_for_content",
+  "historical_review_records_modified": false,
+  "historical_review_batches_modified": false,
+  "new_real_content_mappings_added": false,
+  "global_historical_catalogue_switched": false,
+  "deployment_performed": false,
+  "database_changes_performed": false,
+  "git_operations_performed": false,
+  "verification_evidence": {
+    "osrs_regression_step": "280.435",
+    "osrs_regression_passed": 1142,
+    "osrs_regression_failed": 0,
+    "application_smoke_step": "280.438",
+    "application_smoke_checks_passed": 9,
+    "application_smoke_checks_failed": 0,
+    "activation_record_live_checks_passed": 3,
+    "existing_content_compatibility_passed": 3
+  },
+  "authorisation_record_sha256": "a329b4674f9bd98d558210a8813f0495f2307471d364c30cee85747d83743066",
+  "integration_checkpoint_sha256": "83e2502d4abac70029efe09b328293019dbc26aeb7212352af1c80ed17d7d6a0",
+  "protected_file_sha256": {
+    "data/osrs_phase5_integration_checkpoint_v1.json": "83e2502d4abac70029efe09b328293019dbc26aeb7212352af1c80ed17d7d6a0",
+    "data/osrs_phase5_activation_authorisation_v1.json": "a329b4674f9bd98d558210a8813f0495f2307471d364c30cee85747d83743066",
+    "data/osrs_phase5_activation_candidates_v1.json": "eb146f8e3b8c546bc82014158ee52847686b6628d0c8b5a9f747b536d63cd5c1",
+    "data/osrs_requirement_proposals_v1.json": "b6ade6c79881550bb6ea58aab7d78833736f3c60395f53640429e04c1141b416",
+    "data/osrs_requirement_reviews_v1.json": "bbe8df620bd96afc00c719bbb32a18dc3ed925c66b38efe3f1b639784b2944eb",
+    "data/osrs_requirement_review_batches_v1.json": "f8901147e7c35a66fd625799d5ae2c61ed61c08217ccba9f85e34abf192863fc",
+    "utils/osrs_quest_data.py": "238362f39d12381d84e54411f3b923cb9f0a229337932e8fc1e155d8a331d851",
+    "utils/osrs_content_access.py": "7759caf135ee8a8b490b8cd8b4c5bed5050a7200328940e4d31369c94aeaead3",
+    "utils/osrs_phase5_quest_resolver.py": "b23a3c16f6ad271a4f9fbdde9c856c6a5544abb5ea0f20a92529d108a2fa4b88",
+    "utils/osrs_tile_templates.py": "904b7bdb1ad93f2390555d8f538f4e85f3a97f384385085fe9d399b6e66ff9ec",
+    "utils/osrs_drop_source_access_registry.py": "5f9abb7ba2e08c6c27f0e85c1a16b2d0152c1513b025f7845a7d993a7a3e87e1",
+    "scripts/osrs_phase5_authorised_catalogue.py": "3400bcd07b023ee44181461ca280ec5a6b7d79d45cf9e26795db4ed1b4f69b42",
+    "scripts/osrs_phase5_activation_gate.py": "ca3eb44ed1272ab22d174cfa7ab9e78dbd410cb619f8d7a79e83704e8c1d66b3",
+    "scripts/run_clanbeacon_regression.py": "6a016a6498144e2a9b8abf5455ac254c443fc2262e0b483f2658f76e658e5515"
+  }
+}
