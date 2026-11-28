@@ -134,6 +134,14 @@ CURATED_CONTENT_ACCESS_REQUIREMENTS = (
         required_quest_ids=("priest_in_peril",),
         requirements_verified=True,
     ),
+    # Lunar Chest DROP access is inherited from the active Perilous Moons
+    # quest review (including Twilight's Promise). This source record alone
+    # does not approve DROP provenance, combat or live DINK attribution.
+    ContentAccessRequirement(
+        content_id="lunar_chest", display_name="Lunar Chest",
+        required_quest_ids=("perilous_moons",),
+        requirements_verified=True,
+    ),
     ContentAccessRequirement(
         content_id="kraken", display_name="Kraken",
         mandatory_skill_requirements={"slayer": 87, "magic": 50},
