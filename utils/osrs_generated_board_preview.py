@@ -663,6 +663,169 @@ def build_reviewed_rex_drop_route_access_profiles(candidates):
     }
 
 
+def build_reviewed_five_boss_drop_route_access_profiles(candidates):
+    """Supply opt-in reviewed DROP-group metadata for five curated bosses.
+
+    Exact source, item, counting-mode and target lists are independent of
+    the mutable DROP catalogue. Each entire source fails closed if its
+    catalogue changes; unaffected reviewed sources can remain available.
+    This is not verification of the live DINK drop-origin pipeline.
+    """
+    from collections import Counter
+    from utils.board_generation import TileCandidate, TileCategory, TrackingSource
+    from utils.osrs_drop_groups import get_drop_group_definition
+    from utils.osrs_drop_source_access_registry import (
+        build_reviewed_drop_source_access_profiles,
+    )
+
+    if not isinstance(candidates, (tuple, list)):
+        return {}
+
+    # Independently checked acquisition sources:
+    # https://oldschool.runescape.wiki/w/Vorkath
+    # https://oldschool.runescape.wiki/w/Kraken
+    # https://oldschool.runescape.wiki/w/Sarachnis
+    # https://oldschool.runescape.wiki/w/Giant_Mole
+    # https://oldschool.runescape.wiki/w/Scurrius
+    # Giant Mole's ordinary mole skin uses item_quantity and is deliberately
+    # NOT a distinct unique. A full trident is the Kraken boss variant.
+    specs = {
+        'vorkath': {
+            'group': 'vorkath_uniques', 'count': 6,
+            'items': ('skeletal_visage', 'dragonbone_necklace', 'jar_of_decay'),
+            'modes': ('distinct_drops',) * 3, 'targets': (1, 2, 3),
+            'specific': ('skeletal_visage', 'dragonbone_necklace', 'jar_of_decay'),
+            'refs': ('https://oldschool.runescape.wiki/w/Vorkath',
+                     'https://oldschool.runescape.wiki/w/Dragon_Slayer_II'),
+        },
+        'kraken': {
+            'group': 'kraken_unique', 'count': 4,
+            'items': ('trident_of_the_seas_(full)', 'jar_of_dirt'),
+            'modes': ('distinct_drops',) * 2, 'targets': (1, 2),
+            'specific': ('trident_of_the_seas_(full)', 'jar_of_dirt'),
+            'refs': ('https://oldschool.runescape.wiki/w/Kraken',
+                     'https://oldschool.runescape.wiki/w/Trident_of_the_seas_(full)'),
+        },
+        'sarachnis': {
+            'group': 'sarachnis_unique', 'count': 4,
+            'items': ('sarachnis_cudgel', 'jar_of_eyes'),
+            'modes': ('distinct_drops',) * 2, 'targets': (1, 2),
+            'specific': ('sarachnis_cudgel', 'jar_of_eyes'),
+            'refs': ('https://oldschool.runescape.wiki/w/Sarachnis',),
+        },
+        'giant_mole': {
+            'group': 'giant_mole_unique', 'count': 2,
+            'items': ('immaculate_mole_skin', 'mole_skin'),
+            'modes': ('distinct_drops', 'item_quantity'), 'targets': (1,),
+            'specific': ('immaculate_mole_skin',),
+            'refs': ('https://oldschool.runescape.wiki/w/Giant_Mole',
+                     'https://oldschool.runescape.wiki/w/Immaculate_mole_skin'),
+        },
+        'scurrius': {
+            'group': 'scurrius_unique', 'count': 2,
+            'items': ("scurrius'_spine",),
+            'modes': ('distinct_drops',), 'targets': (1,),
+            'specific': ("scurrius'_spine",),
+            'refs': ('https://oldschool.runescape.wiki/w/Scurrius',),
+        },
+    }
+
+    # Bucket by group ID OR source ID so a single altered source or group
+    # identifier is still recognised as a review failure, not approved.
+    by_source = {source: [] for source in specs}
+    for candidate in candidates:
+        if not isinstance(candidate, TileCandidate) or len(candidate.routes) != 1:
+            return {}
+        route = candidate.routes[0]
+        matches = [source for source, spec in specs.items()
+                   if route.source_id == source
+                   or route.drop_group_id == spec['group']]
+        if len(matches) != 1:
+            return {}
+        by_source[matches[0]].append(candidate)
+
+    metadata_by_key = {}
+    for source, spec in specs.items():
+        subset = by_source[source]
+        if len(subset) != spec['count']:
+            continue
+        definition = get_drop_group_definition(spec['group'])
+        items = spec['items']
+        if (
+            definition is None
+            or tuple(definition.source_ids) != (source,)
+            or tuple(definition.drop_ids) != items
+            or tuple(definition.drop_counting_modes) != spec['modes']
+            or tuple(definition.distinct_drop_ids) != spec['specific']
+        ):
+            continue
+        seen_keys = set()
+        generic = set()
+        specific = set()
+        valid = True
+        for candidate in subset:
+            route = candidate.routes[0]
+            if (
+                candidate.primary_category != TileCategory.DROP
+                or route.route_type != TileCategory.DROP
+                or route.tracking_source != TrackingSource.DINK
+                or route.source_id != source
+                or route.drop_group_id != spec['group']
+                or route.boss_id is not None
+                or route.pet_id is not None
+                or route.pet_group_id is not None
+                or route.metric_id is not None
+                or route.skill_id is not None
+            ):
+                valid = False
+                break
+            key = build_generated_board_candidate_key(candidate)
+            if key in seen_keys:
+                valid = False
+                break
+            seen_keys.add(key)
+            if route.drop_id is None:
+                if route.target not in spec['targets'] or route.target in generic:
+                    valid = False
+                    break
+                generic.add(route.target)
+            elif (
+                route.drop_id not in spec['specific']
+                or route.target != 1
+                or route.drop_id in specific
+            ):
+                valid = False
+                break
+            else:
+                specific.add(route.drop_id)
+        if (
+            not valid
+            or generic != set(spec['targets'])
+            or specific != set(spec['specific'])
+        ):
+            continue
+        review = {
+            'source_id': source,
+            'content_id': source,
+            'requirements_reviewed': True,
+            'evidence_refs': spec['refs'],
+        }
+        reviewed = build_reviewed_drop_source_access_profiles(
+            (source,), access_review_records=(review,),
+        )
+        if source not in reviewed:
+            continue
+        metadata = {
+            'group_source_mapping_verified': True,
+            'source_access_review_records': (review,),
+        }
+        for candidate in subset:
+            metadata_by_key[build_generated_board_candidate_key(candidate)] = (
+                metadata,
+            )
+    return metadata_by_key
+
+
 def build_candidate_access_by_team(
     candidates,
     *,
@@ -925,7 +1088,7 @@ def get_opt_in_procedural_killcount_board_preview_summary(
     ):
         raise ValueError("Procedural KC candidates not retained unambiguously.")
 
-    # Opt in three independently reviewed DROP sources (Barrows, Zulrah, Rex).
+    # Opt in reviewed DROP sources: Barrows, Zulrah, Rex and five more bosses.
     # Other DROP/PET/SKILL/HYBRID tiles continue through the legacy path;
     # they are not automatically granted verified team eligibility.
     selected_barrows_drop = tuple(
@@ -954,8 +1117,25 @@ def get_opt_in_procedural_killcount_board_preview_summary(
             or candidate.routes[0].drop_group_id == 'dagannoth_rex_uniques'
         )
     )
+    five_boss_sources = (
+        'vorkath', 'kraken', 'sarachnis', 'giant_mole', 'scurrius',
+    )
+    five_boss_groups = (
+        'vorkath_uniques', 'kraken_unique', 'sarachnis_unique',
+        'giant_mole_unique', 'scurrius_unique',
+    )
+    selected_five_boss_drop = tuple(
+        candidate for candidate in candidate_pool
+        if candidate.primary_category == TileCategory.DROP
+        and len(candidate.routes) == 1
+        and (
+            candidate.routes[0].source_id in five_boss_sources
+            or candidate.routes[0].drop_group_id in five_boss_groups
+        )
+    )
     reviewed_candidates = (
-        selected_kc + selected_barrows_drop + selected_zulrah_drop + selected_rex_drop
+        selected_kc + selected_barrows_drop + selected_zulrah_drop
+        + selected_rex_drop + selected_five_boss_drop
     )
     route_profiles = build_verified_killcount_route_access_profiles(selected_kc)
     route_profiles.update(
@@ -966,6 +1146,9 @@ def get_opt_in_procedural_killcount_board_preview_summary(
     )
     route_profiles.update(
         build_reviewed_rex_drop_route_access_profiles(selected_rex_drop)
+    )
+    route_profiles.update(
+        build_reviewed_five_boss_drop_route_access_profiles(selected_five_boss_drop)
     )
     assessments = build_candidate_access_by_team(
         reviewed_candidates,
@@ -995,6 +1178,9 @@ def get_opt_in_procedural_killcount_board_preview_summary(
     } | {
         build_generated_board_candidate_key(candidate)
         for candidate in selected_rex_drop
+    } | {
+        build_generated_board_candidate_key(candidate)
+        for candidate in selected_five_boss_drop
     }
     filtered_pool = tuple(
         candidate for candidate in candidate_pool
