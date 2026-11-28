@@ -137,6 +137,13 @@ CURATED_CONTENT_ACCESS_REQUIREMENTS = (
     # Lunar Chest DROP access is inherited from the active Perilous Moons
     # quest review (including Twilight's Promise). This source record alone
     # does not approve DROP provenance, combat or live DINK attribution.
+    # Chambers of Xeric has no mandatory quest/skill entrance requirement.
+    # Source access does NOT establish practical raid readiness, live DINK
+    # attribution, or eligibility for timed Challenge Mode tertiary rewards.
+    ContentAccessRequirement(
+        content_id="chambers_of_xeric", display_name="Chambers of Xeric",
+        requirements_verified=True,
+    ),
     ContentAccessRequirement(
         content_id="lunar_chest", display_name="Lunar Chest",
         required_quest_ids=("perilous_moons",),
