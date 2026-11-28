@@ -13,6 +13,8 @@ from utils.board_generation import TileCandidate
 # Unsired rewards are obtained through Abyssal Sire.
 INDIRECT_SOURCE_FAMILY = {
     "unsired": "abyssal_sire",
+    # Barrows equipment and Barrows chest KC are one content family.
+    "barrows_brothers": "barrows_chests",
 }
 
 

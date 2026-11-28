@@ -290,6 +290,136 @@ def build_verified_killcount_route_access_profiles(candidates):
     return profiles
 
 
+def build_reviewed_barrows_drop_route_access_profiles(candidates):
+    """Supply opt-in, source-reviewed metadata for the 53 known Barrows drops.
+
+    The static item/group review below is independent of the catalogue's
+    group declarations. Any catalogue drift invalidates ALL Barrows metadata,
+    rather than automatically approving unfamiliar items or group routes.
+    Source access is separately checked by the reviewed registry and the
+    existing team assessor; no quest logs or extra WOM requests are used.
+    """
+    from collections import Counter
+    from utils.board_generation import TileCandidate, TileCategory, TrackingSource
+    from utils.osrs_drop_groups import get_drop_group_definition
+    from utils.osrs_drop_source_access_registry import (
+        build_reviewed_drop_source_access_profiles,
+    )
+
+    if not isinstance(candidates, (tuple, list)):
+        return {}
+
+    # Independent, explicitly reviewed Barrows reward equipment list.
+    # https://oldschool.runescape.wiki/w/Barrows
+    # https://oldschool.runescape.wiki/w/Chest_(Barrows)
+    sets = {
+        "ahrim's_set": frozenset((
+            "ahrim’s_hood", "ahrim’s_robeskirt", "ahrim’s_robetop", "ahrim’s_staff",
+        )),
+        "dharok's_set": frozenset((
+            "dharok’s_greataxe", "dharok’s_helm", "dharok’s_platebody", "dharok’s_platelegs",
+        )),
+        "guthan's_set": frozenset((
+            "guthan’s_chainskirt", "guthan’s_helm", "guthan’s_platebody", "guthan’s_warspear",
+        )),
+        "karil's_set": frozenset((
+            "karil’s_coif", "karil’s_crossbow", "karil’s_leatherskirt", "karil’s_leathertop",
+        )),
+        "torag's_set": frozenset((
+            "torag’s_hammers", "torag’s_helm", "torag’s_platebody", "torag’s_platelegs",
+        )),
+        "verac's_set": frozenset((
+            "verac’s_brassard", "verac’s_flail", "verac’s_helm", "verac’s_plateskirt",
+        )),
+    }
+    all_items = frozenset().union(*sets.values())
+    if len(all_items) != 24:
+        return {}
+    expected_groups = dict(sets)
+    expected_groups['barrows_brothers_unique'] = all_items
+    expected_counts = {group_id: 4 for group_id in sets}
+    expected_counts['barrows_brothers_unique'] = 29
+
+    # Fail closed on changed content, duplications, unknown items, or even a
+    # wrong but otherwise syntactically valid catalogue group definition.
+    if len(candidates) != 53 or any(
+        not isinstance(candidate, TileCandidate)
+        or candidate.primary_category != TileCategory.DROP
+        or len(candidate.routes) != 1
+        for candidate in candidates
+    ):
+        return {}
+    counts = Counter()
+    generic_count = 0
+    reviewed_keys = set()
+    for candidate in candidates:
+        route = candidate.routes[0]
+        group_id = route.drop_group_id
+        if (
+            route.route_type != TileCategory.DROP
+            or route.source_id != 'barrows_brothers'
+            or route.tracking_source != TrackingSource.DINK
+            or group_id not in expected_groups
+            or route.boss_id is not None
+            or route.pet_id is not None
+            or route.pet_group_id is not None
+            or route.metric_id is not None
+            or (
+                route.drop_id is not None
+                and route.drop_id not in expected_groups[group_id]
+            )
+        ):
+            return {}
+        definition = get_drop_group_definition(group_id)
+        if (
+            definition is None
+            or tuple(definition.source_ids) != ('barrows_brothers',)
+            or len(definition.drop_ids) != len(expected_groups[group_id])
+            or frozenset(definition.drop_ids) != expected_groups[group_id]
+        ):
+            return {}
+        key = build_generated_board_candidate_key(candidate)
+        if key in reviewed_keys:
+            return {}
+        reviewed_keys.add(key)
+        if route.drop_id is None:
+            if group_id != 'barrows_brothers_unique' or route.target not in (1, 2, 3, 4, 5):
+                return {}
+            generic_count += 1
+        counts[group_id] += 1
+    if counts != expected_counts or generic_count != 5:
+        return {}
+
+    # Explicitly reviewed access facts: Priest in Peril unlocks Morytania;
+    # starting His Faithful Servants enables entering Barrows crypts.
+    # Completion of that miniquest is NOT a requirement to obtain equipment.
+    # Under the agreed policy, quest access is presumed on skill eligibility.
+    review = {
+        'source_id': 'barrows_brothers',
+        'content_id': 'barrows_brothers',
+        'requirements_reviewed': True,
+        'evidence_refs': (
+            'https://oldschool.runescape.wiki/w/Barrows',
+            'https://oldschool.runescape.wiki/w/Priest_in_Peril',
+            'https://oldschool.runescape.wiki/w/His_Faithful_Servants',
+        ),
+    }
+    source_profiles = build_reviewed_drop_source_access_profiles(
+        ('barrows_brothers',), access_review_records=(review,),
+    )
+    if 'barrows_brothers' not in source_profiles:
+        return {}
+
+    metadata = {
+        'group_source_mapping_verified': True,
+        'source_access_review_records': (review,),
+    }
+    return {
+        build_generated_board_candidate_key(candidate): (metadata,)
+        for candidate in candidates
+    }
+
+
 def build_candidate_access_by_team(
     candidates,
     *,
@@ -552,9 +682,22 @@ def get_opt_in_procedural_killcount_board_preview_summary(
     ):
         raise ValueError("Procedural KC candidates not retained unambiguously.")
 
+    # Opt in the 53 explicitly reviewed Barrows DROP candidates alongside
+    # the procedural KC routes. Other DROP/PET/SKILL/HYBRID tiles retain the
+    # legacy path: they are NOT automatically granted verified access.
+    selected_barrows_drop = tuple(
+        candidate for candidate in candidate_pool
+        if candidate.primary_category == TileCategory.DROP
+        and len(candidate.routes) == 1
+        and candidate.routes[0].source_id == "barrows_brothers"
+    )
+    reviewed_candidates = selected_kc + selected_barrows_drop
     route_profiles = build_verified_killcount_route_access_profiles(selected_kc)
+    route_profiles.update(
+        build_reviewed_barrows_drop_route_access_profiles(selected_barrows_drop)
+    )
     assessments = build_candidate_access_by_team(
-        selected_kc,
+        reviewed_candidates,
         capability_result=capability_result,
         participating_team_names=participating_team_names,
         route_access_profiles_by_candidate=route_profiles,
@@ -562,19 +705,23 @@ def get_opt_in_procedural_killcount_board_preview_summary(
     if set(assessments) != set(participating_team_names):
         raise ValueError("Unable to assess every participating team.")
 
-    eligible_kc = build_access_filtered_generation_candidates(
-        selected_kc,
+    eligible_reviewed = build_access_filtered_generation_candidates(
+        reviewed_candidates,
         candidate_access_by_team=assessments,
     )
-    if not eligible_kc:
-        raise ValueError("No verified procedural KC routes accessible to every team.")
     eligible_keys = {
         build_generated_board_candidate_key(candidate)
-        for candidate in eligible_kc
+        for candidate in eligible_reviewed
+    }
+    if not (eligible_keys & selected_keys):
+        raise ValueError("No verified procedural KC routes accessible to every team.")
+    assessed_keys = selected_keys | {
+        build_generated_board_candidate_key(candidate)
+        for candidate in selected_barrows_drop
     }
     filtered_pool = tuple(
         candidate for candidate in candidate_pool
-        if build_generated_board_candidate_key(candidate) not in selected_keys
+        if build_generated_board_candidate_key(candidate) not in assessed_keys
         or build_generated_board_candidate_key(candidate) in eligible_keys
     )
     return get_curated_generated_board_preview_summary(

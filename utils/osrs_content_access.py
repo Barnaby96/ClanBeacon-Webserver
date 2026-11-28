@@ -124,6 +124,16 @@ CURATED_CONTENT_ACCESS_REQUIREMENTS = (
         content_id="barrows_chests", display_name="Barrows chests",
         requirements_verified=True,
     ),
+    # Separate source-access record for Barrows equipment DROP groups.
+    # The reviewed Priest in Peril quest permits access to Morytania.
+    # Equipment provenance and group eligibility require separate review;
+    # this access record does not authorise DROP groups on its own.
+    ContentAccessRequirement(
+        content_id="barrows_brothers",
+        display_name="Barrows Brothers",
+        required_quest_ids=("priest_in_peril",),
+        requirements_verified=True,
+    ),
     ContentAccessRequirement(
         content_id="kraken", display_name="Kraken",
         mandatory_skill_requirements={"slayer": 87, "magic": 50},

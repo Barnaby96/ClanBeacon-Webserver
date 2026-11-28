@@ -676,10 +676,85 @@ def assess_team_candidate_route_access(
 
                 route_statuses.append(status)
 
+            elif (
+                route.route_type == TileCategory.DROP
+                and (
+                    route.drop_id is None
+                    or (
+                        isinstance(route.drop_id, str)
+                        and bool(route.drop_id)
+                        and route.drop_id == route.drop_id.strip()
+                    )
+                )
+                and isinstance(route.drop_group_id, str)
+                and bool(route.drop_group_id)
+                and route.drop_group_id == route.drop_group_id.strip()
+                and isinstance(route.source_id, str)
+                and bool(route.source_id)
+                and route.source_id == route.source_id.strip()
+                and route.boss_id is None
+                and route.pet_id is None
+                and route.pet_group_id is None
+                and route.metric_id is None
+                and isinstance(metadata, Mapping)
+                and metadata.get("group_source_mapping_verified") is True
+            ):
+                # A curated group definition alone is NOT independent
+                # verification of its source or its access requirements.
+                # Explicit opt-in metadata must confirm the mapping, and
+                # the existing source review registry independently checks
+                # the source's reviewed requirements and evidence refs.
+                from utils.osrs_drop_groups import get_drop_group_definition
+                from utils.osrs_drop_source_access_registry import (
+                    build_reviewed_drop_source_access_profiles,
+                )
+
+                definition = get_drop_group_definition(route.drop_group_id)
+                review_records = metadata.get("source_access_review_records")
+                if (
+                    definition is None
+                    or tuple(definition.source_ids) != (route.source_id,)
+                    or not definition.drop_ids
+                    or (
+                        route.drop_id is not None
+                        and route.drop_id not in definition.drop_ids
+                    )
+                    or not isinstance(review_records, (tuple, list))
+                ):
+                    route_statuses.append("unknown")
+                    continue
+
+                from utils.osrs_content_access import (
+                    ContentAccessError, get_content_access_requirement,
+                )
+                try:
+                    requirement = get_content_access_requirement(route.source_id)
+                except ContentAccessError:
+                    route_statuses.append("unknown")
+                    continue
+                if requirement.requirements_verified is not True:
+                    route_statuses.append("unknown")
+                    continue
+
+                reviewed_sources = build_reviewed_drop_source_access_profiles(
+                    (route.source_id,),
+                    access_review_records=review_records,
+                )
+                reviewed_metadata = reviewed_sources.get(route.source_id)
+                if not isinstance(reviewed_metadata, Mapping):
+                    route_statuses.append("unknown")
+                    continue
+
+                # Fall through to the existing per-player source evaluator
+                # below, preserving same-player skill requirements and
+                # unknown status on failed WOM lookups.
+                metadata = reviewed_metadata
             else:
                 route_statuses.append("unknown")
+                continue
 
-            continue
+            if source_independent_item or source_specific_item:
+                continue
 
         if not isinstance(metadata, Mapping):
             route_statuses.append("unknown")
