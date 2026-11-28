@@ -547,6 +547,122 @@ def build_reviewed_zulrah_drop_route_access_profiles(candidates):
     }
 
 
+def build_reviewed_rex_drop_route_access_profiles(candidates):
+    """Opt-in access metadata for exactly eight reviewed Dagannoth Rex DROP tiles.
+
+    Independent fixed item/source definitions prevent catalogue drift from
+    automatically widening approval. Source access and all team evidence
+    are still assessed by the existing reviewed-source registry/evaluator.
+    This does not imply that DINK's acquisition-source attribution has been
+    verified end-to-end against live drop events.
+    """
+    from utils.board_generation import TileCandidate, TileCategory, TrackingSource
+    from utils.osrs_drop_groups import get_drop_group_definition
+    from utils.osrs_drop_source_access_registry import (
+        build_reviewed_drop_source_access_profiles,
+    )
+
+    if not isinstance(candidates, (tuple, list)) or len(candidates) != 8:
+        return {}
+
+    # Independently checked against the Dagannoth Rex drop table.
+    # Rock-shell armour has alternative acquisition methods; a qualifying
+    # event must attribute a DROP to Rex, not merely inventory possession.
+    # https://oldschool.runescape.wiki/w/Dagannoth_Rex
+    # https://oldschool.runescape.wiki/w/Rock-shell_plate
+    # https://oldschool.runescape.wiki/w/Rock-shell_legs
+    group_id = 'dagannoth_rex_uniques'
+    items = frozenset((
+        'warrior_ring', 'berserker_ring',
+        'rock_shell_legs', 'rock_shell_plate',
+    ))
+    expected_targets = frozenset((1, 2, 3, 4))
+    observed_generic_targets = set()
+    observed_items = set()
+    seen_keys = set()
+
+    definition = get_drop_group_definition(group_id)
+    if (
+        definition is None
+        or tuple(definition.source_ids) != ('dagannoth_rex',)
+        or len(definition.drop_ids) != len(items)
+        or frozenset(definition.drop_ids) != items
+        or tuple(definition.drop_counting_modes) != ('distinct_drops',) * 4
+    ):
+        return {}
+
+    for candidate in candidates:
+        if (
+            not isinstance(candidate, TileCandidate)
+            or candidate.primary_category != TileCategory.DROP
+            or len(candidate.routes) != 1
+        ):
+            return {}
+        route = candidate.routes[0]
+        if (
+            route.route_type != TileCategory.DROP
+            or route.tracking_source != TrackingSource.DINK
+            or route.source_id != 'dagannoth_rex'
+            or route.drop_group_id != group_id
+            or route.boss_id is not None
+            or route.pet_id is not None
+            or route.pet_group_id is not None
+            or route.metric_id is not None
+            or route.skill_id is not None
+            or (route.drop_id is not None and route.drop_id not in items)
+        ):
+            return {}
+        key = build_generated_board_candidate_key(candidate)
+        if key in seen_keys:
+            return {}
+        seen_keys.add(key)
+        if route.drop_id is None:
+            if (
+                route.target not in expected_targets
+                or route.target in observed_generic_targets
+            ):
+                return {}
+            observed_generic_targets.add(route.target)
+        else:
+            if route.target != 1 or route.drop_id in observed_items:
+                return {}
+            observed_items.add(route.drop_id)
+
+    if observed_generic_targets != expected_targets or observed_items != items:
+        return {}
+
+    # No mandatory numeric gate is recorded by the currently verified Rex
+    # profile. Waterbirth Island's pet-rock/second-player and thrownaxe
+    # route (or 85 Agility shortcut) are practical alternatives, not a
+    # universal mandatory 85 Agility gate.
+    # https://oldschool.runescape.wiki/w/Waterbirth_Island_Dungeon
+    # https://oldschool.runescape.wiki/w/Dagannoth_Kings
+    review = {
+        'source_id': 'dagannoth_rex',
+        'content_id': 'dagannoth_rex',
+        'requirements_reviewed': True,
+        'evidence_refs': (
+            'https://oldschool.runescape.wiki/w/Dagannoth_Rex',
+            'https://oldschool.runescape.wiki/w/Waterbirth_Island_Dungeon',
+            'https://oldschool.runescape.wiki/w/Dagannoth_Kings',
+        ),
+    }
+    profiles = build_reviewed_drop_source_access_profiles(
+        ('dagannoth_rex',), access_review_records=(review,),
+    )
+    if 'dagannoth_rex' not in profiles:
+        return {}
+
+    metadata = {
+        'group_source_mapping_verified': True,
+        'source_access_review_records': (review,),
+    }
+    return {
+        build_generated_board_candidate_key(candidate): (metadata,)
+        for candidate in candidates
+    }
+
+
 def build_candidate_access_by_team(
     candidates,
     *,
@@ -809,7 +925,7 @@ def get_opt_in_procedural_killcount_board_preview_summary(
     ):
         raise ValueError("Procedural KC candidates not retained unambiguously.")
 
-    # Opt in both independently reviewed DROP sources (Barrows and Zulrah).
+    # Opt in three independently reviewed DROP sources (Barrows, Zulrah, Rex).
     # Other DROP/PET/SKILL/HYBRID tiles continue through the legacy path;
     # they are not automatically granted verified team eligibility.
     selected_barrows_drop = tuple(
@@ -829,13 +945,27 @@ def get_opt_in_procedural_killcount_board_preview_summary(
             )
         )
     )
-    reviewed_candidates = selected_kc + selected_barrows_drop + selected_zulrah_drop
+    selected_rex_drop = tuple(
+        candidate for candidate in candidate_pool
+        if candidate.primary_category == TileCategory.DROP
+        and len(candidate.routes) == 1
+        and (
+            candidate.routes[0].source_id == 'dagannoth_rex'
+            or candidate.routes[0].drop_group_id == 'dagannoth_rex_uniques'
+        )
+    )
+    reviewed_candidates = (
+        selected_kc + selected_barrows_drop + selected_zulrah_drop + selected_rex_drop
+    )
     route_profiles = build_verified_killcount_route_access_profiles(selected_kc)
     route_profiles.update(
         build_reviewed_barrows_drop_route_access_profiles(selected_barrows_drop)
     )
     route_profiles.update(
         build_reviewed_zulrah_drop_route_access_profiles(selected_zulrah_drop)
+    )
+    route_profiles.update(
+        build_reviewed_rex_drop_route_access_profiles(selected_rex_drop)
     )
     assessments = build_candidate_access_by_team(
         reviewed_candidates,
@@ -862,6 +992,9 @@ def get_opt_in_procedural_killcount_board_preview_summary(
     } | {
         build_generated_board_candidate_key(candidate)
         for candidate in selected_zulrah_drop
+    } | {
+        build_generated_board_candidate_key(candidate)
+        for candidate in selected_rex_drop
     }
     filtered_pool = tuple(
         candidate for candidate in candidate_pool
