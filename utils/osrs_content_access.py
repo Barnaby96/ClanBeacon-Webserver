@@ -154,6 +154,13 @@ CURATED_CONTENT_ACCESS_REQUIREMENTS = (
     # Morytania access. A Gargoyle/Grotesque Guardians Slayer assignment and
     # one-off brittle key unlock are presumed obtainable under Bingo policy.
     # No live task check, combat-readiness guarantee or DINK provenance claim.
+    # Corporeal Beast has no mandatory quest or numerical skill gate.
+    # Its practical combat difficulty, loot assignment, and DINK provenance
+    # must be reviewed separately from eligibility to attempt the source.
+    ContentAccessRequirement(
+        content_id="corporeal_beast", display_name="Corporeal Beast",
+        requirements_verified=True,
+    ),
     ContentAccessRequirement(
         content_id="grotesque_guardians", display_name="Grotesque Guardians",
         required_quest_ids=("priest_in_peril",),

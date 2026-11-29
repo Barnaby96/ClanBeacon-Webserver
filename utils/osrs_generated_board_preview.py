@@ -1638,6 +1638,129 @@ def build_reviewed_grotesque_guardians_drop_route_access_profiles(candidates):
     }
 
 
+def build_reviewed_corporeal_beast_drop_route_access_profiles(candidates):
+    """Opt-in DROP metadata for precisely 16 reviewed Corporeal Beast tiles.
+
+    Fail closed on changed source, group, item, counting mode, target, or
+    candidate total. One Corp objective per board follows existing hard source
+    uniqueness tags; this does not independently establish DINK provenance.
+    """
+    from collections import Counter
+    from utils.board_generation import TileCandidate, TileCategory, TrackingSource
+    from utils.osrs_drop_groups import get_drop_group_definition
+    from utils.osrs_drop_source_access_registry import (
+        build_reviewed_drop_source_access_profiles,
+    )
+
+    if not isinstance(candidates, (tuple, list)) or len(candidates) != 16:
+        return {}
+
+    # Source and frozen drop-item review:
+    # https://oldschool.runescape.wiki/w/Corporeal_Beast
+    # https://oldschool.runescape.wiki/w/Collection_log
+    # https://oldschool.runescape.wiki/w/Spirit_shields
+    sigils = ('spectral_sigil', 'arcane_sigil', 'elysian_sigil')
+    uniques = ('holy_elixir', *sigils, 'spirit_shield')
+    expected_groups = {
+        'corporeal_beast_uniques': uniques,
+        'sigil': sigils,
+    }
+    expected_counts = {'corporeal_beast_uniques': 10, 'sigil': 6}
+    expected_generic_targets = {
+        'corporeal_beast_uniques': frozenset((1, 2, 3, 4, 5)),
+        'sigil': frozenset((1, 2, 3)),
+    }
+    counts = Counter()
+    generic_targets = {group: set() for group in expected_groups}
+    specific_items = {group: set() for group in expected_groups}
+    seen_keys = set()
+
+    for candidate in candidates:
+        if (
+            not isinstance(candidate, TileCandidate)
+            or candidate.primary_category != TileCategory.DROP
+            or len(candidate.routes) != 1
+        ):
+            return {}
+        route = candidate.routes[0]
+        group_id = route.drop_group_id
+        if (
+            route.route_type != TileCategory.DROP
+            or route.tracking_source != TrackingSource.DINK
+            or route.source_id != 'corporeal_beast'
+            or group_id not in expected_groups
+            or route.boss_id is not None
+            or route.pet_id is not None
+            or route.pet_group_id is not None
+            or route.metric_id is not None
+            or route.skill_id is not None
+            or (route.drop_id is not None
+                and route.drop_id not in expected_groups[group_id])
+        ):
+            return {}
+        definition = get_drop_group_definition(group_id)
+        if (
+            definition is None
+            or tuple(definition.source_ids) != ('corporeal_beast',)
+            or tuple(definition.drop_ids) != expected_groups[group_id]
+            or tuple(definition.drop_counting_modes)
+                != ('distinct_drops',) * len(expected_groups[group_id])
+        ):
+            return {}
+        key = build_generated_board_candidate_key(candidate)
+        if key in seen_keys:
+            return {}
+        seen_keys.add(key)
+        counts[group_id] += 1
+        if route.drop_id is None:
+            if (
+                route.target not in expected_generic_targets[group_id]
+                or route.target in generic_targets[group_id]
+            ):
+                return {}
+            generic_targets[group_id].add(route.target)
+        else:
+            if route.target != 1 or route.drop_id in specific_items[group_id]:
+                return {}
+            specific_items[group_id].add(route.drop_id)
+
+    if (
+        counts != expected_counts
+        or any(
+            generic_targets[group] != expected_generic_targets[group]
+            or specific_items[group] != set(items)
+            for group, items in expected_groups.items()
+        )
+    ):
+        return {}
+
+    # No mandatory quest/skill entry requirements; the loot owner's recorded
+    # DINK drop and team difficulty are separate from source accessibility.
+    review = {
+        'source_id': 'corporeal_beast',
+        'content_id': 'corporeal_beast',
+        'requirements_reviewed': True,
+        'evidence_refs': (
+            'https://oldschool.runescape.wiki/w/Corporeal_Beast',
+            'https://oldschool.runescape.wiki/w/Collection_log',
+            'https://oldschool.runescape.wiki/w/Spirit_shields',
+        ),
+    }
+    profiles = build_reviewed_drop_source_access_profiles(
+        ('corporeal_beast',), access_review_records=(review,),
+    )
+    if 'corporeal_beast' not in profiles:
+        return {}
+    metadata = {
+        'group_source_mapping_verified': True,
+        'source_access_review_records': (review,),
+    }
+    return {
+        build_generated_board_candidate_key(candidate): (metadata,)
+        for candidate in candidates
+    }
+
+
 def build_candidate_access_by_team(
     candidates,
     *,
@@ -2031,11 +2154,23 @@ def get_opt_in_procedural_killcount_board_preview_summary(
             for route in candidate.routes
         )
     )
+    # Assess every Corporeal Beast DROP candidate. Match source OR group
+    # across routes: source substitutions cannot fall back to legacy handling.
+    corporeal_groups = ('corporeal_beast_uniques', 'sigil')
+    selected_corporeal_drop = tuple(
+        candidate for candidate in candidate_pool
+        if candidate.primary_category == TileCategory.DROP
+        and any(
+            route.source_id == 'corporeal_beast'
+            or route.drop_group_id in corporeal_groups
+            for route in candidate.routes
+        )
+    )
     reviewed_candidates = (
         selected_kc + selected_barrows_drop + selected_zulrah_drop
         + selected_rex_drop + selected_five_boss_drop + selected_lunar_drop
         + selected_chambers_drop + selected_theatre_drop + selected_tombs_drop
-        + selected_araxxor_drop + selected_guardians_drop
+        + selected_araxxor_drop + selected_guardians_drop + selected_corporeal_drop
     )
     route_profiles = build_verified_killcount_route_access_profiles(selected_kc)
     route_profiles.update(
@@ -2067,6 +2202,9 @@ def get_opt_in_procedural_killcount_board_preview_summary(
     )
     route_profiles.update(
         build_reviewed_grotesque_guardians_drop_route_access_profiles(selected_guardians_drop)
+    )
+    route_profiles.update(
+        build_reviewed_corporeal_beast_drop_route_access_profiles(selected_corporeal_drop)
     )
     assessments = build_candidate_access_by_team(
         reviewed_candidates,
@@ -2117,6 +2255,9 @@ def get_opt_in_procedural_killcount_board_preview_summary(
     } | {
         build_generated_board_candidate_key(candidate)
         for candidate in selected_guardians_drop
+    } | {
+        build_generated_board_candidate_key(candidate)
+        for candidate in selected_corporeal_drop
     }
     filtered_pool = tuple(
         candidate for candidate in candidate_pool
