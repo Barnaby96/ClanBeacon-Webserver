@@ -1389,6 +1389,132 @@ def build_reviewed_tombs_of_amascut_drop_route_access_profiles(candidates):
     }
 
 
+def build_reviewed_araxxor_drop_route_access_profiles(candidates):
+    """Opt-in metadata for precisely 16 independently reviewed Araxxor DROPs.
+
+    Fail closed on altered source, target, item, mode, groups or count. Noxious
+    halberd components exist in both groups: existing source:araxxor hard
+    uniqueness handles overlaps without new content-family code. The required
+    Slayer assignment is presumed obtainable under the agreed Bingo policy.
+    This does not independently prove live DINK source attribution.
+    """
+    from collections import Counter
+    from utils.board_generation import TileCandidate, TileCategory, TrackingSource
+    from utils.osrs_drop_groups import get_drop_group_definition
+    from utils.osrs_drop_source_access_registry import (
+        build_reviewed_drop_source_access_profiles,
+    )
+
+    if not isinstance(candidates, (tuple, list)) or len(candidates) != 16:
+        return {}
+
+    # Independently checked against the published Araxxor rewards and access.
+    # https://oldschool.runescape.wiki/w/Araxxor
+    # https://oldschool.runescape.wiki/w/Araxxor/Strategies
+    # https://oldschool.runescape.wiki/w/Collection_log
+    parts = ('noxious_blade', 'noxious_point', 'noxious_pommel')
+    uniques = parts + ('araxyte_fang', 'jar_of_venom')
+    expected_groups = {
+        'araxxor_uniques': uniques,
+        'noxious_halberd_part': parts,
+    }
+    expected_counts = {'araxxor_uniques': 10, 'noxious_halberd_part': 6}
+    expected_generic_targets = {
+        'araxxor_uniques': frozenset((1, 2, 3, 4, 5)),
+        'noxious_halberd_part': frozenset((1, 2, 3)),
+    }
+    counts = Counter()
+    generic_targets = {group: set() for group in expected_groups}
+    specific_items = {group: set() for group in expected_groups}
+    seen_keys = set()
+
+    for candidate in candidates:
+        if (
+            not isinstance(candidate, TileCandidate)
+            or candidate.primary_category != TileCategory.DROP
+            or len(candidate.routes) != 1
+        ):
+            return {}
+        route = candidate.routes[0]
+        group_id = route.drop_group_id
+        if (
+            route.route_type != TileCategory.DROP
+            or route.tracking_source != TrackingSource.DINK
+            or route.source_id != 'araxxor'
+            or group_id not in expected_groups
+            or route.boss_id is not None
+            or route.pet_id is not None
+            or route.pet_group_id is not None
+            or route.metric_id is not None
+            or route.skill_id is not None
+            or (route.drop_id is not None
+                and route.drop_id not in expected_groups[group_id])
+        ):
+            return {}
+        definition = get_drop_group_definition(group_id)
+        if (
+            definition is None
+            or tuple(definition.source_ids) != ('araxxor',)
+            or tuple(definition.drop_ids) != expected_groups[group_id]
+            or tuple(definition.drop_counting_modes)
+                != ('distinct_drops',) * len(expected_groups[group_id])
+        ):
+            return {}
+        key = build_generated_board_candidate_key(candidate)
+        if key in seen_keys:
+            return {}
+        seen_keys.add(key)
+        counts[group_id] += 1
+        if route.drop_id is None:
+            if (
+                route.target not in expected_generic_targets[group_id]
+                or route.target in generic_targets[group_id]
+            ):
+                return {}
+            generic_targets[group_id].add(route.target)
+        else:
+            if route.target != 1 or route.drop_id in specific_items[group_id]:
+                return {}
+            specific_items[group_id].add(route.drop_id)
+
+    if (
+        counts != expected_counts
+        or any(
+            generic_targets[group] != expected_generic_targets[group]
+            or specific_items[group] != set(items)
+            for group, items in expected_groups.items()
+        )
+    ):
+        return {}
+
+    # Mandatory 92 Slayer and approved Priest in Peril quest are inherited.
+    # An obtainable spider/Araxyte Slayer task is presumed under Bingo policy;
+    # no active-task observation or source-specific DINK telemetry is claimed.
+    review = {
+        'source_id': 'araxxor',
+        'content_id': 'araxxor',
+        'requirements_reviewed': True,
+        'evidence_refs': (
+            'https://oldschool.runescape.wiki/w/Araxxor',
+            'https://oldschool.runescape.wiki/w/Araxxor/Strategies',
+            'https://oldschool.runescape.wiki/w/Collection_log',
+        ),
+    }
+    profiles = build_reviewed_drop_source_access_profiles(
+        ('araxxor',), access_review_records=(review,),
+    )
+    if 'araxxor' not in profiles:
+        return {}
+    metadata = {
+        'group_source_mapping_verified': True,
+        'source_access_review_records': (review,),
+    }
+    return {
+        build_generated_board_candidate_key(candidate): (metadata,)
+        for candidate in candidates
+    }
+
+
 def build_candidate_access_by_team(
     candidates,
     *,
@@ -1756,10 +1882,24 @@ def get_opt_in_procedural_killcount_board_preview_summary(
             for route in candidate.routes
         )
     )
+    # Review the full 16-objective Araxxor source. Match by source OR group
+    # across all routes so altered route counts/source labels fail closed
+    # rather than silently falling back to legacy DROP candidate handling.
+    araxxor_groups = ('araxxor_uniques', 'noxious_halberd_part')
+    selected_araxxor_drop = tuple(
+        candidate for candidate in candidate_pool
+        if candidate.primary_category == TileCategory.DROP
+        and any(
+            route.source_id == 'araxxor'
+            or route.drop_group_id in araxxor_groups
+            for route in candidate.routes
+        )
+    )
     reviewed_candidates = (
         selected_kc + selected_barrows_drop + selected_zulrah_drop
         + selected_rex_drop + selected_five_boss_drop + selected_lunar_drop
         + selected_chambers_drop + selected_theatre_drop + selected_tombs_drop
+        + selected_araxxor_drop
     )
     route_profiles = build_verified_killcount_route_access_profiles(selected_kc)
     route_profiles.update(
@@ -1785,6 +1925,9 @@ def get_opt_in_procedural_killcount_board_preview_summary(
     )
     route_profiles.update(
         build_reviewed_tombs_of_amascut_drop_route_access_profiles(selected_tombs_drop)
+    )
+    route_profiles.update(
+        build_reviewed_araxxor_drop_route_access_profiles(selected_araxxor_drop)
     )
     assessments = build_candidate_access_by_team(
         reviewed_candidates,
@@ -1829,6 +1972,9 @@ def get_opt_in_procedural_killcount_board_preview_summary(
     } | {
         build_generated_board_candidate_key(candidate)
         for candidate in selected_tombs_drop
+    } | {
+        build_generated_board_candidate_key(candidate)
+        for candidate in selected_araxxor_drop
     }
     filtered_pool = tuple(
         candidate for candidate in candidate_pool

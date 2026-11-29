@@ -146,6 +146,16 @@ CURATED_CONTENT_ACCESS_REQUIREMENTS = (
     # Tombs of Amascut requires the activated Beneath Cursed Sands quest;
     # Contact! and its prerequisites are inherited by the quest resolver.
     # No raid-level or practical combat proficiency is inferred from WOM.
+    # Araxxor: 92 Slayer, access to Morytania via the approved Priest in
+    # Peril quest, and an Araxyte/spider task presumed obtainable under Bingo
+    # policy. Combat preparedness, active assignments and rare drop rates
+    # are not determined by the mandatory skill eligibility gate.
+    ContentAccessRequirement(
+        content_id="araxxor", display_name="Araxxor",
+        required_quest_ids=("priest_in_peril",),
+        mandatory_skill_requirements={"slayer": 92},
+        requirements_verified=True,
+    ),
     ContentAccessRequirement(
         content_id="tombs_of_amascut", display_name="Tombs of Amascut",
         required_quest_ids=("beneath_cursed_sands",),
