@@ -140,6 +140,14 @@ CURATED_CONTENT_ACCESS_REQUIREMENTS = (
     # Chambers of Xeric has no mandatory quest/skill entrance requirement.
     # Source access does NOT establish practical raid readiness, live DINK
     # attribution, or eligibility for timed Challenge Mode tertiary rewards.
+    # Normal Theatre of Blood rewards require access to Morytania via the
+    # already approved Priest in Peril quest. This is not a practical combat
+    # readiness check and does not authorise timed Hard Mode tertiary rewards.
+    ContentAccessRequirement(
+        content_id="theatre_of_blood", display_name="Theatre of Blood",
+        required_quest_ids=("priest_in_peril",),
+        requirements_verified=True,
+    ),
     ContentAccessRequirement(
         content_id="chambers_of_xeric", display_name="Chambers of Xeric",
         requirements_verified=True,
