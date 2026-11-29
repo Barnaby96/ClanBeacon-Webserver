@@ -150,6 +150,16 @@ CURATED_CONTENT_ACCESS_REQUIREMENTS = (
     # Peril quest, and an Araxyte/spider task presumed obtainable under Bingo
     # policy. Combat preparedness, active assignments and rare drop rates
     # are not determined by the mandatory skill eligibility gate.
+    # Grotesque Guardians: 75 Slayer and approved Priest in Peril for
+    # Morytania access. A Gargoyle/Grotesque Guardians Slayer assignment and
+    # one-off brittle key unlock are presumed obtainable under Bingo policy.
+    # No live task check, combat-readiness guarantee or DINK provenance claim.
+    ContentAccessRequirement(
+        content_id="grotesque_guardians", display_name="Grotesque Guardians",
+        required_quest_ids=("priest_in_peril",),
+        mandatory_skill_requirements={"slayer": 75},
+        requirements_verified=True,
+    ),
     ContentAccessRequirement(
         content_id="araxxor", display_name="Araxxor",
         required_quest_ids=("priest_in_peril",),

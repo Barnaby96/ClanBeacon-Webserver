@@ -1515,6 +1515,129 @@ def build_reviewed_araxxor_drop_route_access_profiles(candidates):
     }
 
 
+def build_reviewed_grotesque_guardians_drop_route_access_profiles(candidates):
+    """Opt-in DROP metadata for precisely 16 reviewed Grotesque Guardians tiles.
+
+    Fail closed on altered source, group, item, counting mode, target, or
+    candidate total. Source conflict tags already prevent two objectives from
+    the same boss being assembled together. No independent DINK verification.
+    """
+    from collections import Counter
+    from utils.board_generation import TileCandidate, TileCategory, TrackingSource
+    from utils.osrs_drop_groups import get_drop_group_definition
+    from utils.osrs_drop_source_access_registry import (
+        build_reviewed_drop_source_access_profiles,
+    )
+
+    if not isinstance(candidates, (tuple, list)) or len(candidates) != 16:
+        return {}
+
+    # Independently reviewed item lists and access:
+    # https://oldschool.runescape.wiki/w/Grotesque_Guardians
+    # https://oldschool.runescape.wiki/w/Grotesque_Guardians/Strategies
+    # https://oldschool.runescape.wiki/w/Collection_log
+    granite = ('granite_gloves', 'granite_ring', 'granite_hammer')
+    uniques = granite + ('black_tourmaline_core', 'jar_of_stone')
+    expected_groups = {
+        'granite_item': granite,
+        'grotesque_guardians_unique': uniques,
+    }
+    expected_counts = {'granite_item': 6, 'grotesque_guardians_unique': 10}
+    expected_generic_targets = {
+        'granite_item': frozenset((1, 2, 3)),
+        'grotesque_guardians_unique': frozenset((1, 2, 3, 4, 5)),
+    }
+    counts = Counter()
+    generic_targets = {group: set() for group in expected_groups}
+    specific_items = {group: set() for group in expected_groups}
+    seen_keys = set()
+
+    for candidate in candidates:
+        if (
+            not isinstance(candidate, TileCandidate)
+            or candidate.primary_category != TileCategory.DROP
+            or len(candidate.routes) != 1
+        ):
+            return {}
+        route = candidate.routes[0]
+        group_id = route.drop_group_id
+        if (
+            route.route_type != TileCategory.DROP
+            or route.tracking_source != TrackingSource.DINK
+            or route.source_id != 'grotesque_guardians'
+            or group_id not in expected_groups
+            or route.boss_id is not None
+            or route.pet_id is not None
+            or route.pet_group_id is not None
+            or route.metric_id is not None
+            or route.skill_id is not None
+            or (route.drop_id is not None
+                and route.drop_id not in expected_groups[group_id])
+        ):
+            return {}
+        definition = get_drop_group_definition(group_id)
+        if (
+            definition is None
+            or tuple(definition.source_ids) != ('grotesque_guardians',)
+            or tuple(definition.drop_ids) != expected_groups[group_id]
+            or tuple(definition.drop_counting_modes)
+                != ('distinct_drops',) * len(expected_groups[group_id])
+        ):
+            return {}
+        key = build_generated_board_candidate_key(candidate)
+        if key in seen_keys:
+            return {}
+        seen_keys.add(key)
+        counts[group_id] += 1
+        if route.drop_id is None:
+            if (
+                route.target not in expected_generic_targets[group_id]
+                or route.target in generic_targets[group_id]
+            ):
+                return {}
+            generic_targets[group_id].add(route.target)
+        else:
+            if route.target != 1 or route.drop_id in specific_items[group_id]:
+                return {}
+            specific_items[group_id].add(route.drop_id)
+
+    if (
+        counts != expected_counts
+        or any(
+            generic_targets[group] != expected_generic_targets[group]
+            or specific_items[group] != set(items)
+            for group, items in expected_groups.items()
+        )
+    ):
+        return {}
+
+    # 75 Slayer and Priest in Peril access are inherited from source registry;
+    # obtainable tasks and the one-off brittle key are practical conditions.
+    review = {
+        'source_id': 'grotesque_guardians',
+        'content_id': 'grotesque_guardians',
+        'requirements_reviewed': True,
+        'evidence_refs': (
+            'https://oldschool.runescape.wiki/w/Grotesque_Guardians',
+            'https://oldschool.runescape.wiki/w/Grotesque_Guardians/Strategies',
+            'https://oldschool.runescape.wiki/w/Collection_log',
+        ),
+    }
+    profiles = build_reviewed_drop_source_access_profiles(
+        ('grotesque_guardians',), access_review_records=(review,),
+    )
+    if 'grotesque_guardians' not in profiles:
+        return {}
+    metadata = {
+        'group_source_mapping_verified': True,
+        'source_access_review_records': (review,),
+    }
+    return {
+        build_generated_board_candidate_key(candidate): (metadata,)
+        for candidate in candidates
+    }
+
+
 def build_candidate_access_by_team(
     candidates,
     *,
@@ -1895,11 +2018,24 @@ def get_opt_in_procedural_killcount_board_preview_summary(
             for route in candidate.routes
         )
     )
+    # Include all 16 reviewed Grotesque Guardians candidates, matching by
+    # source OR group across all routes. Unexpected mappings cannot silently
+    # bypass the review and fall back to legacy candidate handling.
+    guardians_groups = ('granite_item', 'grotesque_guardians_unique')
+    selected_guardians_drop = tuple(
+        candidate for candidate in candidate_pool
+        if candidate.primary_category == TileCategory.DROP
+        and any(
+            route.source_id == 'grotesque_guardians'
+            or route.drop_group_id in guardians_groups
+            for route in candidate.routes
+        )
+    )
     reviewed_candidates = (
         selected_kc + selected_barrows_drop + selected_zulrah_drop
         + selected_rex_drop + selected_five_boss_drop + selected_lunar_drop
         + selected_chambers_drop + selected_theatre_drop + selected_tombs_drop
-        + selected_araxxor_drop
+        + selected_araxxor_drop + selected_guardians_drop
     )
     route_profiles = build_verified_killcount_route_access_profiles(selected_kc)
     route_profiles.update(
@@ -1928,6 +2064,9 @@ def get_opt_in_procedural_killcount_board_preview_summary(
     )
     route_profiles.update(
         build_reviewed_araxxor_drop_route_access_profiles(selected_araxxor_drop)
+    )
+    route_profiles.update(
+        build_reviewed_grotesque_guardians_drop_route_access_profiles(selected_guardians_drop)
     )
     assessments = build_candidate_access_by_team(
         reviewed_candidates,
@@ -1975,6 +2114,9 @@ def get_opt_in_procedural_killcount_board_preview_summary(
     } | {
         build_generated_board_candidate_key(candidate)
         for candidate in selected_araxxor_drop
+    } | {
+        build_generated_board_candidate_key(candidate)
+        for candidate in selected_guardians_drop
     }
     filtered_pool = tuple(
         candidate for candidate in candidate_pool
