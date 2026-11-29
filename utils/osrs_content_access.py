@@ -143,6 +143,14 @@ CURATED_CONTENT_ACCESS_REQUIREMENTS = (
     # Normal Theatre of Blood rewards require access to Morytania via the
     # already approved Priest in Peril quest. This is not a practical combat
     # readiness check and does not authorise timed Hard Mode tertiary rewards.
+    # Tombs of Amascut requires the activated Beneath Cursed Sands quest;
+    # Contact! and its prerequisites are inherited by the quest resolver.
+    # No raid-level or practical combat proficiency is inferred from WOM.
+    ContentAccessRequirement(
+        content_id="tombs_of_amascut", display_name="Tombs of Amascut",
+        required_quest_ids=("beneath_cursed_sands",),
+        requirements_verified=True,
+    ),
     ContentAccessRequirement(
         content_id="theatre_of_blood", display_name="Theatre of Blood",
         required_quest_ids=("priest_in_peril",),

@@ -1254,6 +1254,141 @@ def build_reviewed_theatre_of_blood_drop_route_access_profiles(candidates):
     }
 
 
+def build_reviewed_tombs_of_amascut_drop_route_access_profiles(candidates):
+    """Approve only the exact 15 source-reviewed Tombs of Amascut DROP routes.
+
+    Freeze the reward lists, targets, group membership and source id, failing
+    closed on unexpected or duplicate route definitions. All seven uniques
+    can technically drop at all invocation levels, though low raid levels
+    may impose an extra 1/50 roll; this is NOT a difficulty assessment.
+    No independent evidence of DINK source attribution is established here.
+    """
+    from collections import Counter
+    from utils.board_generation import TileCandidate, TileCategory, TrackingSource
+    from utils.osrs_drop_groups import get_drop_group_definition
+    from utils.osrs_drop_source_access_registry import (
+        build_reviewed_drop_source_access_profiles,
+    )
+
+    if not isinstance(candidates, (tuple, list)) or len(candidates) != 15:
+        return {}
+
+    # Source review: Tombs of Amascut item rewards and quest access.
+    # https://oldschool.runescape.wiki/w/Tombs_of_Amascut
+    # https://oldschool.runescape.wiki/w/Chest_(Tombs_of_Amascut)
+    # https://oldschool.runescape.wiki/w/Beneath_Cursed_Sands
+    masori = (
+        'masori_mask', 'masori_body', 'masori_chaps',
+    )
+    uniques = (
+        'osmumten’s_fang', 'lightbearer', 'elidinis’_ward',
+        'masori_mask', 'masori_body', 'masori_chaps',
+        'tumeken’s_shadow',
+    )
+    expected_groups = {
+        'masori_set': masori,
+        'tombs_of_amascut_uniques': uniques,
+    }
+    expected_counts = {
+        'masori_set': 3,
+        'tombs_of_amascut_uniques': 12,
+    }
+    expected_generic_targets = {
+        'masori_set': frozenset(),
+        'tombs_of_amascut_uniques': frozenset((1, 2, 3, 4, 5)),
+    }
+    counts = Counter()
+    generic_targets = {group: set() for group in expected_groups}
+    specific_items = {group: set() for group in expected_groups}
+    seen_keys = set()
+
+    for candidate in candidates:
+        if (
+            not isinstance(candidate, TileCandidate)
+            or candidate.primary_category != TileCategory.DROP
+            or len(candidate.routes) != 1
+        ):
+            return {}
+        route = candidate.routes[0]
+        group_id = route.drop_group_id
+        if (
+            route.route_type != TileCategory.DROP
+            or route.tracking_source != TrackingSource.DINK
+            or route.source_id != 'tombs_of_amascut'
+            or group_id not in expected_groups
+            or route.boss_id is not None
+            or route.pet_id is not None
+            or route.pet_group_id is not None
+            or route.metric_id is not None
+            or route.skill_id is not None
+            or (route.drop_id is not None
+                and route.drop_id not in expected_groups[group_id])
+        ):
+            return {}
+        definition = get_drop_group_definition(group_id)
+        if (
+            definition is None
+            or tuple(definition.source_ids) != ('tombs_of_amascut',)
+            or tuple(definition.drop_ids) != expected_groups[group_id]
+            or tuple(definition.drop_counting_modes)
+               != ('distinct_drops',) * len(expected_groups[group_id])
+        ):
+            return {}
+        key = build_generated_board_candidate_key(candidate)
+        if key in seen_keys:
+            return {}
+        seen_keys.add(key)
+        counts[group_id] += 1
+        if route.drop_id is None:
+            if (
+                route.target not in expected_generic_targets[group_id]
+                or route.target in generic_targets[group_id]
+            ):
+                return {}
+            generic_targets[group_id].add(route.target)
+        else:
+            if route.target != 1 or route.drop_id in specific_items[group_id]:
+                return {}
+            specific_items[group_id].add(route.drop_id)
+
+    if (
+        counts != expected_counts
+        or any(
+            generic_targets[group] != expected_generic_targets[group]
+            or specific_items[group] != set(items)
+            for group, items in expected_groups.items()
+        )
+    ):
+        return {}
+
+    # Mandatory Beneath Cursed Sands quest and inherited skill requirements
+    # are handled by the approved source-access/quest registry. Reward chance
+    # varies by invocation; task viability is a later tile-balancing concern.
+    review = {
+        'source_id': 'tombs_of_amascut',
+        'content_id': 'tombs_of_amascut',
+        'requirements_reviewed': True,
+        'evidence_refs': (
+            'https://oldschool.runescape.wiki/w/Tombs_of_Amascut',
+            'https://oldschool.runescape.wiki/w/Chest_(Tombs_of_Amascut)',
+            'https://oldschool.runescape.wiki/w/Beneath_Cursed_Sands',
+        ),
+    }
+    profiles = build_reviewed_drop_source_access_profiles(
+        ('tombs_of_amascut',), access_review_records=(review,),
+    )
+    if 'tombs_of_amascut' not in profiles:
+        return {}
+    metadata = {
+        'group_source_mapping_verified': True,
+        'source_access_review_records': (review,),
+    }
+    return {
+        build_generated_board_candidate_key(candidate): (metadata,)
+        for candidate in candidates
+    }
+
+
 def build_candidate_access_by_team(
     candidates,
     *,
@@ -1608,10 +1743,23 @@ def get_opt_in_procedural_killcount_board_preview_summary(
             for route in candidate.routes
         )
     )
+    # Review all 15 Tombs of Amascut rewards. Capture source OR reviewed
+    # group, including altered/multi-route candidates, to prevent fallback
+    # through the unverified legacy DROP path.
+    tombs_groups = ('masori_set', 'tombs_of_amascut_uniques')
+    selected_tombs_drop = tuple(
+        candidate for candidate in candidate_pool
+        if candidate.primary_category == TileCategory.DROP
+        and any(
+            route.source_id == 'tombs_of_amascut'
+            or route.drop_group_id in tombs_groups
+            for route in candidate.routes
+        )
+    )
     reviewed_candidates = (
         selected_kc + selected_barrows_drop + selected_zulrah_drop
         + selected_rex_drop + selected_five_boss_drop + selected_lunar_drop
-        + selected_chambers_drop + selected_theatre_drop
+        + selected_chambers_drop + selected_theatre_drop + selected_tombs_drop
     )
     route_profiles = build_verified_killcount_route_access_profiles(selected_kc)
     route_profiles.update(
@@ -1634,6 +1782,9 @@ def get_opt_in_procedural_killcount_board_preview_summary(
     )
     route_profiles.update(
         build_reviewed_theatre_of_blood_drop_route_access_profiles(selected_theatre_drop)
+    )
+    route_profiles.update(
+        build_reviewed_tombs_of_amascut_drop_route_access_profiles(selected_tombs_drop)
     )
     assessments = build_candidate_access_by_team(
         reviewed_candidates,
@@ -1675,6 +1826,9 @@ def get_opt_in_procedural_killcount_board_preview_summary(
     } | {
         build_generated_board_candidate_key(candidate)
         for candidate in selected_theatre_drop
+    } | {
+        build_generated_board_candidate_key(candidate)
+        for candidate in selected_tombs_drop
     }
     filtered_pool = tuple(
         candidate for candidate in candidate_pool
