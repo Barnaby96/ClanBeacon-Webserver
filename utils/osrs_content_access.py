@@ -157,6 +157,14 @@ CURATED_CONTENT_ACCESS_REQUIREMENTS = (
     # Corporeal Beast has no mandatory quest or numerical skill gate.
     # Its practical combat difficulty, loot assignment, and DINK provenance
     # must be reviewed separately from eligibility to attempt the source.
+    # Fortis Colosseum access requires Children of the Sun for Varlamore.
+    # Reward-wave thresholds (wave 4/7/12) are separate from entry access;
+    # combat readiness and DINK provenance remain independently unverified.
+    ContentAccessRequirement(
+        content_id="fortis_colosseum", display_name="Fortis Colosseum",
+        required_quest_ids=("children_of_the_sun",),
+        requirements_verified=True,
+    ),
     ContentAccessRequirement(
         content_id="corporeal_beast", display_name="Corporeal Beast",
         requirements_verified=True,
