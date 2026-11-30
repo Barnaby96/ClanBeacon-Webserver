@@ -160,6 +160,20 @@ CURATED_CONTENT_ACCESS_REQUIREMENTS = (
     # Fortis Colosseum access requires Children of the Sun for Varlamore.
     # Reward-wave thresholds (wave 4/7/12) are separate from entry access;
     # combat readiness and DINK provenance remain independently unverified.
+    # Nex: Desert Treasure I and 70 Agility, Hitpoints, Ranged and Strength.
+    # The Frozen Door miniquest itself remains PENDING/NOT_ACTIVATED in the
+    # protected quest review: completion, frozen-key/GWD access and combat
+    # readiness cannot be confirmed by WOM. Under the organiser-approved
+    # Bingo planning policy unmeasured completion is assumed, NOT verified.
+    # No claim of live DINK source/item provenance or difficulty balancing.
+    ContentAccessRequirement(
+        content_id="nex", display_name="Nex",
+        required_quest_ids=("desert_treasure_i",),
+        mandatory_skill_requirements={
+            "agility": 70, "hitpoints": 70, "ranged": 70, "strength": 70,
+        },
+        requirements_verified=True,
+    ),
     ContentAccessRequirement(
         content_id="fortis_colosseum", display_name="Fortis Colosseum",
         required_quest_ids=("children_of_the_sun",),

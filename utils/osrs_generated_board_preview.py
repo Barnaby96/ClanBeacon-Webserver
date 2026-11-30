@@ -1896,6 +1896,139 @@ def build_reviewed_fortis_colosseum_drop_route_access_profiles(candidates):
     }
 
 
+def build_reviewed_nex_drop_route_access_profiles(candidates):
+    """Opt-in source-access metadata for precisely 15 Nex DROP tiles.
+
+    Numerical gate: 70 Agility, Hitpoints, Ranged and Strength plus the
+    activated Desert Treasure I quest's inherited skill requirements.
+    The Frozen Door miniquest remains PENDING and NOT_ACTIVATED. Its actual
+    completion, frozen-key/GWD access, combat readiness and live DINK
+    attribution are unmeasured and assumed only for Bingo planning.
+    This does NOT certify full practical Nex access or drop feasibility.
+    Exact source, group, item, counting mode and targets are fail-closed.
+    """
+    from collections import Counter
+    from utils.board_generation import TileCandidate, TileCategory, TrackingSource
+    from utils.osrs_drop_groups import get_drop_group_definition
+    from utils.osrs_drop_source_access_registry import (
+        build_reviewed_drop_source_access_profiles,
+    )
+
+    if not isinstance(candidates, (tuple, list)) or len(candidates) != 15:
+        return {}
+
+    # https://oldschool.runescape.wiki/w/Nex
+    # https://oldschool.runescape.wiki/w/The_Frozen_Door
+    # https://oldschool.runescape.wiki/w/Desert_Treasure_I
+    torva = (
+        'torva_full_helm_(damaged)', 'torva_platebody_(damaged)',
+        'torva_platelegs_(damaged)',
+    )
+    uniques = (*torva, 'zaryte_vambraces', 'nihil_horn')
+    expected_groups = {
+        'nex_uniques': uniques,
+        'nex_uniques:_godsword_item': ('ancient_hilt',),
+        'torva_set': torva,
+    }
+    expected_counts = {
+        'nex_uniques': 10,
+        'nex_uniques:_godsword_item': 2,
+        'torva_set': 3,
+    }
+    expected_generic_targets = {
+        'nex_uniques': frozenset((1, 2, 3, 4, 5)),
+        'nex_uniques:_godsword_item': frozenset((1,)),
+        'torva_set': frozenset(),
+    }
+    counts = Counter()
+    generic_targets = {group: set() for group in expected_groups}
+    specific_items = {group: set() for group in expected_groups}
+    seen_keys = set()
+
+    for candidate in candidates:
+        if (
+            not isinstance(candidate, TileCandidate)
+            or candidate.primary_category != TileCategory.DROP
+            or len(candidate.routes) != 1
+        ):
+            return {}
+        route = candidate.routes[0]
+        group_id = route.drop_group_id
+        if (
+            route.route_type != TileCategory.DROP
+            or route.tracking_source != TrackingSource.DINK
+            or route.source_id != 'nex'
+            or group_id not in expected_groups
+            or route.boss_id is not None
+            or route.pet_id is not None
+            or route.pet_group_id is not None
+            or route.metric_id is not None
+            or route.skill_id is not None
+            or (route.drop_id is not None
+                and route.drop_id not in expected_groups[group_id])
+        ):
+            return {}
+        definition = get_drop_group_definition(group_id)
+        if (
+            definition is None
+            or tuple(definition.source_ids) != ('nex',)
+            or tuple(definition.drop_ids) != expected_groups[group_id]
+            or tuple(definition.drop_counting_modes)
+                != ('distinct_drops',) * len(expected_groups[group_id])
+        ):
+            return {}
+        key = build_generated_board_candidate_key(candidate)
+        if key in seen_keys:
+            return {}
+        seen_keys.add(key)
+        counts[group_id] += 1
+        if route.drop_id is None:
+            if (
+                route.target not in expected_generic_targets[group_id]
+                or route.target in generic_targets[group_id]
+            ):
+                return {}
+            generic_targets[group_id].add(route.target)
+        else:
+            if route.target != 1 or route.drop_id in specific_items[group_id]:
+                return {}
+            specific_items[group_id].add(route.drop_id)
+
+    if (
+        counts != expected_counts
+        or any(
+            generic_targets[group] != expected_generic_targets[group]
+            or specific_items[group] != set(items)
+            for group, items in expected_groups.items()
+        )
+    ):
+        return {}
+
+    review = {
+        'source_id': 'nex',
+        'content_id': 'nex',
+        'requirements_reviewed': True,
+        'evidence_refs': (
+            'https://oldschool.runescape.wiki/w/Nex',
+            'https://oldschool.runescape.wiki/w/The_Frozen_Door',
+            'https://oldschool.runescape.wiki/w/Desert_Treasure_I',
+        ),
+    }
+    profiles = build_reviewed_drop_source_access_profiles(
+        ('nex',), access_review_records=(review,),
+    )
+    if 'nex' not in profiles:
+        return {}
+    metadata = {
+        'group_source_mapping_verified': True,
+        'source_access_review_records': (review,),
+    }
+    return {
+        build_generated_board_candidate_key(candidate): (metadata,)
+        for candidate in candidates
+    }
+
+
 def build_candidate_access_by_team(
     candidates,
     *,
@@ -2318,12 +2451,28 @@ def get_opt_in_procedural_killcount_board_preview_summary(
             for route in candidate.routes
         )
     )
+    # Nex's 15 reviewed DROP objectives share a single source. Catch by
+    # source OR any of the three groups, so altered sources fail closed.
+    # The Frozen Door is not an activated quest: completing it is presumed
+    # for planning only, never verified by WOM skill-level measurements.
+    nex_groups = (
+        'nex_uniques', 'nex_uniques:_godsword_item', 'torva_set',
+    )
+    selected_nex_drop = tuple(
+        candidate for candidate in candidate_pool
+        if candidate.primary_category == TileCategory.DROP
+        and any(
+            route.source_id == 'nex'
+            or route.drop_group_id in nex_groups
+            for route in candidate.routes
+        )
+    )
     reviewed_candidates = (
         selected_kc + selected_barrows_drop + selected_zulrah_drop
         + selected_rex_drop + selected_five_boss_drop + selected_lunar_drop
         + selected_chambers_drop + selected_theatre_drop + selected_tombs_drop
         + selected_araxxor_drop + selected_guardians_drop + selected_corporeal_drop
-        + selected_fortis_drop
+        + selected_fortis_drop + selected_nex_drop
     )
     route_profiles = build_verified_killcount_route_access_profiles(selected_kc)
     route_profiles.update(
@@ -2361,6 +2510,9 @@ def get_opt_in_procedural_killcount_board_preview_summary(
     )
     route_profiles.update(
         build_reviewed_fortis_colosseum_drop_route_access_profiles(selected_fortis_drop)
+    )
+    route_profiles.update(
+        build_reviewed_nex_drop_route_access_profiles(selected_nex_drop)
     )
     assessments = build_candidate_access_by_team(
         reviewed_candidates,
@@ -2417,6 +2569,9 @@ def get_opt_in_procedural_killcount_board_preview_summary(
     } | {
         build_generated_board_candidate_key(candidate)
         for candidate in selected_fortis_drop
+    } | {
+        build_generated_board_candidate_key(candidate)
+        for candidate in selected_nex_drop
     }
     filtered_pool = tuple(
         candidate for candidate in candidate_pool
