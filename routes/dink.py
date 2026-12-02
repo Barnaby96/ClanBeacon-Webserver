@@ -505,15 +505,28 @@ def ingest_dink_event(data, img_file=None):
             'observations': None
         }
 
-    event_id = database.add_dink_event(
+    event_id, received_status = database.add_dink_event(
         event_fingerprint=event_fingerprint,
         raw_payload=data,
         dink_account_hash=dink_account_hash,
         player_name=player_name,
-        event_type=event_type
+        event_type=event_type,
+        classify_unassigned=True
     )
 
-    if img_file is not None:
+    scoring_ignored = received_status == 'IGNORED'
+
+    def update_ingested_identity(event_id, player_id, status):
+        database.update_dink_event_identity(
+            event_id,
+            player_id,
+            'IGNORED' if scoring_ignored else status
+        )
+
+    if scoring_ignored:
+        cleanup_ignored_dink_event(event_id)
+
+    if img_file is not None and not scoring_ignored:
         screenshot_path = save_dink_evidence_screenshot(
             img_file,
             event_id
@@ -536,7 +549,7 @@ def ingest_dink_event(data, img_file=None):
         )
 
         if linked_player is None:
-            database.update_dink_event_identity(
+            update_ingested_identity(
                 event_id,
                 None,
                 'PENDING_IDENTITY'
@@ -544,6 +557,7 @@ def ingest_dink_event(data, img_file=None):
 
             return {
                 'event_id': event_id,
+                'scoring_ignored': scoring_ignored,
                 'status': 'CONFLICT',
                 'player_id': None,
                 'observations': None
@@ -554,7 +568,7 @@ def ingest_dink_event(data, img_file=None):
         ).player_name
 
         if linked_player_name.lower() != player_name.lower():
-            database.update_dink_event_identity(
+            update_ingested_identity(
                 event_id,
                 None,
                 'PENDING_IDENTITY'
@@ -562,12 +576,13 @@ def ingest_dink_event(data, img_file=None):
 
             return {
                 'event_id': event_id,
+                'scoring_ignored': scoring_ignored,
                 'status': 'CONFLICT',
                 'player_id': None,
                 'observations': None
             }
 
-        database.update_dink_event_identity(
+        update_ingested_identity(
             event_id,
             player_id,
             'RECEIVED'
@@ -575,6 +590,7 @@ def ingest_dink_event(data, img_file=None):
 
         return {
             'event_id': event_id,
+            'scoring_ignored': scoring_ignored,
             'status': 'LINKED',
             'player_id': player_id,
             'observations': (
@@ -590,7 +606,7 @@ def ingest_dink_event(data, img_file=None):
     )
 
     if identity_status == 'CONFLICT':
-        database.update_dink_event_identity(
+        update_ingested_identity(
             event_id,
             None,
             'PENDING_IDENTITY'
@@ -598,6 +614,7 @@ def ingest_dink_event(data, img_file=None):
 
         return {
             'event_id': event_id,
+            'scoring_ignored': scoring_ignored,
             'status': 'CONFLICT',
             'player_id': None,
             'observations': None
@@ -609,7 +626,7 @@ def ingest_dink_event(data, img_file=None):
     )
 
     if link_result['status'] == 'LINKED':
-        database.update_dink_event_identity(
+        update_ingested_identity(
             event_id,
             link_result['player_id'],
             'RECEIVED'
@@ -621,7 +638,7 @@ def ingest_dink_event(data, img_file=None):
         )
 
     else:
-        database.update_dink_event_identity(
+        update_ingested_identity(
             event_id,
             None,
             'PENDING_IDENTITY'
@@ -629,6 +646,7 @@ def ingest_dink_event(data, img_file=None):
 
     return {
         'event_id': event_id,
+        'scoring_ignored': scoring_ignored,
         'status': link_result['status'],
         'player_id': link_result['player_id'],
         'observations': link_result['observations']
@@ -1272,7 +1290,15 @@ def handle_request(provided_secret):
 
         processing_result = None
 
-        if ingestion_result["status"] in (
+        if ingestion_result.get("scoring_ignored"):
+            processing_event_id = ingestion_result["event_id"]
+
+            processing_result = {
+                "status": "IGNORED",
+                "progress": []
+            }
+
+        elif ingestion_result["status"] in (
             "LINKED",
             "RETRY"
         ):

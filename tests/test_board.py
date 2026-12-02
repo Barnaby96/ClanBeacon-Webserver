@@ -1256,7 +1256,7 @@ def test_create_tile_route_rejects_twenty_sixth_tile(client):
     assert rejected_tile_count == 0
 
 
-def test_board_without_teams_uses_completed_no_status(client):
+def test_board_without_teams_omits_completion_status(client):
     tile_id = database.add_tile_with_conditions(
         "No Team Board Tile",
         1,
@@ -1287,11 +1287,10 @@ def test_board_without_teams_uses_completed_no_status(client):
         as_text=True
     )
 
-    assert (
-        'data-completions="Completed: No"'
-        in page_html
-    )
+    assert 'data-completions=""' in page_html
+    assert 'data-completions="Completed: No"' not in page_html
     assert "Completions: 0" not in page_html
+    assert "Current Board" in page_html
 
 
 def test_board_requires_login(client):

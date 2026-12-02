@@ -3428,6 +3428,18 @@ def apply_wom_metric_progress(
 
         team_id = player_row[0]
 
+        # Registration is independent of event participation.
+        # Do not score or consume eligible WOM competition
+        # gains until the player has a Bingo team.
+        if team_id is None:
+            return {
+                "previous_gain": 0,
+                "current_gain": current_gain,
+                "new_gain": 0,
+                "tiles": [],
+                "skipped": True
+            }
+
         cursor.execute(
             '''
             INSERT INTO wom_metric_state (
@@ -5878,10 +5890,43 @@ def add_dink_event(
     screenshot_path=None,
     screenshot_sha256=None,
     duplicate_of_event_id=None,
-    status='RECEIVED'
+    status='RECEIVED',
+    classify_unassigned=False
     ):
+    # Existing callers receive an event ID. Ingestion may
+    # opt into atomic eligibility classification and receive
+    # both the event ID and its initial status.
     with connect() as conn:
         cursor = conn.cursor()
+
+        if classify_unassigned:
+            if (
+                status != 'RECEIVED'
+                or duplicate_of_event_id is not None
+                or not player_name
+            ):
+                raise ValueError(
+                    "Invalid Dink eligibility classification request."
+                )
+
+            cursor.execute(
+                '''
+                SELECT team_id
+                FROM players
+                WHERE lower(player_name) = lower(%s)
+                FOR SHARE
+                ''',
+                (player_name,)
+            )
+
+            matching_players = cursor.fetchall()
+
+            if any(
+                row[0] is None
+                for row in matching_players
+            ):
+                status = 'IGNORED'
+
         cursor.execute(
             '''
             INSERT INTO dink_events (
@@ -5937,6 +5982,10 @@ def add_dink_event(
         )
         event_id = cursor.fetchone()[0]
         conn.commit()
+
+        if classify_unassigned:
+            return event_id, status
+
         return event_id
 
 def update_dink_event_screenshot(
@@ -11746,6 +11795,27 @@ def process_dink_event_progress(
             )
 
         all_results = []
+
+        if event_progress:
+            cursor.execute(
+                '''
+                SELECT team_id
+                FROM players
+                WHERE player_id = %s
+                FOR UPDATE
+                ''',
+                (player_id,)
+            )
+
+            player_row = cursor.fetchone()
+
+            if player_row is None:
+                raise ValueError(
+                    f"Player {player_id} does not exist."
+                )
+
+            if player_row[0] is None:
+                event_progress = []
 
         for progress_item in event_progress:
             condition_type = progress_item["condition_type"]

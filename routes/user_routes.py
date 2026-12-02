@@ -12,6 +12,7 @@ from flask import (
     abort
 )
 from flask_login import current_user, login_required
+from utils.auth import participant_required
 from utils import (
     autocomplete,
     database,
@@ -144,7 +145,7 @@ def account():
 
 
 @user_routes.route('/team')
-@login_required
+@participant_required
 def team_landing():
     viewer_player_id = current_user.player_id
 
@@ -207,7 +208,7 @@ def team_landing():
 
 
 @user_routes.route('/team/<team_name>')
-@login_required
+@participant_required
 def team(team_name):
     viewer_player_id = current_user.player_id
 
@@ -329,7 +330,7 @@ def team(team_name):
 
 
 @user_routes.route('/team/<int:team_id>/photo')
-@login_required
+@participant_required
 def team_photo(team_id):
     team_data = database.get_team_by_id(
         team_id
@@ -378,7 +379,7 @@ def team_photo(team_id):
 @user_routes.route(
     '/player/evidence/<evidence_type>/<int:evidence_id>'
 )
-@login_required
+@participant_required
 def player_evidence(evidence_type, evidence_id):
     evidence_type = str(
         evidence_type
@@ -449,7 +450,7 @@ def player_evidence(evidence_type, evidence_id):
 
 
 @user_routes.route('/evidence/submit', methods=['GET', 'POST'])
-@login_required
+@participant_required
 def submit_evidence():
     can_submit_for_any_player = current_user.is_admin
     selected_player_id = current_user.player_id
@@ -641,7 +642,7 @@ def submit_evidence():
 
 
 @user_routes.route('/player')
-@login_required
+@participant_required
 def player_landing():
     viewer_player_id = current_user.player_id
 
@@ -687,7 +688,7 @@ def player_landing():
 
 
 @user_routes.route('/player/<player_name>')
-@login_required
+@participant_required
 def player(player_name):
     if not current_user.is_admin:
         if current_user.player_id is None:
@@ -952,7 +953,7 @@ def delete_bingo_history(history_id):
 
 
 @user_routes.route('/leaderboard', methods=['GET'])
-@login_required
+@participant_required
 def leaderboard():
     leaderboard_summary = database.get_leaderboard_summary()
 

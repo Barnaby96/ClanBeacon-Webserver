@@ -74,10 +74,8 @@ def index():
             ] = tile
 
         pd = PanelData()
-        pd.progress = (
-            "Progress: Please select a team "
-            "to see your progress"
-        )
+        pd.progress = ""
+        pd.completions = ""
         pd.rules = f"Rules: {tile.tile_rules}"
         panelData[tile.tile_id] = pd
 
@@ -100,40 +98,37 @@ def index():
             )
         )
 
-    if not current_user.is_admin:
-        return redirect(
-            url_for(
-                'user_routes.account',
-                link_required=1
+    if current_user.is_admin:
+        team_name = request.cookies.get(
+            'teamname'
+        )
+
+        if team_name and database.get_team_by_name(team_name) is not None:
+            return redirect(
+                url_for(
+                    'board_routes.board',
+                    team_name=team_name
+                )
             )
-        )
 
-    team_name = request.cookies.get(
-        'teamname'
-    )
+        teams = database.get_teams()
 
-    if team_name and database.get_team_by_name(team_name) is not None:
-        return redirect(
-            url_for(
-                'board_routes.board',
-                team_name=team_name
+        if len(teams) > 0:
+            team = db_entities.Team(
+                teams[0]
             )
-        )
 
-    teams = database.get_teams()
-
-    if len(teams) > 0:
-        team = db_entities.Team(
-            teams[0]
-        )
-
-        return board(
-            team.team_name
-        )
+            return board(
+                team.team_name
+            )
     return render_template(
         'board_templates/board.html',
         teamname=None,
-        teamnames=autocomplete.team_names(),
+        teamnames=(
+            autocomplete.team_names()
+            if current_user.is_admin
+            else []
+        ),
         can_view_all_boards=current_user.is_admin,
         boardsize=get_board_size(),
         completed_tiles=completed_tiles,
