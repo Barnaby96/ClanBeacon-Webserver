@@ -1,0 +1,269 @@
+{
+  "schema_version": 1,
+  "purpose": "PHASE6_INDEPENDENT_REQUIREMENTS_REVIEW_APPROVAL_BATCH",
+  "batch_id": "phase6-review-approval-008",
+  "approval_status": "APPROVED",
+  "activation_status": "NOT_ACTIVATED",
+  "recorded_at_utc": "2026-11-13T13:06:55Z",
+  "authorised_by": "ClanBeacon organiser (standing delegated technical adjudication in ChatGPT)",
+  "approval_mode": "STANDING_DELEGATION_REQUIREMENTS_REVIEW_ONLY",
+  "approved_quest_ids": [
+    "enakhras_lament",
+    "miniquest_curse_of_the_empty_lord",
+    "rag_and_bone_man_ii",
+    "rum_deal"
+  ],
+  "approval_inventory_sha256": "d1540f17a1ae781c994c0a2ad52c5ffd584ce39c85fc2a190dc857824d4aa3dd",
+  "previous_approval_batches": [
+    {
+      "batch_id": "phase6-review-approval-001",
+      "record_sha256": "8704cca96f58efa8bf994c5b9c16bc405019c2a63c707b4f6de3e7419571d59e",
+      "approved_quest_count": 14
+    },
+    {
+      "batch_id": "phase6-review-approval-002",
+      "record_sha256": "b149a86c66ddaff2debe9ba33e045fc7220e3c82f20db08b85276cbfe70506a5",
+      "approved_quest_count": 3
+    },
+    {
+      "batch_id": "phase6-review-approval-003",
+      "record_sha256": "da2dc2a76fbc4f677ca2de5ef9fd23b90a9f99dc92bf5f8e2d3ec576579b0fae",
+      "approved_quest_count": 2
+    },
+    {
+      "batch_id": "phase6-review-approval-004",
+      "record_sha256": "3fff93b5ea97cc0a4bac1ee2a32b9bcec447eaffa5afbdc2ba614613a3572598",
+      "approved_quest_count": 2
+    },
+    {
+      "batch_id": "phase6-review-approval-005",
+      "record_sha256": "5b4304e222df8888fcec33b973a7323b6d015779f9b6698c3b63c02eb61602b9",
+      "approved_quest_count": 2
+    },
+    {
+      "batch_id": "phase6-review-approval-006",
+      "record_sha256": "64537cc1475f49333fabcc7429ef54048e6dc579141a666724df5dcc8ca18f2f",
+      "approved_quest_count": 12
+    },
+    {
+      "batch_id": "phase6-review-approval-007",
+      "record_sha256": "b82501fe5b619cce90c510a6ff263baceaeb34ffe6a05f73dac920f156f42505",
+      "approved_quest_count": 8
+    }
+  ],
+  "protected_source_sha256": {
+    "data/osrs_phase5_activation_record_v1.json": "a263f6955021ef561ce8f3d194b74bf6f68014e5c81e2c7bd828a1201315796e",
+    "data/osrs_phase6_curated_corrections_authorisation_batch02_v1.json": "e5d4e74f45b8fb9ab8b985262e8d412e97cf45aa5a961c1a48db1503e1fb94c2",
+    "data/osrs_phase6_curated_corrections_authorisation_v1.json": "00b84624d198147da50653400753c421d3e6ee963e903b59e30746ba3d25e8ce",
+    "data/osrs_phase6_review_approval_batch01_v1.json": "8704cca96f58efa8bf994c5b9c16bc405019c2a63c707b4f6de3e7419571d59e",
+    "data/osrs_phase6_review_approval_batch02_v1.json": "b149a86c66ddaff2debe9ba33e045fc7220e3c82f20db08b85276cbfe70506a5",
+    "data/osrs_phase6_review_approval_batch03_v1.json": "da2dc2a76fbc4f677ca2de5ef9fd23b90a9f99dc92bf5f8e2d3ec576579b0fae",
+    "data/osrs_phase6_review_approval_batch04_v1.json": "3fff93b5ea97cc0a4bac1ee2a32b9bcec447eaffa5afbdc2ba614613a3572598",
+    "data/osrs_phase6_review_approval_batch05_v1.json": "5b4304e222df8888fcec33b973a7323b6d015779f9b6698c3b63c02eb61602b9",
+    "data/osrs_phase6_review_approval_batch06_v1.json": "64537cc1475f49333fabcc7429ef54048e6dc579141a666724df5dcc8ca18f2f",
+    "data/osrs_phase6_review_approval_batch07_v1.json": "b82501fe5b619cce90c510a6ff263baceaeb34ffe6a05f73dac920f156f42505",
+    "data/osrs_requirement_proposals_v1.json": "b6ade6c79881550bb6ea58aab7d78833736f3c60395f53640429e04c1141b416",
+    "data/osrs_requirement_review_batches_v1.json": "f8901147e7c35a66fd625799d5ae2c61ed61c08217ccba9f85e34abf192863fc",
+    "data/osrs_requirement_reviews_v1.json": "bbe8df620bd96afc00c719bbb32a18dc3ed925c66b38efe3f1b639784b2944eb",
+    "scripts/osrs_phase5_authorised_catalogue.py": "3400bcd07b023ee44181461ca280ec5a6b7d79d45cf9e26795db4ed1b4f69b42",
+    "scripts/run_clanbeacon_regression.py": "6a016a6498144e2a9b8abf5455ac254c443fc2262e0b483f2658f76e658e5515",
+    "scripts/validate_osrs_phase6_review_batch07.py": "9473f20b87a2ebc049532e573d6d44165477471bc525e1a907cbd15f2d5f094c",
+    "scripts/validate_osrs_phase6_review_batches_05_06.py": "2461d88ac8e624b26c1d072eb9fc7b2ad41d445ffa63936100d50af33fb576e5",
+    "tests/test_osrs_content_access.py": "270c462d4fea0b90075636e9f3c56699bc06991c69657a2e0606a34354dee7d7",
+    "utils/osrs_phase5_quest_resolver.py": "f583674cca51608aa475b8bf47a1bab2f4ff6630a6c92dace10158c48281f99c",
+    "utils/osrs_phase6_curated_corrections.py": "68f448b4a14862e5a3ea90ad4e3446552ff9361c94af1c94ba04021375fbd4ba",
+    "utils/osrs_phase6_curated_corrections_batch02.py": "184ba126ea28cac699cbc03090d21f086fb5d0b93c0d6026a2880178a5803e07",
+    "utils/osrs_quest_data.py": "238362f39d12381d84e54411f3b923cb9f0a229337932e8fc1e155d8a331d851"
+  },
+  "historical_reviews_modified": false,
+  "historical_batches_modified": false,
+  "curated_catalogue_modified": false,
+  "activation_authorised": false,
+  "database_modifications_authorised": false,
+  "git_operations_authorised": false,
+  "deployment_authorised": false,
+  "automatic_eligibility_claim_authorised": false,
+  "exceptional_access_modelling_completed": false,
+  "approvals": [
+    {
+      "quest_id": "enakhras_lament",
+      "historical_review_status": "PENDING",
+      "historical_activation_status": "NOT_ACTIVATED",
+      "original_review_sha256": "45de7ec78d4c57e3b698e432e2c6f9bc108f1c9513229c43c0e7df230a284a3d",
+      "source_verification": "RESOLVED",
+      "historical_unresolved_findings": [
+        "VERIFIED_FIREMAKING_BYPASS_NOT_MODELLED"
+      ],
+      "reviewed_direct_skill_requirements": {
+        "crafting": 50,
+        "firemaking": 45,
+        "prayer": 43,
+        "magic": 39
+      },
+      "reviewed_direct_skill_boostability": {
+        "crafting": "no",
+        "firemaking": "yes",
+        "prayer": "no",
+        "magic": "yes"
+      },
+      "reviewed_skill_required_to_start": {
+        "crafting": "no",
+        "firemaking": "no",
+        "prayer": "no",
+        "magic": "no"
+      },
+      "reviewed_direct_prerequisite_quest_ids": [],
+      "reviewed_skill_rows_are_unconditional": false,
+      "requires_exceptional_access_modelling_before_activation": true,
+      "automatic_player_eligibility_claim_authorised": false,
+      "unmodelled_condition_ids": [
+        "OPTIONAL_45_FIREMAKING_BRAZIER_INSPECTION"
+      ],
+      "scope_limitation": "45 Firemaking is listed but not mandatory: examining braziers can be bypassed by trial and error. The current flat model must not treat it as unavoidable.",
+      "independent_wiki_reference": "https://oldschool.runescape.wiki/w/Enakhra%27s_Lament",
+      "approval": {
+        "scope": "REQUIREMENTS_REVIEW_ONLY",
+        "wiki_revision": 15365540,
+        "approved_by": "ClanBeacon organiser (standing delegated technical adjudication in ChatGPT)",
+        "approved_at_utc": "2026-11-13T13:06:55Z",
+        "decision_notes": "The frozen proposal and independently reviewed Wiki agree on 50 Crafting (unboostable), 45 Firemaking (boostable), 43 Prayer (unboostable) and 39 Magic (boostable), all not required at start, and zero direct completed quests. The Wiki documents the optional brazier-investigation method; 45 Firemaking is NOT an unavoidable requirement. Review-only source reconciliation; no automatic player access verdict or activation."
+      }
+    },
+    {
+      "quest_id": "miniquest_curse_of_the_empty_lord",
+      "historical_review_status": "PENDING",
+      "historical_activation_status": "NOT_ACTIVATED",
+      "original_review_sha256": "4573ac0695e82f9d54b1d7151be3f0f61d12caff9dc68372cfccc55e75eccea6",
+      "source_verification": "RESOLVED",
+      "historical_unresolved_findings": [
+        "STARTED_QUEST_MILESTONES_NOT_MODELLED",
+        "CONDITIONAL_PRAYER_ACCESS_NOT_MODELLED"
+      ],
+      "reviewed_direct_skill_requirements": {
+        "thieving": 53,
+        "prayer": 31
+      },
+      "reviewed_direct_skill_boostability": {
+        "thieving": "no",
+        "prayer": "no"
+      },
+      "reviewed_skill_required_to_start": {
+        "thieving": "yes",
+        "prayer": "no"
+      },
+      "reviewed_direct_prerequisite_quest_ids": [],
+      "reviewed_skill_rows_are_unconditional": false,
+      "requires_exceptional_access_modelling_before_activation": true,
+      "automatic_player_eligibility_claim_authorised": false,
+      "unmodelled_condition_ids": [
+        "STARTED_DESERT_TREASURE_I",
+        "STARTED_THE_RESTLESS_GHOST",
+        "CONDITIONAL_31_PRAYER_BY_ROUTE"
+      ],
+      "scope_limitation": "Desert Treasure I and The Restless Ghost must be STARTED, not necessarily completed; 31 Prayer is only necessary for some route sequences and must not be unconditional.",
+      "independent_wiki_reference": "https://oldschool.runescape.wiki/w/Curse_of_the_Empty_Lord",
+      "approval": {
+        "scope": "REQUIREMENTS_REVIEW_ONLY",
+        "wiki_revision": 15365488,
+        "approved_by": "ClanBeacon organiser (standing delegated technical adjudication in ChatGPT)",
+        "approved_at_utc": "2026-11-13T13:06:55Z",
+        "decision_notes": "The frozen proposal and independently reviewed Wiki confirm unboostable 53 Thieving required to start for the ring of visibility, and 31 Prayer unboostable but not required to start and conditional on the Edgeville Monastery route. Desert Treasure I and The Restless Ghost must only be STARTED. There are no direct completed-quest prerequisites. This review-only decision expressly blocks promotion of started milestones to completion requirements or unconditional Prayer gating."
+      }
+    },
+    {
+      "quest_id": "rag_and_bone_man_ii",
+      "historical_review_status": "PENDING",
+      "historical_activation_status": "NOT_ACTIVATED",
+      "original_review_sha256": "36eda2781a6fe2769846afdc4725c1c667fe3dd19ed7cf4e8bcbef2f3cb94451",
+      "source_verification": "RESOLVED",
+      "historical_unresolved_findings": [
+        "DEFENCE_REQUIREMENT_BYPASS_UNMODELLED",
+        "PARTIAL_QUEST_PROGRESSION_NOT_MODELLED",
+        "UNCURATED_DIRECT_PREREQUISITE"
+      ],
+      "reviewed_direct_skill_requirements": {
+        "slayer": 40,
+        "defence": 20
+      },
+      "reviewed_direct_skill_boostability": {
+        "slayer": "yes",
+        "defence": "no"
+      },
+      "reviewed_skill_required_to_start": {
+        "slayer": "no",
+        "defence": "no"
+      },
+      "reviewed_direct_prerequisite_quest_ids": [
+        "rag_and_bone_man_i",
+        "miniquest_skippy_and_the_mogres"
+      ],
+      "reviewed_skill_rows_are_unconditional": false,
+      "requires_exceptional_access_modelling_before_activation": true,
+      "automatic_player_eligibility_claim_authorised": false,
+      "unmodelled_condition_ids": [
+        "OPTIONAL_20_DEFENCE_MIRROR_SHIELD",
+        "PARTIAL_CREATURE_OF_FENKENSTRAIN",
+        "UNACTIVATED_SKIPPY_AND_THE_MOGRES"
+      ],
+      "scope_limitation": "20 Defence is optional if a basilisk shield workaround is used; Creature of Fenkenstrain requires partial progression, not completion; Skippy and the Mogres remains unactivated.",
+      "independent_wiki_reference": "https://oldschool.runescape.wiki/w/Rag_and_Bone_Man_II",
+      "approval": {
+        "scope": "REQUIREMENTS_REVIEW_ONLY",
+        "wiki_revision": 15376448,
+        "approved_by": "ClanBeacon organiser (standing delegated technical adjudication in ChatGPT)",
+        "approved_at_utc": "2026-11-13T13:06:55Z",
+        "decision_notes": "The published Wiki and frozen reviewed source list 40 boostable Slayer and 20 unboostable Defence, both not required to start. The Wiki expressly documents a way to defeat basilisks without the mirror shield so Defence 20 is NOT compulsory. Rag and Bone Man I and Skippy and the Mogres are completed prerequisites; Creature of Fenkenstrain is only partially completed for access. The separate unactivated predecessor and alternative method block full eligibility and activation."
+      }
+    },
+    {
+      "quest_id": "rum_deal",
+      "historical_review_status": "PENDING",
+      "historical_activation_status": "NOT_ACTIVATED",
+      "original_review_sha256": "12fad8f47c2470381323c0657bacf80bdfde73ddf6e3ed6f3487f4697fefb1ce",
+      "source_verification": "RESOLVED",
+      "historical_unresolved_findings": [
+        "FISHING_BYPASS_NOT_MODELLED"
+      ],
+      "reviewed_direct_skill_requirements": {
+        "crafting": 42,
+        "farming": 40,
+        "prayer": 47,
+        "slayer": 42,
+        "fishing": 50
+      },
+      "reviewed_direct_skill_boostability": {
+        "crafting": "yes",
+        "farming": "yes",
+        "prayer": "yes",
+        "slayer": "no",
+        "fishing": "yes"
+      },
+      "reviewed_skill_required_to_start": {
+        "crafting": "no",
+        "farming": "no",
+        "prayer": "no",
+        "slayer": "yes",
+        "fishing": "no"
+      },
+      "reviewed_direct_prerequisite_quest_ids": [
+        "zogre_flesh_eaters",
+        "priest_in_peril"
+      ],
+      "reviewed_skill_rows_are_unconditional": false,
+      "requires_exceptional_access_modelling_before_activation": true,
+      "automatic_player_eligibility_claim_authorised": false,
+      "unmodelled_condition_ids": [
+        "OPTIONAL_50_FISHING_KARAMTHULHU_ALTERNATIVE"
+      ],
+      "scope_limitation": "50 Fishing is bypassable using five Karamthulhus obtained from Zombie swabs or pirates; source listing must not become an unconditional eligibility threshold.",
+      "independent_wiki_reference": "https://oldschool.runescape.wiki/w/Rum_Deal",
+      "approval": {
+        "scope": "REQUIREMENTS_REVIEW_ONLY",
+        "wiki_revision": 15375150,
+        "approved_by": "ClanBeacon organiser (standing delegated technical adjudication in ChatGPT)",
+        "approved_at_utc": "2026-11-13T13:06:55Z",
+        "decision_notes": "The published Wiki and frozen reviewed source agree: 42 Crafting, 40 Farming and 47 Prayer are boostable and not required to start; 42 Slayer is unboostable and required to start; 50 Fishing is boostable and not required to start. Zogre Flesh Eaters and Priest in Peril are the direct completed quests. Obtaining five Karamthulhus from Zombie swabs or pirates bypasses Fishing 50. Review-only approval verifies that alternative, not an unconditional Fishing gate."
+      }
+    }
+  ]
+}

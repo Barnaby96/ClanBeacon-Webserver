@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "purpose": "PHASE5_LOCAL_INTEGRATION_CHECKPOINT",
+  "recorded_at_utc": "2026-11-12T10:12:33Z",
+  "authorisation_status": "GRANTED",
+  "integration_status": "CONTENT_ACCESS_CONNECTED",
+  "phase_completion_status": "IN_PROGRESS",
+  "authorised_quest_ids": [
+    "elemental_workshop_ii",
+    "mournings_end_part_ii",
+    "the_fremennik_isles"
+  ],
+  "verified_content_access_quest_ids": [
+    "elemental_workshop_ii",
+    "mournings_end_part_ii",
+    "the_fremennik_isles"
+  ],
+  "connected_entrypoint": "utils/osrs_content_access.py:build_access_profile_for_content",
+  "historical_catalogue_count": 148,
+  "authorised_catalogue_count": 151,
+  "historical_catalogue_unchanged": true,
+  "direct_runtime_catalogue_switched": false,
+  "historical_reviews_unchanged": true,
+  "historical_batches_unchanged": true,
+  "database_changes": false,
+  "deployment_performed": false,
+  "git_operations_performed": false,
+  "protected_file_sha256": {
+    "utils/osrs_content_access.py": "7759caf135ee8a8b490b8cd8b4c5bed5050a7200328940e4d31369c94aeaead3",
+    "utils/osrs_phase5_quest_resolver.py": "b23a3c16f6ad271a4f9fbdde9c856c6a5544abb5ea0f20a92529d108a2fa4b88",
+    "scripts/osrs_phase5_authorised_catalogue.py": "3400bcd07b023ee44181461ca280ec5a6b7d79d45cf9e26795db4ed1b4f69b42",
+    "scripts/osrs_phase5_activation_gate.py": "ca3eb44ed1272ab22d174cfa7ab9e78dbd410cb619f8d7a79e83704e8c1d66b3",
+    "data/osrs_phase5_activation_authorisation_v1.json": "a329b4674f9bd98d558210a8813f0495f2307471d364c30cee85747d83743066",
+    "data/osrs_phase5_activation_candidates_v1.json": "eb146f8e3b8c546bc82014158ee52847686b6628d0c8b5a9f747b536d63cd5c1",
+    "data/osrs_requirement_reviews_v1.json": "bbe8df620bd96afc00c719bbb32a18dc3ed925c66b38efe3f1b639784b2944eb",
+    "data/osrs_requirement_review_batches_v1.json": "f8901147e7c35a66fd625799d5ae2c61ed61c08217ccba9f85e34abf192863fc",
+    "utils/osrs_quest_data.py": "238362f39d12381d84e54411f3b923cb9f0a229337932e8fc1e155d8a331d851",
+    "scripts/run_clanbeacon_regression.py": "6a016a6498144e2a9b8abf5455ac254c443fc2262e0b483f2658f76e658e5515"
+  }
+}

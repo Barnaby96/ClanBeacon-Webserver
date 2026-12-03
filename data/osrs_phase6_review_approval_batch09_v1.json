@@ -1,0 +1,520 @@
+{
+  "schema_version": 1,
+  "purpose": "PHASE6_INDEPENDENT_REQUIREMENTS_REVIEW_APPROVAL_BATCH",
+  "batch_id": "phase6-review-approval-009",
+  "approval_status": "APPROVED",
+  "activation_status": "NOT_ACTIVATED",
+  "recorded_at_utc": "2026-11-13T13:19:32Z",
+  "authorised_by": "ClanBeacon organiser (standing delegated technical adjudication in ChatGPT)",
+  "approval_mode": "STANDING_DELEGATION_REQUIREMENTS_REVIEW_ONLY",
+  "approved_quest_ids": [
+    "another_slice_of_h_a_m",
+    "cabin_fever",
+    "devious_minds",
+    "kings_ransom",
+    "making_friends_with_my_arm",
+    "recipe_for_disaster_freeing_pirate_pete",
+    "sins_of_the_father",
+    "the_slug_menace"
+  ],
+  "approval_inventory_sha256": "81dce66108569ec929d43ab97b46091d9371c7f9c484cdcced4a1a2dab254bc2",
+  "previous_approval_batches": [
+    {
+      "batch_id": "phase6-review-approval-001",
+      "record_sha256": "8704cca96f58efa8bf994c5b9c16bc405019c2a63c707b4f6de3e7419571d59e",
+      "approved_quest_count": 14
+    },
+    {
+      "batch_id": "phase6-review-approval-002",
+      "record_sha256": "b149a86c66ddaff2debe9ba33e045fc7220e3c82f20db08b85276cbfe70506a5",
+      "approved_quest_count": 3
+    },
+    {
+      "batch_id": "phase6-review-approval-003",
+      "record_sha256": "da2dc2a76fbc4f677ca2de5ef9fd23b90a9f99dc92bf5f8e2d3ec576579b0fae",
+      "approved_quest_count": 2
+    },
+    {
+      "batch_id": "phase6-review-approval-004",
+      "record_sha256": "3fff93b5ea97cc0a4bac1ee2a32b9bcec447eaffa5afbdc2ba614613a3572598",
+      "approved_quest_count": 2
+    },
+    {
+      "batch_id": "phase6-review-approval-005",
+      "record_sha256": "5b4304e222df8888fcec33b973a7323b6d015779f9b6698c3b63c02eb61602b9",
+      "approved_quest_count": 2
+    },
+    {
+      "batch_id": "phase6-review-approval-006",
+      "record_sha256": "64537cc1475f49333fabcc7429ef54048e6dc579141a666724df5dcc8ca18f2f",
+      "approved_quest_count": 12
+    },
+    {
+      "batch_id": "phase6-review-approval-007",
+      "record_sha256": "b82501fe5b619cce90c510a6ff263baceaeb34ffe6a05f73dac920f156f42505",
+      "approved_quest_count": 8
+    },
+    {
+      "batch_id": "phase6-review-approval-008",
+      "record_sha256": "865c2a214aa2db2187cfa5f7d8a8301d690e1903827cad23d1a24bad803ddc24",
+      "approved_quest_count": 4
+    }
+  ],
+  "protected_source_sha256": {
+    "data/osrs_phase5_activation_record_v1.json": "a263f6955021ef561ce8f3d194b74bf6f68014e5c81e2c7bd828a1201315796e",
+    "data/osrs_phase6_curated_corrections_authorisation_batch02_v1.json": "e5d4e74f45b8fb9ab8b985262e8d412e97cf45aa5a961c1a48db1503e1fb94c2",
+    "data/osrs_phase6_curated_corrections_authorisation_v1.json": "00b84624d198147da50653400753c421d3e6ee963e903b59e30746ba3d25e8ce",
+    "data/osrs_phase6_review_approval_batch01_v1.json": "8704cca96f58efa8bf994c5b9c16bc405019c2a63c707b4f6de3e7419571d59e",
+    "data/osrs_phase6_review_approval_batch02_v1.json": "b149a86c66ddaff2debe9ba33e045fc7220e3c82f20db08b85276cbfe70506a5",
+    "data/osrs_phase6_review_approval_batch03_v1.json": "da2dc2a76fbc4f677ca2de5ef9fd23b90a9f99dc92bf5f8e2d3ec576579b0fae",
+    "data/osrs_phase6_review_approval_batch04_v1.json": "3fff93b5ea97cc0a4bac1ee2a32b9bcec447eaffa5afbdc2ba614613a3572598",
+    "data/osrs_phase6_review_approval_batch05_v1.json": "5b4304e222df8888fcec33b973a7323b6d015779f9b6698c3b63c02eb61602b9",
+    "data/osrs_phase6_review_approval_batch06_v1.json": "64537cc1475f49333fabcc7429ef54048e6dc579141a666724df5dcc8ca18f2f",
+    "data/osrs_phase6_review_approval_batch07_v1.json": "b82501fe5b619cce90c510a6ff263baceaeb34ffe6a05f73dac920f156f42505",
+    "data/osrs_phase6_review_approval_batch08_v1.json": "865c2a214aa2db2187cfa5f7d8a8301d690e1903827cad23d1a24bad803ddc24",
+    "data/osrs_requirement_proposals_v1.json": "b6ade6c79881550bb6ea58aab7d78833736f3c60395f53640429e04c1141b416",
+    "data/osrs_requirement_review_batches_v1.json": "f8901147e7c35a66fd625799d5ae2c61ed61c08217ccba9f85e34abf192863fc",
+    "data/osrs_requirement_reviews_v1.json": "bbe8df620bd96afc00c719bbb32a18dc3ed925c66b38efe3f1b639784b2944eb",
+    "scripts/osrs_phase5_authorised_catalogue.py": "3400bcd07b023ee44181461ca280ec5a6b7d79d45cf9e26795db4ed1b4f69b42",
+    "scripts/run_clanbeacon_regression.py": "6a016a6498144e2a9b8abf5455ac254c443fc2262e0b483f2658f76e658e5515",
+    "scripts/validate_osrs_phase6_review_batch07.py": "9473f20b87a2ebc049532e573d6d44165477471bc525e1a907cbd15f2d5f094c",
+    "scripts/validate_osrs_phase6_review_batch08.py": "e2f48d8d2657d3511865b06217c533d318b97fdff9b6d9cda22d2c600f082728",
+    "scripts/validate_osrs_phase6_review_batches_05_06.py": "2461d88ac8e624b26c1d072eb9fc7b2ad41d445ffa63936100d50af33fb576e5",
+    "tests/test_osrs_content_access.py": "270c462d4fea0b90075636e9f3c56699bc06991c69657a2e0606a34354dee7d7",
+    "utils/osrs_phase5_quest_resolver.py": "f583674cca51608aa475b8bf47a1bab2f4ff6630a6c92dace10158c48281f99c",
+    "utils/osrs_phase6_curated_corrections.py": "68f448b4a14862e5a3ea90ad4e3446552ff9361c94af1c94ba04021375fbd4ba",
+    "utils/osrs_phase6_curated_corrections_batch02.py": "184ba126ea28cac699cbc03090d21f086fb5d0b93c0d6026a2880178a5803e07",
+    "utils/osrs_quest_data.py": "238362f39d12381d84e54411f3b923cb9f0a229337932e8fc1e155d8a331d851"
+  },
+  "historical_reviews_modified": false,
+  "historical_batches_modified": false,
+  "curated_catalogue_modified": false,
+  "activation_authorised": false,
+  "database_modifications_authorised": false,
+  "git_operations_authorised": false,
+  "deployment_authorised": false,
+  "automatic_eligibility_claim_authorised": false,
+  "start_timing_resolved": false,
+  "approvals": [
+    {
+      "quest_id": "another_slice_of_h_a_m",
+      "original_review_sha256": "64bb4f7e6831e7596dc6ec2d67f80e49df05fdf5b3546896f9e6a233e69b4a24",
+      "historical_review_status": "PENDING",
+      "historical_activation_status": "NOT_ACTIVATED",
+      "source_verification": "RESOLVED",
+      "historical_unresolved_findings": [
+        "SKILL_START_FLAGS_UNSPECIFIED",
+        "UNCURATED_DIRECT_PREREQUISITE_NOT_ACTIVATED"
+      ],
+      "reviewed_direct_skill_requirements": {
+        "attack": 15,
+        "prayer": 25
+      },
+      "reviewed_direct_skill_boostability": {
+        "attack": "no",
+        "prayer": "no"
+      },
+      "reviewed_skill_required_to_start": {
+        "attack": "unknown",
+        "prayer": "unknown"
+      },
+      "unspecified_start_skill_ids": [
+        "attack",
+        "prayer"
+      ],
+      "reviewed_direct_prerequisite_quest_ids": [
+        "death_to_the_dorgeshuun",
+        "the_giant_dwarf",
+        "the_dig_site"
+      ],
+      "start_timing_complete": false,
+      "automatic_player_eligibility_claim_authorised": false,
+      "requires_start_timing_resolution_before_activation": true,
+      "unmodelled_condition_ids": [
+        "UNKNOWN_ATTACK_START_FLAG",
+        "UNKNOWN_PRAYER_START_FLAG",
+        "UNACTIVATED_DEATH_TO_THE_DORGESHUUN",
+        "COMBAT_STYLE_RANGED_OR_MAGIC"
+      ],
+      "scope_limitation": "Unknown Attack/Prayer quest-start timing and the unactivated Death to the Dorgeshuun prerequisite prevent activation or full eligibility inference.",
+      "independent_wiki_reference": "https://oldschool.runescape.wiki/w/Another_Slice_of_H.A.M.",
+      "approval": {
+        "scope": "REQUIREMENTS_REVIEW_ONLY",
+        "wiki_revision": 15292360,
+        "approved_by": "ClanBeacon organiser (standing delegated technical adjudication in ChatGPT)",
+        "approved_at_utc": "2026-11-13T13:19:32Z",
+        "decision_notes": "15 Attack and 25 Prayer are unboostable; both source Questreqstart flags are blank. Death to the Dorgeshuun, The Giant Dwarf, and The Dig Site are direct completed quests; Death to the Dorgeshuun has a separate review approval but is not activated. Final encounter requires Ranged or Magic for two enemies; this is not a numerical skill threshold."
+      }
+    },
+    {
+      "quest_id": "cabin_fever",
+      "original_review_sha256": "d7188fb2e97db77b821a7a06e705cfa974ea804f4281c02f54d81334cb45eb31",
+      "historical_review_status": "PENDING",
+      "historical_activation_status": "NOT_ACTIVATED",
+      "source_verification": "RESOLVED",
+      "historical_unresolved_findings": [
+        "SKILL_START_FLAGS_UNSPECIFIED",
+        "UNCURATED_DIRECT_PREREQUISITE_NOT_ACTIVATED"
+      ],
+      "reviewed_direct_skill_requirements": {
+        "agility": 42,
+        "crafting": 45,
+        "smithing": 50,
+        "ranged": 40
+      },
+      "reviewed_direct_skill_boostability": {
+        "agility": "no",
+        "crafting": "no",
+        "smithing": "no",
+        "ranged": "no"
+      },
+      "reviewed_skill_required_to_start": {
+        "agility": "unknown",
+        "crafting": "unknown",
+        "smithing": "yes",
+        "ranged": "yes"
+      },
+      "unspecified_start_skill_ids": [
+        "agility",
+        "crafting"
+      ],
+      "reviewed_direct_prerequisite_quest_ids": [
+        "pirates_treasure",
+        "rum_deal"
+      ],
+      "start_timing_complete": false,
+      "automatic_player_eligibility_claim_authorised": false,
+      "requires_start_timing_resolution_before_activation": true,
+      "unmodelled_condition_ids": [
+        "UNKNOWN_AGILITY_START_FLAG",
+        "UNKNOWN_CRAFTING_START_FLAG",
+        "UNACTIVATED_RUM_DEAL"
+      ],
+      "scope_limitation": "Agility/Crafting source start flags are blank and Rum Deal has not been activated. No assumption that blank means not required to start.",
+      "independent_wiki_reference": "https://oldschool.runescape.wiki/w/Cabin_Fever",
+      "approval": {
+        "scope": "REQUIREMENTS_REVIEW_ONLY",
+        "wiki_revision": 15365342,
+        "approved_by": "ClanBeacon organiser (standing delegated technical adjudication in ChatGPT)",
+        "approved_at_utc": "2026-11-13T13:19:32Z",
+        "decision_notes": "42 Agility, 45 Crafting, 50 Smithing and 40 Ranged are all unboostable; only Smithing and Ranged are explicitly required to start. Pirate's Treasure and Rum Deal are the direct quests. Rum Deal was independently reviewed in Batch 8 but is not activated."
+      }
+    },
+    {
+      "quest_id": "devious_minds",
+      "original_review_sha256": "90236a03a002a98a515978637daec450a95836e7a48172b185c13e89576a99a7",
+      "historical_review_status": "PENDING",
+      "historical_activation_status": "NOT_ACTIVATED",
+      "source_verification": "RESOLVED",
+      "historical_unresolved_findings": [
+        "SKILL_START_FLAGS_UNSPECIFIED",
+        "UNCURATED_DIRECT_PREREQUISITE"
+      ],
+      "reviewed_direct_skill_requirements": {
+        "smithing": 65,
+        "runecraft": 50,
+        "fletching": 50
+      },
+      "reviewed_direct_skill_boostability": {
+        "smithing": "yes",
+        "runecraft": "no",
+        "fletching": "yes"
+      },
+      "reviewed_skill_required_to_start": {
+        "smithing": "no",
+        "runecraft": "unknown",
+        "fletching": "unknown"
+      },
+      "unspecified_start_skill_ids": [
+        "fletching",
+        "runecraft"
+      ],
+      "reviewed_direct_prerequisite_quest_ids": [
+        "wanted",
+        "troll_stronghold",
+        "dorics_quest"
+      ],
+      "start_timing_complete": false,
+      "automatic_player_eligibility_claim_authorised": false,
+      "requires_start_timing_resolution_before_activation": true,
+      "unmodelled_condition_ids": [
+        "UNKNOWN_RUNECRAFT_START_FLAG",
+        "UNKNOWN_FLETCHING_START_FLAG",
+        "UNACTIVATED_WANTED"
+      ],
+      "scope_limitation": "Runecraft/Fletching quest-start timing is unknown and Wanted! is not activated. No flat eligibility inference.",
+      "independent_wiki_reference": "https://oldschool.runescape.wiki/w/Devious_Minds",
+      "approval": {
+        "scope": "REQUIREMENTS_REVIEW_ONLY",
+        "wiki_revision": 15292315,
+        "approved_by": "ClanBeacon organiser (standing delegated technical adjudication in ChatGPT)",
+        "approved_at_utc": "2026-11-13T13:19:32Z",
+        "decision_notes": "65 Smithing is boostable and not required to start; 50 Runecraft is unboostable, 50 Fletching is boostable, and the latter two start flags are blank. Wanted!, Troll Stronghold and Doric's Quest are direct completed quests. Wanted! has a separate review-only approval, not activation."
+      }
+    },
+    {
+      "quest_id": "kings_ransom",
+      "original_review_sha256": "d80444f70a71ef6366b24c39be1f52adca07592bd4a176530220e453f924d7bd",
+      "historical_review_status": "PENDING",
+      "historical_activation_status": "NOT_ACTIVATED",
+      "source_verification": "RESOLVED",
+      "historical_unresolved_findings": [
+        "MAGIC_START_FLAG_UNSPECIFIED"
+      ],
+      "reviewed_direct_skill_requirements": {
+        "magic": 45,
+        "defence": 65
+      },
+      "reviewed_direct_skill_boostability": {
+        "magic": "no",
+        "defence": "no"
+      },
+      "reviewed_skill_required_to_start": {
+        "magic": "unknown",
+        "defence": "yes"
+      },
+      "unspecified_start_skill_ids": [
+        "magic"
+      ],
+      "reviewed_direct_prerequisite_quest_ids": [
+        "black_knights_fortress",
+        "holy_grail",
+        "murder_mystery",
+        "one_small_favour"
+      ],
+      "start_timing_complete": false,
+      "automatic_player_eligibility_claim_authorised": false,
+      "requires_start_timing_resolution_before_activation": true,
+      "unmodelled_condition_ids": [
+        "UNKNOWN_MAGIC_START_FLAG"
+      ],
+      "scope_limitation": "Magic required-to-start status is unspecified in both main and quick guides; record it as unknown, not as yes or no.",
+      "independent_wiki_reference": "https://oldschool.runescape.wiki/w/King%27s_Ransom",
+      "approval": {
+        "scope": "REQUIREMENTS_REVIEW_ONLY",
+        "wiki_revision": 15375027,
+        "approved_by": "ClanBeacon organiser (standing delegated technical adjudication in ChatGPT)",
+        "approved_at_utc": "2026-11-13T13:19:32Z",
+        "decision_notes": "45 Magic and 65 Defence are both unboostable; Defence is required to start and Magic start timing is blank. Direct completed quests: Black Knights' Fortress, Holy Grail, Murder Mystery and One Small Favour. Merlin's Crystal, Shilo Village and other nested quests are inherited."
+      }
+    },
+    {
+      "quest_id": "making_friends_with_my_arm",
+      "original_review_sha256": "9fc850bdf1159c6419eb5360e06ad6324c18575fb5577a634ab064ff25e1af37",
+      "historical_review_status": "PENDING",
+      "historical_activation_status": "NOT_ACTIVATED",
+      "source_verification": "RESOLVED",
+      "historical_unresolved_findings": [
+        "CONSTRUCTION_START_FLAG_UNSPECIFIED",
+        "UNCURATED_DIRECT_PREREQUISITES"
+      ],
+      "reviewed_direct_skill_requirements": {
+        "firemaking": 66,
+        "mining": 72,
+        "construction": 35,
+        "agility": 68
+      },
+      "reviewed_direct_skill_boostability": {
+        "firemaking": "no",
+        "mining": "yes",
+        "construction": "yes",
+        "agility": "yes"
+      },
+      "reviewed_skill_required_to_start": {
+        "firemaking": "yes",
+        "mining": "no",
+        "construction": "unknown",
+        "agility": "no"
+      },
+      "unspecified_start_skill_ids": [
+        "construction"
+      ],
+      "reviewed_direct_prerequisite_quest_ids": [
+        "my_arms_big_adventure",
+        "swan_song",
+        "cold_war",
+        "romeo_and_juliet"
+      ],
+      "start_timing_complete": false,
+      "automatic_player_eligibility_claim_authorised": false,
+      "requires_start_timing_resolution_before_activation": true,
+      "unmodelled_condition_ids": [
+        "UNKNOWN_CONSTRUCTION_START_FLAG",
+        "UNACTIVATED_MY_ARMS_BIG_ADVENTURE"
+      ],
+      "scope_limitation": "Construction start timing is unknown. My Arm's Big Adventure and other dependencies are unactivated; no automatic access or activation.",
+      "independent_wiki_reference": "https://oldschool.runescape.wiki/w/Making_Friends_with_My_Arm",
+      "approval": {
+        "scope": "REQUIREMENTS_REVIEW_ONLY",
+        "wiki_revision": 15375040,
+        "approved_by": "ClanBeacon organiser (standing delegated technical adjudication in ChatGPT)",
+        "approved_at_utc": "2026-11-13T13:19:32Z",
+        "decision_notes": "66 Firemaking is unboostable and required at start; 72 Mining and 68 Agility are boostable and not required at start; 35 Construction is boostable but source start timing is blank. Direct completed quests: My Arm's Big Adventure, Swan Song, Cold War and Romeo & Juliet."
+      }
+    },
+    {
+      "quest_id": "recipe_for_disaster_freeing_pirate_pete",
+      "original_review_sha256": "db12225c2d5d6c8174711b313dfd02e35df19d568997ee020a87ec41ddbcdb1c",
+      "historical_review_status": "PENDING",
+      "historical_activation_status": "NOT_ACTIVATED",
+      "source_verification": "RESOLVED",
+      "historical_unresolved_findings": [
+        "COOKING_START_FLAG_UNSPECIFIED",
+        "UNCURATED_RECIPE_FOR_DISASTER_CHAPTER"
+      ],
+      "reviewed_direct_skill_requirements": {
+        "cooking": 31
+      },
+      "reviewed_direct_skill_boostability": {
+        "cooking": "yes"
+      },
+      "reviewed_skill_required_to_start": {
+        "cooking": "unknown"
+      },
+      "unspecified_start_skill_ids": [
+        "cooking"
+      ],
+      "reviewed_direct_prerequisite_quest_ids": [
+        "recipe_for_disaster_another_cooks_quest"
+      ],
+      "start_timing_complete": false,
+      "automatic_player_eligibility_claim_authorised": false,
+      "requires_start_timing_resolution_before_activation": true,
+      "unmodelled_condition_ids": [
+        "UNKNOWN_COOKING_START_FLAG",
+        "UNREVIEWED_ANOTHER_COOKS_QUEST_CHAPTER",
+        "COMBAT_AND_OPTIONAL_SELF_SOURCING"
+      ],
+      "scope_limitation": "Cooking start timing is unspecified. Another Cook's Quest remains under review due conflicting parent-page boostability guidance; no prerequisite assumption or activation.",
+      "independent_wiki_reference": "https://oldschool.runescape.wiki/w/Recipe_for_Disaster/Freeing_Pirate_Pete",
+      "approval": {
+        "scope": "REQUIREMENTS_REVIEW_ONLY",
+        "wiki_revision": 15361148,
+        "approved_by": "ClanBeacon organiser (standing delegated technical adjudication in ChatGPT)",
+        "approved_at_utc": "2026-11-13T13:19:32Z",
+        "decision_notes": "31 Cooking is boostable with blank quest-start timing. The direct completed chapter is Recipe for Disaster/Another Cook's Quest, not the entire parent quest. Five mudskippers and other combat, plus optional self-sourcing thresholds, are outside the direct numeric eligibility row."
+      }
+    },
+    {
+      "quest_id": "sins_of_the_father",
+      "original_review_sha256": "1df098a7678fda10b5af2c5cfa01090c1180206d004602ac93843b2ea8954b6c",
+      "historical_review_status": "PENDING",
+      "historical_activation_status": "NOT_ACTIVATED",
+      "source_verification": "RESOLVED",
+      "historical_unresolved_findings": [
+        "QUEST_START_FLAGS_UNSPECIFIED"
+      ],
+      "reviewed_direct_skill_requirements": {
+        "woodcutting": 62,
+        "fletching": 60,
+        "crafting": 56,
+        "agility": 52,
+        "attack": 50,
+        "slayer": 50,
+        "magic": 49
+      },
+      "reviewed_direct_skill_boostability": {
+        "woodcutting": "no",
+        "fletching": "no",
+        "crafting": "no",
+        "agility": "no",
+        "attack": "no",
+        "slayer": "no",
+        "magic": "no"
+      },
+      "reviewed_skill_required_to_start": {
+        "woodcutting": "yes",
+        "fletching": "yes",
+        "crafting": "yes",
+        "agility": "yes",
+        "attack": "unknown",
+        "slayer": "unknown",
+        "magic": "unknown"
+      },
+      "unspecified_start_skill_ids": [
+        "attack",
+        "magic",
+        "slayer"
+      ],
+      "reviewed_direct_prerequisite_quest_ids": [
+        "vampyre_slayer",
+        "a_taste_of_hope"
+      ],
+      "start_timing_complete": false,
+      "automatic_player_eligibility_claim_authorised": false,
+      "requires_start_timing_resolution_before_activation": true,
+      "unmodelled_condition_ids": [
+        "UNKNOWN_ATTACK_START_FLAG",
+        "UNKNOWN_SLAYER_START_FLAG",
+        "UNKNOWN_MAGIC_START_FLAG",
+        "CURATED_BOOSTABILITY_METADATA_MISSING",
+        "UNREVIEWED_A_TASTE_OF_HOPE"
+      ],
+      "scope_limitation": "The three blank source start flags remain unknown. Existing curated boostability metadata remains absent; this review does NOT correct it or authorise active eligibility.",
+      "independent_wiki_reference": "https://oldschool.runescape.wiki/w/Sins_of_the_Father",
+      "approval": {
+        "scope": "REQUIREMENTS_REVIEW_ONLY",
+        "wiki_revision": 15380480,
+        "approved_by": "ClanBeacon organiser (standing delegated technical adjudication in ChatGPT)",
+        "approved_at_utc": "2026-11-13T13:19:32Z",
+        "decision_notes": "62 Woodcutting, 60 Fletching, 56 Crafting and 52 Agility are explicitly unboostable and required to start. 50 Attack, 50 Slayer and 49 Magic are unboostable but have blank source quest-start flags. Direct completed quests are Vampyre Slayer and A Taste of Hope. The latter and upstream Myreque cross-page distinctions remain on hold."
+      }
+    },
+    {
+      "quest_id": "the_slug_menace",
+      "original_review_sha256": "2ec7e3498d8da430a203cedbd94340158d90d3078c47555c03f0cdf76245abdb",
+      "historical_review_status": "PENDING",
+      "historical_activation_status": "NOT_ACTIVATED",
+      "source_verification": "RESOLVED",
+      "historical_unresolved_findings": [
+        "SKILL_START_FLAGS_UNSPECIFIED",
+        "UNCURATED_DIRECT_PREREQUISITE",
+        "REQUIRED_COMMORB_NOT_MODELLED"
+      ],
+      "reviewed_direct_skill_requirements": {
+        "crafting": 30,
+        "runecraft": 30,
+        "slayer": 30,
+        "thieving": 30
+      },
+      "reviewed_direct_skill_boostability": {
+        "crafting": "no",
+        "runecraft": "no",
+        "slayer": "no",
+        "thieving": "no"
+      },
+      "reviewed_skill_required_to_start": {
+        "crafting": "unknown",
+        "runecraft": "yes",
+        "slayer": "yes",
+        "thieving": "unknown"
+      },
+      "unspecified_start_skill_ids": [
+        "crafting",
+        "thieving"
+      ],
+      "reviewed_direct_prerequisite_quest_ids": [
+        "wanted",
+        "sea_slug"
+      ],
+      "start_timing_complete": false,
+      "automatic_player_eligibility_claim_authorised": false,
+      "requires_start_timing_resolution_before_activation": true,
+      "unmodelled_condition_ids": [
+        "UNKNOWN_CRAFTING_START_FLAG",
+        "UNKNOWN_THIEVING_START_FLAG",
+        "REQUIRED_COMMORB",
+        "UNACTIVATED_WANTED"
+      ],
+      "scope_limitation": "Crafting/Thieving start flags unspecified. Commorb item check not represented in skills/quests, and Wanted! is not activated; no automatic player access.",
+      "independent_wiki_reference": "https://oldschool.runescape.wiki/w/The_Slug_Menace",
+      "approval": {
+        "scope": "REQUIREMENTS_REVIEW_ONLY",
+        "wiki_revision": 15373642,
+        "approved_by": "ClanBeacon organiser (standing delegated technical adjudication in ChatGPT)",
+        "approved_at_utc": "2026-11-13T13:19:32Z",
+        "decision_notes": "30 Crafting, Runecraft, Slayer and Thieving are all unboostable. Runecraft and Slayer are explicitly required to start; Crafting and Thieving flags are blank. Wanted! and Sea Slug are direct completed quests. A Commorb must be held at quest start."
+      }
+    }
+  ]
+}

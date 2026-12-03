@@ -48,7 +48,7 @@ def assess_magic(level, required, thresholds):
         (75, 75, {"yes": 59, "unknown": 75}, "accessible"),
         (1, 53, {"yes": 53}, "unknown"),
         (53, 53, {"yes": 53}, "accessible"),
-        (1, 53, {"unknown": 20, "yes": 53}, "inaccessible"),
+        (1, 53, {"unknown": 20, "yes": 53}, "unknown"),
         (20, 53, {"unknown": 20, "yes": 53}, "unknown"),
         (53, 53, {"unknown": 20, "yes": 53}, "accessible"),
         (1, 40, {"no": 40}, "inaccessible"),

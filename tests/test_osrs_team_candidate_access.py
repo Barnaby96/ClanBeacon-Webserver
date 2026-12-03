@@ -723,6 +723,19 @@ def test_verified_drop_route_presumes_quest_completion():
 
     assert fetched == ["Alice"]
 
+    # A named-source DROP must use that verified source, rather than
+    # being discarded simply because it names the source.
+    named_candidate = replace(
+        candidate,
+        routes=(replace(candidate.routes[0], source_id="vorkath"),),
+    )
+    assert assess_team_candidate_route_access(
+        named_candidate,
+        team_name="Zamorak",
+        capability_result=result,
+        route_access_profiles=(metadata,),
+    ) == "accessible"
+
 
 def test_verified_drop_route_preserves_unknown_and_source_scope():
     from utils.osrs_player_access import (

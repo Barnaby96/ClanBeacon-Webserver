@@ -119,38 +119,29 @@ def assess_player_source_access(
             )
         )
 
-        # An unmet confirmed unboostable requirement
-        # makes the source inaccessible, regardless of
-        # other potentially boostable requirements.
-        nonboostable_level = thresholds.get("no", 0)
+        # Only the highest skill requirement determines
+        # effective boostability for this quest chain.
+        # Lower requirements remain retained as evidence.
+        highest_categories = {
+            category
+            for category, threshold_level in thresholds.items()
+            if threshold_level == required_level
+        }
 
-        if player_level < nonboostable_level:
+        # At the same highest level, verified unboostable
+        # or unknown requirements take precedence.
+        if (
+            "no" in highest_categories
+            or "unknown" in highest_categories
+        ):
             return "inaccessible"
 
-        # A requirement with unverified boostability
-        # retains its existing strict-level behaviour.
-        # A separate, lower boostable requirement must
-        # not hide an unmet stricter requirement.
-        unknown_boostability_level = thresholds.get(
-            "unknown", 0
-        )
-
-        if player_level < unknown_boostability_level:
-            return "inaccessible"
-
-        # A confirmed boostable threshold is not an
-        # automatic failure. We cannot assume that the
-        # player has a suitable temporary boost.
-        boostable_level = thresholds.get("yes", 0)
-
-        if player_level < boostable_level:
+        if "yes" in highest_categories:
             boost_required_unconfirmed = True
             continue
 
-        # Preserve legacy strict-level behaviour when
-        # boostability has not been established, or when
-        # the remaining unmet threshold is not covered
-        # by a confirmed boostable requirement.
+        # Legacy requirements remain strict when no
+        # verified highest-level boostability is available.
         return "inaccessible"
 
     if missing_skill_evidence or boost_required_unconfirmed:
@@ -216,6 +207,7 @@ def assess_player_nonunique_drop_access(
     verification_records=(),
     source_access_profiles=None,
     skill_levels=None,
+    only_source_id=None,
 ):
     """Assess access to any verified acquisition source for an item.
 
@@ -287,6 +279,18 @@ def assess_player_nonunique_drop_access(
     ):
         return "unknown"
 
+    # Named-source tiles may only use the source specified by the tile.
+    # Full source coverage verification above still applies.
+    if only_source_id is not None:
+        if (
+            not isinstance(only_source_id, str)
+            or not only_source_id
+            or only_source_id != only_source_id.strip()
+            or only_source_id not in source_ids
+        ):
+            return "unknown"
+        source_ids = (only_source_id,)
+
     statuses = []
 
     for source_id in source_ids:
@@ -328,6 +332,7 @@ def assess_team_nonunique_drop_access(
     drop_rows,
     verification_records=(),
     source_access_profiles=None,
+    only_source_id=None,
 ):
     """Assess whether any rostered team member can obtain a drop.
 
@@ -392,6 +397,7 @@ def assess_team_nonunique_drop_access(
             verification_records=verification_records,
             source_access_profiles=source_access_profiles,
             skill_levels=skill_levels,
+            only_source_id=only_source_id,
         )
 
         if status == "accessible":
@@ -631,8 +637,23 @@ def assess_team_candidate_route_access(
                 and route.metric_id is None
             )
 
+            source_specific_item = (
+                route.route_type == TileCategory.DROP
+                and isinstance(route.drop_id, str)
+                and bool(route.drop_id)
+                and route.drop_id == route.drop_id.strip()
+                and isinstance(route.source_id, str)
+                and bool(route.source_id)
+                and route.source_id == route.source_id.strip()
+                and route.drop_group_id is None
+                and route.boss_id is None
+                and route.pet_id is None
+                and route.pet_group_id is None
+                and route.metric_id is None
+            )
+
             if (
-                source_independent_item
+                (source_independent_item or source_specific_item)
                 and isinstance(metadata, Mapping)
             ):
                 status = assess_team_nonunique_drop_access(
@@ -650,14 +671,90 @@ def assess_team_candidate_route_access(
                     source_access_profiles=metadata.get(
                         "source_access_profiles",
                     ),
+                    only_source_id=route.source_id,
                 )
 
                 route_statuses.append(status)
 
+            elif (
+                route.route_type == TileCategory.DROP
+                and (
+                    route.drop_id is None
+                    or (
+                        isinstance(route.drop_id, str)
+                        and bool(route.drop_id)
+                        and route.drop_id == route.drop_id.strip()
+                    )
+                )
+                and isinstance(route.drop_group_id, str)
+                and bool(route.drop_group_id)
+                and route.drop_group_id == route.drop_group_id.strip()
+                and isinstance(route.source_id, str)
+                and bool(route.source_id)
+                and route.source_id == route.source_id.strip()
+                and route.boss_id is None
+                and route.pet_id is None
+                and route.pet_group_id is None
+                and route.metric_id is None
+                and isinstance(metadata, Mapping)
+                and metadata.get("group_source_mapping_verified") is True
+            ):
+                # A curated group definition alone is NOT independent
+                # verification of its source or its access requirements.
+                # Explicit opt-in metadata must confirm the mapping, and
+                # the existing source review registry independently checks
+                # the source's reviewed requirements and evidence refs.
+                from utils.osrs_drop_groups import get_drop_group_definition
+                from utils.osrs_drop_source_access_registry import (
+                    build_reviewed_drop_source_access_profiles,
+                )
+
+                definition = get_drop_group_definition(route.drop_group_id)
+                review_records = metadata.get("source_access_review_records")
+                if (
+                    definition is None
+                    or tuple(definition.source_ids) != (route.source_id,)
+                    or not definition.drop_ids
+                    or (
+                        route.drop_id is not None
+                        and route.drop_id not in definition.drop_ids
+                    )
+                    or not isinstance(review_records, (tuple, list))
+                ):
+                    route_statuses.append("unknown")
+                    continue
+
+                from utils.osrs_content_access import (
+                    ContentAccessError, get_content_access_requirement,
+                )
+                try:
+                    requirement = get_content_access_requirement(route.source_id)
+                except ContentAccessError:
+                    route_statuses.append("unknown")
+                    continue
+                if requirement.requirements_verified is not True:
+                    route_statuses.append("unknown")
+                    continue
+
+                reviewed_sources = build_reviewed_drop_source_access_profiles(
+                    (route.source_id,),
+                    access_review_records=review_records,
+                )
+                reviewed_metadata = reviewed_sources.get(route.source_id)
+                if not isinstance(reviewed_metadata, Mapping):
+                    route_statuses.append("unknown")
+                    continue
+
+                # Fall through to the existing per-player source evaluator
+                # below, preserving same-player skill requirements and
+                # unknown status on failed WOM lookups.
+                metadata = reviewed_metadata
             else:
                 route_statuses.append("unknown")
+                continue
 
-            continue
+            if source_independent_item or source_specific_item:
+                continue
 
         if not isinstance(metadata, Mapping):
             route_statuses.append("unknown")

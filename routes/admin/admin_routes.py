@@ -1152,10 +1152,343 @@ def drop_tile_effort_preview():
     )
 
 
+def _build_experimental_procedural_kc_preview_inputs(
+    capability_result, *, weekly_hours, tier_weights_text,
+):
+    """Build KC candidates from the existing event window and roster evidence.
+
+    Only successful, complete WOM rosters are accepted in this first
+    experimental preview. Reference team capacity is the mean roster size,
+    not the weakest/strongest team. Both tier weights and weekly hours
+    are supplied by the organiser for this experimental preview.
+    """
+    from collections import Counter
+    from decimal import Decimal
+    from collections.abc import Mapping
+
+    from utils.osrs_procedural_effort_budget import (
+        calculate_effective_character_hours,
+    )
+    from utils.osrs_procedural_killcount import (
+        build_event_scaled_killcount_pool,
+    )
+    from utils.osrs_procedural_boss_rates import (
+        PROVISIONAL_BOSS_KC_PER_HOUR,
+    )
+    from utils.osrs_tile_template_expansion import (
+        STATIC_KILLCOUNT_TEMPLATES,
+    )
+
+    status = database.get_bingo_lifecycle_status()
+    if not isinstance(status, Mapping):
+        raise ValueError('A configured Bingo competition window is required.')
+    # The existing lifecycle uses the imported WOM competition window.
+    if not isinstance(tier_weights_text, str):
+        raise ValueError('Enter five point-tier weights.')
+    weight_parts = tier_weights_text.split(',')
+    if len(weight_parts) != 5:
+        raise ValueError('Enter exactly five comma-separated point-tier weights.')
+    try:
+        weights = {tier: Decimal(value.strip())
+                   for tier, value in enumerate(weight_parts, start=1)}
+    except (ArithmeticError, ValueError) as error:
+        raise ValueError('Invalid point-tier weights.') from error
+    # The existing allocator validates finite, positive, increasing weights.
+    per_player_hours = calculate_effective_character_hours(
+        status.get('starts_at'), status.get('ends_at'), weekly_hours=weekly_hours,
+    )
+    if per_player_hours <= 0:
+        raise ValueError('Bingo competition hours must be positive.')
+
+    evidence = getattr(capability_result, 'player_access_evidence', None)
+    failures = getattr(capability_result, 'failed_players', None)
+    profile_set = getattr(capability_result, 'profile_set', None)
+    profiles = getattr(profile_set, 'profiles', None)
+    if not isinstance(evidence, (tuple, list)) or not evidence:
+        raise ValueError('Procedural KC requires rostered WOM player evidence.')
+    if not isinstance(failures, (tuple, list)) or failures:
+        raise ValueError('Resolve failed WOM player lookups before procedural KC preview.')
+    if not isinstance(profiles, (tuple, list)) or not profiles:
+        raise ValueError('Procedural KC requires participating team profiles.')
+
+    counts = Counter()
+    for player in evidence:
+        if not isinstance(player, Mapping):
+            raise ValueError('Invalid rostered WOM player evidence.')
+        name = player.get('team_name')
+        skills = player.get('skill_levels')
+        if (
+            not isinstance(name, str)
+            or not name
+            or name != name.strip()
+            or not isinstance(skills, Mapping)
+        ):
+            raise ValueError('Incomplete WOM team or player skill evidence.')
+        counts[name] += 1
+    # The profile builder creates one profile per rostered team; refusing a
+    # mismatch ensures we do not silently exclude a team with zero evidence.
+    if len(profiles) != len(counts):
+        raise ValueError('Some participating teams lack complete WOM evidence.')
+
+    mean_roster_size = Decimal(sum(counts.values())) / Decimal(len(counts))
+    team_hours = per_player_hours * mean_roster_size
+    candidates = build_event_scaled_killcount_pool(
+        STATIC_KILLCOUNT_TEMPLATES,
+        kills_per_hour_by_boss=PROVISIONAL_BOSS_KC_PER_HOUR,
+        team_character_hours=team_hours,
+        tier_weights_by_point_value=weights,
+    )
+    return candidates, tuple(sorted(counts))
+
+
+def _procedural_kc_summary_keys(summary):
+    """Return the exact 25 tile identities shown in a generated preview."""
+    from collections.abc import Mapping
+
+    rows_by_tier = getattr(summary, 'rows_by_point_value', None)
+    if not isinstance(rows_by_tier, Mapping):
+        raise ValueError('Procedural preview has no valid tile rows.')
+    keys = tuple(
+        getattr(row, 'tile_key', None)
+        for tier in sorted(rows_by_tier)
+        for row in rows_by_tier[tier]
+    )
+    if (
+        len(keys) != 25
+        or any(not isinstance(key, str) or not key for key in keys)
+        or len(set(keys)) != 25
+    ):
+        raise ValueError('Procedural preview must contain 25 distinct tiles.')
+    return tuple(sorted(keys))
+
+
+def _procedural_kc_input_fingerprint(
+    capability_result, kc_candidates, team_names, *, weekly_hours, tier_weights_text,
+):
+    """Bind an Apply token to roster evidence, event dates and current KC rules."""
+    from collections.abc import Mapping
+    from datetime import datetime
+    from hashlib import sha256
+    import json
+    from utils.osrs_generated_board_preview import build_generated_board_candidate_key
+    from utils.osrs_procedural_boss_rates import PROVISIONAL_BOSS_KC_PER_HOUR
+
+    status = database.get_bingo_lifecycle_status()
+    if not isinstance(status, Mapping):
+        raise ValueError('Bingo event dates are no longer configured.')
+    starts_at, ends_at = status.get('starts_at'), status.get('ends_at')
+    if not isinstance(starts_at, datetime) or not isinstance(ends_at, datetime):
+        raise ValueError('Bingo event dates are missing or invalid.')
+    if starts_at.tzinfo is None or ends_at.tzinfo is None or ends_at <= starts_at:
+        raise ValueError('Bingo event dates must be timezone-aware and ordered.')
+
+    roster = []
+    evidence = getattr(capability_result, 'player_access_evidence', None)
+    if not isinstance(evidence, (tuple, list)) or not evidence:
+        raise ValueError('Player evidence is missing.')
+    for player in evidence:
+        if not isinstance(player, Mapping) or not isinstance(player.get('skill_levels'), Mapping):
+            raise ValueError('Player evidence is incomplete.')
+        team = player.get('team_name')
+        name = player.get('player_name')
+        if not isinstance(team, str) or not isinstance(name, str) or not team or not name:
+            raise ValueError('Player identity or team membership is missing.')
+        skill_levels = tuple(sorted((str(skill), str(level))
+                                    for skill, level in player['skill_levels'].items()))
+        roster.append((team, name, skill_levels))
+    if len(set((row[0], row[1]) for row in roster)) != len(roster):
+        raise ValueError('Duplicate roster players cannot establish a stable snapshot.')
+    if set(row[0] for row in roster) != set(team_names):
+        raise ValueError('Participating teams changed.')
+
+    candidate_keys = tuple(sorted(build_generated_board_candidate_key(c)
+                                  for c in kc_candidates))
+    if len(candidate_keys) != len(set(candidate_keys)):
+        raise ValueError('Ambiguous procedural KC candidates.')
+    state = {
+        'event_window': [starts_at.isoformat(), ends_at.isoformat()],
+        'roster': sorted(roster),
+        'team_names': sorted(team_names),
+        'weekly_hours': str(weekly_hours),
+        'tier_weights': str(tier_weights_text),
+        'boss_rates': sorted((str(k), str(v)) for k, v in PROVISIONAL_BOSS_KC_PER_HOUR.items()),
+        'procedural_kc_keys': candidate_keys,
+    }
+    return sha256(json.dumps(state, sort_keys=True, separators=(',', ':')).encode('utf-8')).hexdigest()
+
+
+def _procedural_kc_token_serializer():
+    from flask import current_app
+    from itsdangerous import URLSafeTimedSerializer
+
+    if not current_app.secret_key:
+        raise ValueError('A configured application secret is required for procedural Apply.')
+    return URLSafeTimedSerializer(
+        current_app.secret_key,
+        salt='clanbeacon-procedural-kc-board-preview-v1',
+    )
+
+
+def _sign_procedural_kc_preview(
+    summary, capability_result, kc_candidates, team_names,
+    *, weekly_hours, tier_weights_text,
+):
+    """Sign server-selected tile keys and their exact generation inputs."""
+    payload = {
+        'version': 1,
+        'tile_keys': _procedural_kc_summary_keys(summary),
+        'weekly_hours': str(weekly_hours),
+        'tier_weights': str(tier_weights_text),
+        'input_fingerprint': _procedural_kc_input_fingerprint(
+            capability_result, kc_candidates, team_names,
+            weekly_hours=weekly_hours, tier_weights_text=tier_weights_text,
+        ),
+    }
+    return _procedural_kc_token_serializer().dumps(payload)
+
+
+def _revalidate_procedural_kc_apply(
+    submitted_keys, signed_preview, capability_result,
+    *, weekly_hours, tier_weights_text,
+):
+    """Rebuild and validate exactly the signed 25 tiles, without database writes.
+
+    Source dates, WOM evidence and provisional boss rate settings are refreshed;
+    the existing board assembler validates all 25 preselected tiles. Only the
+    KC objectives have newly verified team access; non-KC routes continue to
+    use the existing legacy checks.
+    """
+    from itsdangerous import BadSignature
+    from utils.board_generation import BoardAssemblyError
+    from utils.osrs_generated_board_preview import (
+        get_opt_in_procedural_killcount_board_preview_summary,
+    )
+    from utils.osrs_tile_catalogue import get_procedural_tile_generation_candidates
+
+    if (
+        not isinstance(submitted_keys, (tuple, list))
+        or len(submitted_keys) != 25
+        or any(not isinstance(key, str) or not key for key in submitted_keys)
+        or len(set(submitted_keys)) != 25
+    ):
+        raise ValueError('Exactly 25 distinct previewed tile keys are required.')
+    if not isinstance(signed_preview, str) or not signed_preview:
+        raise ValueError('Procedural preview signature is missing.')
+    try:
+        snapshot = _procedural_kc_token_serializer().loads(
+            signed_preview, max_age=7200,
+        )
+    except BadSignature as error:
+        raise ValueError('Procedural preview signature is invalid or expired.') from error
+    if not isinstance(snapshot, dict) or snapshot.get('version') != 1:
+        raise ValueError('Invalid procedural preview snapshot.')
+    if (
+        snapshot.get('weekly_hours') != str(weekly_hours)
+        or snapshot.get('tier_weights') != str(tier_weights_text)
+        or snapshot.get('tile_keys') != list(sorted(submitted_keys))
+    ):
+        # JSON deserialisation converts tuples to lists.
+        raise ValueError('Board tiles or generation settings differ from the signed preview.')
+
+    kc_candidates, team_names = _build_experimental_procedural_kc_preview_inputs(
+        capability_result,
+        weekly_hours=weekly_hours,
+        tier_weights_text=tier_weights_text,
+    )
+    fingerprint = _procedural_kc_input_fingerprint(
+        capability_result, kc_candidates, team_names,
+        weekly_hours=weekly_hours, tier_weights_text=tier_weights_text,
+    )
+    if snapshot.get('input_fingerprint') != fingerprint:
+        raise ValueError('Event dates, player evidence or KC targets changed. Generate a new preview.')
+
+    # Pin every signed tile. The existing assembler must validate the full
+    # selection: source-family conflicts, point tiers and board constraints.
+    # Capability ORDERING does not affect a fully pinned board; actual KC
+    # eligibility is still checked against the current full WOM evidence.
+    checked_summary = get_opt_in_procedural_killcount_board_preview_summary(
+        killcount_candidates=kc_candidates,
+        capability_result=capability_result,
+        participating_team_names=team_names,
+        capability_profiles=None,
+        kept_tile_keys=tuple(submitted_keys),
+    )
+    if _procedural_kc_summary_keys(checked_summary) != tuple(sorted(submitted_keys)):
+        raise ValueError('Reassembled board differs from the signed preview.')
+    pool = get_procedural_tile_generation_candidates(
+        killcount_candidates=kc_candidates,
+    )
+    # Fail closed if inputs change while the complete-board validation runs.
+    if _procedural_kc_input_fingerprint(
+        capability_result, kc_candidates, team_names,
+        weekly_hours=weekly_hours, tier_weights_text=tier_weights_text,
+    ) != fingerprint:
+        raise ValueError('Bingo settings changed during validation. Generate a new preview.')
+    return build_live_tile_payloads_from_generated_board_keys(
+        tuple(submitted_keys), generation_candidates=pool,
+    )
+
+
 @admin_routes.route('/bingo_setup/generated_board_preview', methods=['GET', 'POST'])
 @organiser_required
 def generated_board_preview():
     apply_failed = False
+    procedural_preview_token = ''
+    generation_mode = (
+        request.form.get('generation_mode', 'curated')
+        if request.method == 'POST'
+        else getattr(request, 'args', {}).get('generation_mode', 'curated')
+    )
+    if generation_mode not in ('curated', 'procedural_kc'):
+        flash('Unknown board generation mode.', 'danger')
+        return redirect(url_for('admin_routes.bingo_setup'))
+    source = request.form if request.method == 'POST' else getattr(request, 'args', {})
+    kc_weekly_hours = source.get('kc_weekly_hours', '20')
+    kc_tier_weights = source.get('kc_tier_weights', '1,2,4,7,11')
+
+    # Switching modes/parameters must never apply a board from another pool.
+    if (
+        request.method == 'POST'
+        and request.form.get('action', 'reroll').strip() == 'apply_to_board'
+        and (
+            request.form.get('preview_generation_mode', 'curated') != generation_mode
+            or (generation_mode == 'procedural_kc' and (
+                request.form.get('preview_kc_weekly_hours', '20') != kc_weekly_hours
+                or request.form.get('preview_kc_tier_weights', '1,2,4,7,11') != kc_tier_weights
+            ))
+        )
+    ):
+        flash('Board generation settings changed. Generate a fresh preview.', 'danger')
+        return redirect(url_for('admin_routes.bingo_setup'))
+
+    # Procedural Apply is a separate, signed and server-revalidated path.
+    # Keep the legacy curated Apply branch below completely unchanged.
+    if (
+        generation_mode == 'procedural_kc'
+        and request.method == 'POST'
+        and request.form.get('action', 'reroll').strip() == 'apply_to_board'
+    ):
+        from utils.board_generation import BoardAssemblyError
+        try:
+            capability_result = get_current_roster_capability_profiles()
+            procedural_payloads = _revalidate_procedural_kc_apply(
+                tuple(request.form.getlist('current_tile_key')),
+                request.form.get('procedural_preview_token', ''),
+                capability_result,
+                weekly_hours=kc_weekly_hours,
+                tier_weights_text=kc_tier_weights,
+            )
+            database.replace_bingo_board_tiles(procedural_payloads)
+        except (ValueError, BoardAssemblyError) as error:
+            flash('Procedural board not applied: ' + str(error), 'danger')
+            return redirect(url_for(
+                'admin_routes.generated_board_preview',
+                generation_mode='procedural_kc',
+                kc_weekly_hours=kc_weekly_hours,
+                kc_tier_weights=kc_tier_weights,
+            ))
+        flash('Validated procedural KC board applied successfully.', 'success')
+        return redirect(url_for('board_routes.index'))
 
     if (
         request.method == 'POST'
@@ -1202,7 +1535,17 @@ def generated_board_preview():
     kept_tile_keys = ()
     banned_tile_keys = ()
 
-    if request.method == 'POST':
+    if (
+        request.method == 'POST'
+        and request.form.get('preview_generation_mode', 'curated') == generation_mode
+        and (
+            generation_mode == 'curated'
+            or (
+                request.form.get('preview_kc_weekly_hours', '20') == kc_weekly_hours
+                and request.form.get('preview_kc_tier_weights', '1,2,4,7,11') == kc_tier_weights
+            )
+        )
+    ):
         current_tile_keys = tuple(
             request.form.getlist(
                 'current_tile_key'
@@ -1230,12 +1573,37 @@ def generated_board_preview():
     from utils.board_generation import BoardAssemblyError
 
     try:
-        summary = get_curated_generated_board_preview_summary(
-            capability_profiles=capability_result.profile_set,
-            kept_tile_keys=kept_tile_keys,
-            banned_tile_keys=banned_tile_keys,
-        )
-    except BoardAssemblyError as error:
+        if generation_mode == 'procedural_kc':
+            from utils.osrs_generated_board_preview import (
+                get_opt_in_procedural_killcount_board_preview_summary,
+            )
+            kc_candidates, team_names = (
+                _build_experimental_procedural_kc_preview_inputs(
+                    capability_result, weekly_hours=kc_weekly_hours,
+                    tier_weights_text=kc_tier_weights,
+                )
+            )
+            summary = get_opt_in_procedural_killcount_board_preview_summary(
+                killcount_candidates=kc_candidates,
+                capability_result=capability_result,
+                participating_team_names=team_names,
+                capability_profiles=capability_result.profile_set,
+                kept_tile_keys=kept_tile_keys,
+                banned_tile_keys=banned_tile_keys,
+            )
+        else:
+            summary = get_curated_generated_board_preview_summary(
+                capability_profiles=capability_result.profile_set,
+                kept_tile_keys=kept_tile_keys,
+                banned_tile_keys=banned_tile_keys,
+            )
+        if generation_mode == 'procedural_kc':
+            procedural_preview_token = _sign_procedural_kc_preview(
+                summary, capability_result, kc_candidates, team_names,
+                weekly_hours=kc_weekly_hours,
+                tier_weights_text=kc_tier_weights,
+            )
+    except (BoardAssemblyError, ValueError) as error:
         flash(
             "Could not generate a valid Bingo board: " + str(error),
             "danger",
@@ -1248,6 +1616,10 @@ def generated_board_preview():
         kept_tile_keys=set(
             kept_tile_keys
         ),
+        generation_mode=generation_mode,
+        kc_weekly_hours=kc_weekly_hours,
+        kc_tier_weights=kc_tier_weights,
+        procedural_preview_token=procedural_preview_token,
     )
 
 @admin_routes.route('/bingo_setup/tile_catalogue_preview', methods=['GET'])

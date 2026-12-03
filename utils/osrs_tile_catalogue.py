@@ -317,14 +317,42 @@ def get_curated_tile_generation_candidates():
 
 
 
-def get_procedural_tile_generation_candidates(skill_xp_candidates=(), skill_xp_or_pet_candidates=(), primary_skilling_pet_candidates=()):
+def get_procedural_tile_generation_candidates(skill_xp_candidates=(), skill_xp_or_pet_candidates=(), primary_skilling_pet_candidates=(), killcount_candidates=()):
     """Replace selected static XP tiles with procedural candidates."""
     pet_replacements = tuple((*skill_xp_or_pet_candidates, *primary_skilling_pet_candidates))
     replacements = tuple((*skill_xp_candidates, *pet_replacements))
+    # Optional KC replacement; no caller passes this in the existing live flow.
+    kc_replacements = tuple(killcount_candidates)
+    if kc_replacements:
+        if any(
+            tile.primary_category != TileCategory.KILLCOUNT
+            or len(tile.routes) != 1
+            or not tile.routes[0].boss_id
+            or tile.routes[0].tracking_source.value != "WOM"
+            for tile in kc_replacements
+        ):
+            raise ValueError("Procedural KC replacements must be single-route WOM boss tiles.")
+        kc_boss_ids = {tile.routes[0].boss_id for tile in kc_replacements}
+        replacements = tuple((*replacements, *kc_replacements))
     skills = {route.skill_id for tile in replacements for route in tile.routes if route.skill_id}
     retained = (tile for tile in get_curated_tile_generation_candidates() if not (tile.primary_category == TileCategory.SKILL and len(tile.routes) == 1 and tile.routes[0].skill_id in skills and tile.routes[0].tracking_source.value == "WOM"))
     pet_ids = {route.pet_id for tile in pet_replacements for route in tile.routes if route.pet_id}
     retained = (tile for tile in retained if not any(route.pet_id in pet_ids for route in tile.routes))
+    if kc_replacements:
+        # Replace static KC only for the specific bosses provided, preserving
+        # all other KC and non-KC catalogue entries unchanged.
+        retained = (tile for tile in retained if not (
+            tile.primary_category == TileCategory.KILLCOUNT
+            and len(tile.routes) == 1
+            and tile.routes[0].boss_id in kc_boss_ids
+            and tile.routes[0].tracking_source.value == "WOM"
+        ))
+        # Apply reviewed indirect-source aliases to the entire opt-in pool so
+        # the existing board assembler's hard-conflict tags see them.
+        from utils.osrs_procedural_content_family import add_indirect_source_conflict_tags
+        return assert_valid_tile_candidate_pool(
+            add_indirect_source_conflict_tags((*retained, *replacements))
+        )
     return assert_valid_tile_candidate_pool((*retained, *replacements))
 
 def build_procedural_skill_xp_or_pet_candidates(targets_by_skill):

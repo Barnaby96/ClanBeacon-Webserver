@@ -948,6 +948,19 @@ def test_phase_aware_lifecycle_scenarios(
             "get_curated_quest_requirements",
             return_value=catalogue,
         ),
+        # Historical lifecycle simulations predate the
+        # additional-review register. Keep that simulated
+        # register empty without changing production rules.
+        patch.object(
+            loader,
+            "load_review_batch_registry",
+            return_value={
+                "schema_version": 1,
+                "purpose": "PINNED_ADDITIONAL_REQUIREMENTS_REVIEWS",
+                "baseline_review_count": 138,
+                "batches": [],
+            },
+        ),
     ):
         if expected_failure is None:
             actual = loader.load_staged_quest_requirements()
@@ -989,3 +1002,343 @@ def test_legacy_provenance_keys_are_platform_independent(monkeypatch):
             context.setattr(loader, "Path", simulated_path)
             quests = loader.load_staged_quest_requirements()
             assert len(quests) == 12
+
+
+# Phase 4 review-inventory safeguards. The real ledger,
+# staging manifest and curated catalogue are never edited.
+
+_PHASE4_REVIEW_IDS = (
+    "elemental_workshop_ii",
+    "mournings_end_part_ii",
+    "the_fremennik_isles",
+)
+
+
+def _phase4_current_review_document():
+    current_path = (
+        loader._ROOT / "data/osrs_requirement_reviews_v1.json"
+    )
+
+    document = json.loads(
+        current_path.read_text(encoding="utf-8-sig")
+    )
+
+    historical = json.loads(
+        loader._REVIEW_PATH.read_text(encoding="utf-8-sig")
+    )
+
+    historical_records = historical["reviews"]
+
+    # Isolate the original Phase 4 cohort. Later
+    # registered reviews have their own separate tests.
+    baseline_ids = {
+        item["quest_id"] for item in historical_records
+    } | set(_PHASE4_REVIEW_IDS)
+
+    full_records = document["reviews"]
+    full_ids = {
+        item["quest_id"] for item in full_records
+    }
+
+    assert len(full_records) == len(full_ids)
+    assert baseline_ids.issubset(full_ids)
+
+    document["reviews"] = [
+        item for item in full_records
+        if item["quest_id"] in baseline_ids
+    ]
+    current_records = document["reviews"]
+
+    current_ids = {
+        item["quest_id"] for item in current_records
+    }
+    historical_ids = {
+        item["quest_id"] for item in historical_records
+    }
+
+    assert len(current_records) == len(current_ids) == 138
+    assert len(historical_records) == len(historical_ids) == 135
+    assert current_ids - historical_ids == set(
+        _PHASE4_REVIEW_IDS
+    )
+
+    for quest_id in _PHASE4_REVIEW_IDS:
+        review = next(
+            item for item in current_records
+            if item["quest_id"] == quest_id
+        )
+        assert review["review_status"] == "APPROVED"
+        assert review["activation_status"] == "NOT_ACTIVATED"
+        assert "activation" not in review
+
+    return document
+
+
+def _phase4_load_with_simulated_reviews(document):
+    """Replace only the current-ledger read in memory."""
+    current_path = (
+        loader._ROOT / "data/osrs_requirement_reviews_v1.json"
+    ).resolve()
+
+    original_read = loader._read_json
+    read_count = [0]
+
+    def simulated_read(path):
+        if Path(path).resolve() == current_path:
+            read_count[0] += 1
+            return copy.deepcopy(document)
+
+        return original_read(path)
+
+    # This fixture deliberately simulates the original
+    # Phase 4 inventory, before additional review batches.
+    empty_test_registry = {
+        "schema_version": 1,
+        "purpose": "PINNED_ADDITIONAL_REQUIREMENTS_REVIEWS",
+        "baseline_review_count": 138,
+        "batches": [],
+    }
+
+    with patch.object(
+        loader,
+        "_read_json",
+        side_effect=simulated_read,
+    ), patch.object(
+        loader,
+        "load_review_batch_registry",
+        return_value=empty_test_registry,
+    ):
+        try:
+            return loader.load_staged_quest_requirements()
+        finally:
+            assert read_count == [1]
+
+
+def test_phase4_review_inventory_accepted_without_activation():
+    document = _phase4_current_review_document()
+
+    loaded = _phase4_load_with_simulated_reviews(document)
+
+    assert len(loaded) == 12
+    assert tuple(
+        quest.quest_id for quest in loaded
+    ) == EXPECTED_IDS
+
+    assert sum(
+        record["activation_status"] == "ACTIVATED"
+        for record in document["reviews"]
+    ) == 135
+
+    assert sum(
+        record["activation_status"] == "NOT_ACTIVATED"
+        for record in document["reviews"]
+    ) == 3
+
+
+@pytest.mark.parametrize("quest_id", _PHASE4_REVIEW_IDS)
+@pytest.mark.parametrize(
+    "mutation",
+    (
+        "pending_review",
+        "activated_review",
+        "injected_activation_metadata",
+        "marked_existing_curated",
+        "wrong_wiki_revision",
+        "wrong_direct_skills",
+        "wrong_prerequisites",
+        "wrong_approval_scope",
+        "wrong_approval_revision",
+        "missing_approval",
+        "unresolved_finding",
+        "empty_findings",
+    ),
+)
+def test_phase4_review_invalid_metadata_rejected(
+    quest_id, mutation,
+):
+    document = _phase4_current_review_document()
+
+    review = next(
+        item for item in document["reviews"]
+        if item["quest_id"] == quest_id
+    )
+
+    if mutation == "pending_review":
+        review["review_status"] = "PENDING"
+
+    elif mutation == "activated_review":
+        review["activation_status"] = "ACTIVATED"
+
+    elif mutation == "injected_activation_metadata":
+        review["activation"] = {
+            "scope": "UNAUTHORISED",
+        }
+
+    elif mutation == "marked_existing_curated":
+        review["existing_curated_record"] = True
+
+    elif mutation == "wrong_wiki_revision":
+        review["wiki_revision"] += 1
+
+    elif mutation == "wrong_direct_skills":
+        review[
+            "proposed_direct_skill_requirements"
+        ] = {"fishing": 99}
+
+    elif mutation == "wrong_prerequisites":
+        review[
+            "proposed_direct_prerequisite_quest_ids"
+        ] = []
+
+    elif mutation == "wrong_approval_scope":
+        review["approval"]["scope"] = (
+            "CURATED_QUEST_RESOLVER_ONLY"
+        )
+
+    elif mutation == "wrong_approval_revision":
+        review["approval"]["wiki_revision"] += 1
+
+    elif mutation == "missing_approval":
+        del review["approval"]
+
+    elif mutation == "unresolved_finding":
+        assert review["review_findings"]
+        review["review_findings"][0]["status"] = (
+            "UNRESOLVED"
+        )
+
+    elif mutation == "empty_findings":
+        review["review_findings"] = []
+
+    else:
+        raise AssertionError(f"Unknown mutation: {mutation}")
+
+    with pytest.raises(
+        loader.StagingManifestError,
+        match="Invalid additional Phase 4 review",
+    ):
+        _phase4_load_with_simulated_reviews(document)
+
+
+@pytest.mark.parametrize(
+    "mutation",
+    (
+        "unexpected_quest_id",
+        "duplicate_review_id",
+        "missing_one_phase4_review",
+        "partial_phase4_inventory",
+    ),
+)
+def test_phase4_review_invalid_inventory_rejected(mutation):
+    document = _phase4_current_review_document()
+    records = document["reviews"]
+
+    if mutation == "unexpected_quest_id":
+        extra = copy.deepcopy(next(
+            item for item in records
+            if item["quest_id"] == "the_fremennik_isles"
+        ))
+        extra["quest_id"] = "unapproved_phase4_quest"
+        records.append(extra)
+
+    elif mutation == "duplicate_review_id":
+        duplicate = copy.deepcopy(next(
+            item for item in records
+            if item["quest_id"] == "elemental_workshop_ii"
+        ))
+        records.append(duplicate)
+
+    elif mutation == "missing_one_phase4_review":
+        records[:] = [
+            item for item in records
+            if item["quest_id"] != "mournings_end_part_ii"
+        ]
+
+    elif mutation == "partial_phase4_inventory":
+        records[:] = [
+            item for item in records
+            if item["quest_id"] not in (
+                "mournings_end_part_ii",
+                "the_fremennik_isles",
+            )
+        ]
+
+    else:
+        raise AssertionError(f"Unknown mutation: {mutation}")
+
+    with pytest.raises(
+        loader.StagingManifestError,
+        match="Current review inventory differs",
+    ):
+        _phase4_load_with_simulated_reviews(document)
+
+@pytest.mark.parametrize("quest_id", _PHASE4_REVIEW_IDS)
+def test_phase4_review_fingerprint_rejects_evidence_tampering(
+    quest_id,
+):
+    """Every approved Phase 4 review has immutable evidence."""
+    document = _phase4_current_review_document()
+
+    matches = [
+        review for review in document["reviews"]
+        if review["quest_id"] == quest_id
+    ]
+
+    assert len(matches) == 1
+    review = matches[0]
+
+    findings = review["review_findings"]
+    assert findings
+
+    # Preserve the RESOLVED status while changing only
+    # the evidence. Semantic status checks alone must
+    # therefore be insufficient to accept this record.
+    assert findings[0]["status"] == "RESOLVED"
+
+    findings[0]["resolution_evidence_refs"] = [
+        "https://example.invalid/unverified-evidence"
+    ]
+
+    with pytest.raises(
+        loader.StagingManifestError,
+        match="Phase 4 review evidence fingerprint mismatch",
+    ):
+        _phase4_load_with_simulated_reviews(document)
+
+
+def test_phase4_review_fingerprint_rejects_annotation_tampering():
+    """Construction cannot become optional through evidence edits."""
+    document = _phase4_current_review_document()
+
+    matches = [
+        review for review in document["reviews"]
+        if review["quest_id"] == "the_fremennik_isles"
+    ]
+
+    assert len(matches) == 1
+    review = matches[0]
+
+    annotations = review[
+        "verified_conditional_skill_annotations"
+    ]
+
+    assert len(annotations) == 1
+
+    annotation = annotations[0]
+
+    assert annotation["source_level"] == 20
+    assert annotation["source_boostability"] == "yes"
+
+    annotation["verified_interpretation"] = (
+        "Construction is optional and may be skipped."
+    )
+
+    # Other review metadata remains untouched.
+    assert review["review_status"] == "APPROVED"
+    assert review["activation_status"] == "NOT_ACTIVATED"
+
+    with pytest.raises(
+        loader.StagingManifestError,
+        match="Phase 4 review evidence fingerprint mismatch",
+    ):
+        _phase4_load_with_simulated_reviews(document)

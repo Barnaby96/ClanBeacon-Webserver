@@ -243,7 +243,7 @@ def verified_non_numeric_quest_templates(
 
 
 
-# Only these four frozen conditional skill annotations are
+# Only these five frozen conditional skill annotations are
 # eligible for this exception mechanism. The source text,
 # mandatory level and boostability must match exactly.
 VERIFIED_CONDITIONAL_SKILL_SCOPE = {
@@ -360,6 +360,37 @@ VERIFIED_CONDITIONAL_SKILL_SCOPE = {
         "wiki_ref": (
             "https://oldschool.runescape.wiki/w/"
             "Tears_of_Guthix"
+        ),
+        "needs_review": True,
+    },
+    (
+        "the_fremennik_isles",
+        15380442,
+        2,
+        "construction",
+        20,
+        "yes",
+        "CONTEXTUAL_REVIEW",
+    ): {
+        "annotation_kind": "LATER_STAGE_BRIDGE_REPAIR",
+        "source_text": (
+            "*{{SCP|Construction|20|link=yes}} "
+            "{{Boostable|yes}}  {{Questreqstart|no}} "
+            "<ref>Only required to fix the bridges "
+            "later in the quest.</ref>"
+        ),
+        "verified_interpretation": (
+            "20 Construction remains mandatory for completing "
+            "The Fremennik Isles and is boostable. It is not "
+            "required to start the quest; it is needed later "
+            "to repair the bridges. This annotation does not "
+            "provide a skill bypass. Mandatory combat encounters "
+            "and practical equipment conditions remain documented "
+            "but are not independently measured player eligibility."
+        ),
+        "wiki_ref": (
+            "https://oldschool.runescape.wiki/w/"
+            "The_Fremennik_Isles"
         ),
         "needs_review": True,
     },

@@ -7,7 +7,68 @@ data/osrs_quest_catalogue_v1.json text eol=lf
 data/osrs_quest_requirements_source_v1.json text eol=lf
 data/osrs_quest_staging_v1.json text eol=lf
 data/osrs_requirement_proposals_v1.json text eol=lf
-data/osrs_requirement_reviews_v1.json text eol=lf
+data/osrs_requirement_reviews_v1.json -text
 
 # Historical approved snapshot requires its exact CRLF bytes.
 data/osrs_requirement_reviews_pre_activation_snapshot_v1.json -text
+
+# Preserve approved LF provenance data bytes
+data/osrs_phase5_activation_authorisation_v1.json text eol=lf
+data/osrs_phase5_activation_candidates_v1.json text eol=lf
+data/osrs_phase5_activation_record_v1.json text eol=lf
+data/osrs_phase5_integration_checkpoint_v1.json text eol=lf
+data/osrs_phase6_curated_corrections_authorisation_batch02_v1.json text eol=lf
+data/osrs_phase6_curated_corrections_authorisation_v1.json text eol=lf
+data/osrs_phase6_review_approval_batch01_v1.json text eol=lf
+data/osrs_phase6_review_approval_batch02_v1.json text eol=lf
+data/osrs_phase6_review_approval_batch03_v1.json text eol=lf
+data/osrs_phase6_review_approval_batch04_v1.json text eol=lf
+data/osrs_phase6_review_approval_batch05_v1.json text eol=lf
+data/osrs_phase6_review_approval_batch06_v1.json text eol=lf
+data/osrs_phase6_review_approval_batch07_v1.json text eol=lf
+data/osrs_phase6_review_approval_batch08_v1.json text eol=lf
+data/osrs_phase6_review_approval_batch09_v1.json text eol=lf
+data/osrs_phase6_review_approval_batch10_v1.json text eol=lf
+data/osrs_phase6_review_approval_batch11_v1.json text eol=lf
+data/osrs_phase6_review_approval_batch12_v1.json text eol=lf
+data/osrs_phase7_missing_source_evidence_280521.json text eol=lf
+data/osrs_requirement_review_batches_v1.json text eol=lf
+
+# Preserve approved LF provenance source bytes
+scripts/osrs_phase5_activation_gate.py text eol=lf
+scripts/osrs_phase5_authorised_catalogue.py text eol=lf
+scripts/osrs_phase7_boostability_evidence.py text eol=lf
+scripts/osrs_phase7_conditional_routes_evidence.py text eol=lf
+scripts/osrs_phase7_eligibility_blockers.py text eol=lf
+scripts/osrs_phase7_quest_point_evidence.py text eol=lf
+scripts/osrs_phase7_readiness_matrix.py text eol=lf
+scripts/osrs_phase7_source_integrity_evidence.py text eol=lf
+scripts/osrs_phase7_staging_frontier02.py text eol=lf
+scripts/osrs_phase7_staging_frontier03.py text eol=lf
+scripts/osrs_phase7_staging_frontier04.py text eol=lf
+scripts/osrs_phase7_staging_frontier05.py text eol=lf
+scripts/osrs_phase7_staging_frontier06.py text eol=lf
+scripts/osrs_phase7_staging_frontier07.py text eol=lf
+scripts/osrs_phase7_staging_frontier08.py text eol=lf
+scripts/osrs_phase7_staging_preview.py text eol=lf
+scripts/osrs_phase7_start_progress_evidence.py text eol=lf
+scripts/osrs_phase8_composite_simulator.py text eol=lf
+scripts/osrs_phase8_condition_simulator.py text eol=lf
+scripts/osrs_phase8_fast_context_280537.py text eol=lf
+scripts/osrs_phase8_prerequisite_simulator.py text eol=lf
+scripts/osrs_phase8_progress_simulator.py text eol=lf
+scripts/osrs_phase8_route_stage_simulator.py text eol=lf
+scripts/osrs_phase8_skill_simulator.py text eol=lf
+scripts/osrs_review_batch_registry.py text eol=lf
+scripts/validate_osrs_phase6_review_approvals.py text eol=lf
+scripts/validate_osrs_phase6_review_batch07.py text eol=lf
+scripts/validate_osrs_phase6_review_batch08.py text eol=lf
+scripts/validate_osrs_phase6_review_batch09.py text eol=lf
+scripts/validate_osrs_phase6_review_batch10.py text eol=lf
+scripts/validate_osrs_phase6_review_batch11.py text eol=lf
+scripts/validate_osrs_phase6_review_batches_05_06.py text eol=lf
+tests/test_osrs_review_batch_registry.py text eol=lf
+utils/osrs_drop_source_access_registry.py text eol=lf
+utils/osrs_phase5_quest_resolver.py text eol=lf
+utils/osrs_phase6_curated_corrections.py text eol=lf
+utils/osrs_phase6_curated_corrections_batch02.py text eol=lf

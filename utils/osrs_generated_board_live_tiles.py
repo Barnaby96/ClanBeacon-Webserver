@@ -371,10 +371,20 @@ def build_live_tile_payload_from_candidate(candidate):
 
 def build_live_tile_payloads_from_generated_board_keys(
     tile_keys,
+    *,
+    generation_candidates=None,
 ):
     tile_keys = tuple(tile_keys)
 
-    candidates = get_curated_tile_generation_candidates()
+    # This optional pool must be reconstructed by trusted server code.
+    # Browser form submissions may supply tile keys, never tile definitions.
+    if generation_candidates is None:
+        candidates = get_curated_tile_generation_candidates()
+    elif isinstance(generation_candidates, (tuple, list)):
+        candidates = tuple(generation_candidates)
+    else:
+        raise ValueError("Generation candidates must be a sequence.")
+
     candidate_by_key = get_candidate_by_generated_board_key(
         candidates
     )

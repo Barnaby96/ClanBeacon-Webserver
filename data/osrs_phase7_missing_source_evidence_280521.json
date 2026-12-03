@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "purpose": "PHASE7_ADDITIONAL_INDEPENDENT_MISSING_FIELD_EVIDENCE_PREVIEW_ONLY",
+  "quest_id": "a_porcine_of_interest",
+  "verified_on": "2026-11-14",
+  "frozen_wiki_revision": 15367468,
+  "frozen_requirements_status": "FIELD_ABSENT",
+  "frozen_observations_status": "NOT_AVAILABLE",
+  "frozen_proposal_sha256": "a5d267a5fd9055c81b3d2e86bf2558bea6b656d82f746dc4594096a39820ed00",
+  "frozen_historical_review_sha256": "e9652eb040c91e3b99d4e728afe21d9625467aca3cc171fb226e5f0acd7c9a89",
+  "historical_finding_remains_unresolved": "MISSING_FIELD_VERIFICATION_NOT_APPROVED",
+  "published_source_observations": {
+    "wiki_quest_page": {
+      "url": "https://oldschool.runescape.wiki/w/A_Porcine_of_Interest",
+      "reported_quest_requirements": "None",
+      "membership": "Members only",
+      "items_required": [
+        "Rope",
+        "Knife or a suitable slash weapon (obtainable during quest)"
+      ],
+      "enemy_to_defeat": "Sourhog (level 37)",
+      "recommended_combat_level": 20,
+      "recommended_agility_shortcut_level": 31
+    },
+    "official_2020_update_archived_on_wiki": {
+      "url": "https://oldschool.runescape.wiki/w/Update:A_Porcine_of_Interest",
+      "date": "2020-09-10",
+      "reported_start_skill_requirements": "None",
+      "membership": "Members only"
+    },
+    "wiki_requirements_index": {
+      "url": "https://oldschool.runescape.wiki/w/Quests/Requirements_by_quest",
+      "reported_required_skill_levels": "None"
+    }
+  },
+  "independent_preview_interpretation": {
+    "direct_skill_thresholds": {},
+    "completed_quest_prerequisite_ids": [],
+    "basis": "Explicit published requirements None; NEVER derived from the absent frozen field",
+    "missing_frozen_field_remains_present": true,
+    "members_access_unmeasured": true,
+    "required_items_unmeasured": true,
+    "combat_capability_unmeasured": true,
+    "recommended_combat_level_is_not_requirement": true,
+    "recommended_agility_shortcut_is_not_requirement": true
+  },
+  "scope": "SUPPLEMENTAL_PUBLIC_EVIDENCE_FOR_NON_OPERATIONAL_STRUCTURAL_PREVIEW_ONLY",
+  "historical_review_resolved": false,
+  "activation_authorised": false,
+  "automatic_eligibility_authorised": false,
+  "git_authorised": false,
+  "deployment_authorised": false,
+  "database_access_authorised": false
+}

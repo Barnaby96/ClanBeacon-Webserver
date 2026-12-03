@@ -90,9 +90,36 @@ def baseline():
 
     rules = validator.VERIFIED_CONDITIONAL_SKILL_SCOPE
 
-    assert len(rules) == 4
+    phase4_bridge_scope = (
+        "the_fremennik_isles",
+        15380442,
+        2,
+        "construction",
+        20,
+        "yes",
+        "CONTEXTUAL_REVIEW",
+    )
 
-    return proposals, reviews, curated, validator, rules
+    assert len(rules) == 5
+    assert phase4_bridge_scope in rules
+
+    # Historical simulations intentionally exercise only
+    # the original four source-locked conditional rules.
+    historical_rules = {
+        scope: rule
+        for scope, rule in rules.items()
+        if scope != phase4_bridge_scope
+    }
+
+    assert len(historical_rules) == 4
+
+    return (
+        proposals,
+        reviews,
+        curated,
+        validator,
+        historical_rules,
+    )
 
 
 def proposal_for(baseline, quest_id):
@@ -600,7 +627,40 @@ def test_wrong_curated_boostability_still_blocks(baseline):
 def test_live_ledger_unchanged_and_valid(baseline):
     result = baseline[3].validate_reviews()
 
-    assert len(result) == 135
+    # The original 138 reviews remain the protected
+    # baseline. Additional reviews must be registered.
+    from scripts.osrs_review_batch_registry import (
+        load_review_batch_registry,
+    )
+
+    registry = load_review_batch_registry()
+    registered_ids = [
+        entry["quest_id"]
+        for batch in registry["batches"]
+        for entry in batch["reviews"]
+    ]
+
+    current_document = json.loads(
+        (
+            ROOT / "data/osrs_requirement_reviews_v1.json"
+        ).read_text(encoding="utf-8-sig")
+    )
+
+    current_ids = [
+        item["quest_id"]
+        for item in current_document["reviews"]
+    ]
+
+    result_ids = [
+        quest_id for quest_id, _ in result
+    ]
+
+    assert registry["baseline_review_count"] == 138
+    assert len(registered_ids) == len(set(registered_ids))
+    assert len(current_ids) == len(set(current_ids))
+    assert len(result_ids) == len(set(result_ids))
+    assert len(result_ids) == 138 + len(registered_ids)
+    assert set(result_ids) == set(current_ids)
 
     reviews = baseline[1]["reviews"]
 
@@ -680,3 +740,266 @@ def test_live_ledger_unchanged_and_valid(baseline):
             proposal_revisions[quest_id]
         )
         assert "activation" not in matches[0]
+
+@pytest.fixture(scope="module")
+def fremennik_bridge_case(baseline):
+    quest_id = "the_fremennik_isles"
+
+    matches = [
+        item for item in baseline[0]["proposals"]
+        if item["quest_id"] == quest_id
+    ]
+    assert len(matches) == 1
+    proposal = copy.deepcopy(matches[0])
+
+    current_document = json.loads(
+        (
+            ROOT / "data/osrs_requirement_reviews_v1.json"
+        ).read_text(encoding="utf-8-sig")
+    )
+    # Preserve the original 138-review baseline while
+    # recognising only explicitly registered additions.
+    from scripts.osrs_review_batch_registry import (
+        load_review_batch_registry,
+    )
+
+    register = load_review_batch_registry()
+    entries = [
+        entry
+        for batch in register["batches"]
+        for entry in batch["reviews"]
+    ]
+    registered_ids = {
+        entry["quest_id"] for entry in entries
+    }
+    current_ids = [
+        item["quest_id"]
+        for item in current_document["reviews"]
+    ]
+
+    assert len(registered_ids) == len(entries)
+    assert len(current_ids) == len(set(current_ids))
+    assert len(current_ids) == 138 + len(registered_ids)
+    assert registered_ids.issubset(set(current_ids))
+
+    matches = [
+        item for item in current_document["reviews"]
+        if item["quest_id"] == quest_id
+    ]
+    assert len(matches) == 1
+    review = copy.deepcopy(matches[0])
+
+    scope = (
+        "the_fremennik_isles",
+        15380442,
+        2,
+        "construction",
+        20,
+        "yes",
+        "CONTEXTUAL_REVIEW",
+    )
+
+    validator = baseline[3]
+    rules = validator.VERIFIED_CONDITIONAL_SKILL_SCOPE
+
+    assert len(rules) == 5
+    assert scope in rules
+    rule = rules[scope]
+
+    assert proposal["wiki_revision"] == 15380442
+    assert review["wiki_revision"] == 15380442
+    assert review["review_status"] == "APPROVED"
+    assert review["activation_status"] == "NOT_ACTIVATED"
+    assert "activation" not in review
+    assert review["proposed_direct_skill_requirements"] == {
+        "construction": 20,
+    }
+    assert review[
+        "proposed_direct_prerequisite_quest_ids"
+    ] == ["the_fremennik_trials"]
+
+    assert rule["annotation_kind"] == (
+        "LATER_STAGE_BRIDGE_REPAIR"
+    )
+
+    return proposal, review, validator, scope, rule
+
+
+def test_fremennik_bridge_annotation_source_locked(
+    fremennik_bridge_case,
+):
+    proposal, review, validator, scope, rule = (
+        fremennik_bridge_case
+    )
+
+    annotations = review[
+        "verified_conditional_skill_annotations"
+    ]
+
+    assert len(annotations) == 1
+    annotation = annotations[0]
+
+    assert annotation["source_line"] == 2
+    assert annotation["source_level"] == 20
+    assert annotation["source_boostability"] == "yes"
+    assert annotation["annotation_kind"] == (
+        "LATER_STAGE_BRIDGE_REPAIR"
+    )
+    assert annotation["source_text"] == rule["source_text"]
+    assert annotation["verified_interpretation"] == (
+        rule["verified_interpretation"]
+    )
+
+    fingerprint = hashlib.sha256(
+        proposal["requirements_wikitext"].encode("utf-8")
+    ).hexdigest()
+
+    assert annotation["source_wikitext_sha256"] == fingerprint
+    assert proposal["requirements_wikitext"].splitlines()[1] == (
+        rule["source_text"]
+    )
+
+    assert "not required to start" in (
+        rule["verified_interpretation"]
+    )
+    assert "remains mandatory" in (
+        rule["verified_interpretation"]
+    )
+    assert "does not provide a skill bypass" in (
+        rule["verified_interpretation"]
+    )
+
+    recognised_items = (
+        validator.verified_conditional_skill_annotations(
+            proposal, review
+        )
+    )
+
+    assert recognised_items == frozenset({
+        ("construction", 2, rule["source_text"]),
+    })
+
+
+@pytest.mark.parametrize(
+    "mutation",
+    (
+        "wrong_hash",
+        "wrong_source_text",
+        "wrong_revision",
+        "wrong_level",
+        "wrong_boostability",
+        "wrong_interpretation",
+        "missing_evidence",
+        "unexpected_metadata",
+        "unresolved_finding",
+        "missing_finding",
+        "altered_skill_observation",
+        "duplicate_annotation",
+        "removed_mandatory_construction",
+        "altered_source_wikitext",
+        "missing_independent_source",
+    ),
+)
+def test_fremennik_bridge_invalid_annotation_rejected(
+    fremennik_bridge_case, mutation,
+):
+    original_proposal, original_review, validator, scope, rule = (
+        fremennik_bridge_case
+    )
+
+    proposal = copy.deepcopy(original_proposal)
+    review = copy.deepcopy(original_review)
+
+    annotation = review[
+        "verified_conditional_skill_annotations"
+    ][0]
+
+    if mutation == "wrong_hash":
+        annotation["source_wikitext_sha256"] = "0" * 64
+
+    elif mutation == "wrong_source_text":
+        annotation["source_text"] += " altered"
+
+    elif mutation == "wrong_revision":
+        annotation["wiki_revision"] += 1
+
+    elif mutation == "wrong_level":
+        annotation["source_level"] += 1
+
+    elif mutation == "wrong_boostability":
+        annotation["source_boostability"] = "no"
+
+    elif mutation == "wrong_interpretation":
+        annotation["verified_interpretation"] = (
+            "Construction may be skipped."
+        )
+
+    elif mutation == "missing_evidence":
+        annotation["evidence_refs"] = []
+
+    elif mutation == "unexpected_metadata":
+        annotation["unapproved_override"] = True
+
+    elif mutation in ("unresolved_finding", "missing_finding"):
+        matches = [
+            finding
+            for finding in review["review_findings"]
+            if finding.get("code")
+            == "VERIFIED_CONDITIONAL_SKILL_ANNOTATION"
+            and finding.get("source_line") == 2
+        ]
+
+        assert len(matches) == 1
+
+        if mutation == "unresolved_finding":
+            matches[0]["status"] = "UNRESOLVED"
+        else:
+            review["review_findings"].remove(matches[0])
+
+    elif mutation == "altered_skill_observation":
+        matches = [
+            item
+            for item in proposal["observations"]["skills"]["skills"]
+            if item.get("skill") == "construction"
+            and item.get("line_number") == 2
+        ]
+
+        assert len(matches) == 1
+        matches[0]["level"] = 21
+
+    elif mutation == "duplicate_annotation":
+        review[
+            "verified_conditional_skill_annotations"
+        ].append(copy.deepcopy(annotation))
+
+    elif mutation == "removed_mandatory_construction":
+        assert review[
+            "proposed_direct_skill_requirements"
+        ].pop("construction") == 20
+
+    elif mutation == "altered_source_wikitext":
+        proposal["requirements_wikitext"] += (
+            "\nUnverified change to frozen source."
+        )
+
+    elif mutation == "missing_independent_source":
+        matches = [
+            finding
+            for finding in review["review_findings"]
+            if finding.get("code")
+            == "INDEPENDENT_SOURCE_VERIFICATION"
+            and rule["wiki_ref"] in finding.get(
+                "resolution_evidence_refs", []
+            )
+        ]
+
+        assert len(matches) == 1
+        review["review_findings"].remove(matches[0])
+
+    else:
+        raise AssertionError(f"Unknown mutation: {mutation}")
+
+    with pytest.raises(ValueError):
+        validator.verified_conditional_skill_annotations(
+            proposal, review
+        )

@@ -1,4 +1,4 @@
-﻿import pytest
+import pytest
 
 from utils.board_generation import AccessConfidence, AccessFlag
 from utils.osrs_content_access import (
@@ -108,6 +108,95 @@ def test_build_access_profile_for_vorkath_content():
         "slayer": 18,
     }
     assert AccessFlag.QUEST_LOCKED in profile.access_flags
+
+    # Phase 6 local corrections must remain effective without
+    # modifying the historical Phase 5 catalogue.
+    from utils.osrs_phase5_quest_resolver import (
+        get_phase5_curated_quest_requirements,
+        resolve_phase5_curated_quest_skill_requirements,
+    )
+    from utils.osrs_phase6_curated_corrections import (
+        build_phase6_corrected_catalogue,
+    )
+
+    original_catalogue = tuple(get_phase5_curated_quest_requirements())
+    corrected_catalogue = tuple(build_phase6_corrected_catalogue())
+
+    assert len(original_catalogue) == len(corrected_catalogue) == 151
+
+    original_lookup = {
+        quest.quest_id: quest for quest in original_catalogue
+    }
+    corrected_lookup = {
+        quest.quest_id: quest for quest in corrected_catalogue
+    }
+
+    assert set(original_lookup) == set(corrected_lookup)
+
+    modified = {
+        quest_id
+        for quest_id in original_lookup
+        if original_lookup[quest_id] != corrected_lookup[quest_id]
+    }
+
+    assert modified == {
+        "shilo_village",
+        "client_of_kourend",
+        "animal_magnetism",
+    }
+
+    assert original_lookup["shilo_village"].direct_skill_requirements == {}
+    assert original_lookup["client_of_kourend"].prerequisite_quest_ids == ()
+    assert original_lookup["animal_magnetism"].direct_skill_boostability == {}
+
+    assert corrected_lookup["shilo_village"].direct_skill_requirements == {
+        "crafting": 20,
+        "agility": 32,
+    }
+    assert corrected_lookup["shilo_village"].direct_skill_boostability == {
+        "crafting": "yes",
+        "agility": "yes",
+    }
+
+    assert corrected_lookup["client_of_kourend"].prerequisite_quest_ids == (
+        "x_marks_the_spot",
+    )
+
+    assert corrected_lookup["animal_magnetism"].direct_skill_boostability == {
+        "slayer": "no",
+        "crafting": "no",
+        "ranged": "no",
+        "woodcutting": "no",
+    }
+
+    shilo = resolve_phase5_curated_quest_skill_requirements(
+        ("shilo_village",)
+    )
+    assert shilo.effective_skill_requirements["crafting"] >= 20
+    assert shilo.effective_skill_requirements["agility"] >= 32
+    assert shilo.skill_boostability_thresholds["crafting"]["yes"] >= 20
+    assert shilo.skill_boostability_thresholds["agility"]["yes"] >= 32
+
+    kourend = resolve_phase5_curated_quest_skill_requirements(
+        ("client_of_kourend",)
+    )
+    assert "x_marks_the_spot" in kourend.quest_ids
+
+    dragon_slayer = resolve_phase5_curated_quest_skill_requirements(
+        ("dragon_slayer_ii",)
+    )
+    assert "x_marks_the_spot" in dragon_slayer.quest_ids
+
+    animal = resolve_phase5_curated_quest_skill_requirements(
+        ("animal_magnetism",)
+    )
+    for skill, level in {
+        "slayer": 18,
+        "crafting": 19,
+        "ranged": 30,
+        "woodcutting": 35,
+    }.items():
+        assert animal.skill_boostability_thresholds[skill]["no"] >= level
 
 
 def test_build_access_profile_for_darkmeyer_content():

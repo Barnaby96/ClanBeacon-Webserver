@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "purpose": "PHASE5_LOCAL_ACTIVATION_AUTHORISATION",
+  "authorisation_status": "GRANTED",
+  "authorisation_scope": "CURATED_QUEST_RESOLVER_ONLY",
+  "authorised_by": "ClanBeacon organiser (explicit approval in ChatGPT)",
+  "authorised_at_utc": "2026-11-12T09:50:41Z",
+  "candidate_snapshot_sha256": "eb146f8e3b8c546bc82014158ee52847686b6628d0c8b5a9f747b536d63cd5c1",
+  "historical_reviews_sha256": "bbe8df620bd96afc00c719bbb32a18dc3ed925c66b38efe3f1b639784b2944eb",
+  "historical_batches_sha256": "f8901147e7c35a66fd625799d5ae2c61ed61c08217ccba9f85e34abf192863fc",
+  "authorised_quest_ids": [
+    "elemental_workshop_ii",
+    "mournings_end_part_ii",
+    "the_fremennik_isles"
+  ],
+  "permitted_scope": [
+    "Local curated quest-resolver integration",
+    "Separate Phase 5 activation record",
+    "Necessary activation safeguards and regression tests"
+  ],
+  "prohibited_scope": [
+    "Historical review or review-batch amendments",
+    "Database modifications",
+    "Git staging, commits or pushes",
+    "Deployment",
+    "Activation of any additional quests"
+  ],
+  "activation_status": "AUTHORISED_NOT_ACTIVATED",
+  "activated_quest_ids": []
+}

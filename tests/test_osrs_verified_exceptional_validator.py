@@ -287,7 +287,40 @@ def validate_temporary_records(tmp_path, records):
 
     assert isinstance(original_document, dict)
     assert "reviews" in original_document
-    assert len(original_document["reviews"]) == 135
+    from scripts.osrs_review_batch_registry import (
+        load_review_batch_registry,
+    )
+
+    registry = load_review_batch_registry()
+    registered_ids = [
+        entry["quest_id"]
+        for batch in registry["batches"]
+        for entry in batch["reviews"]
+    ]
+
+    historical_ids = {
+        item["quest_id"] for item in originals()
+    }
+    phase4_ids = {
+        "elemental_workshop_ii",
+        "mournings_end_part_ii",
+        "the_fremennik_isles",
+    }
+    baseline_ids = historical_ids | phase4_ids
+    expected_ids = baseline_ids | set(registered_ids)
+    actual_ids = [
+        item["quest_id"]
+        for item in original_document["reviews"]
+    ]
+
+    assert len(historical_ids) == 135
+    assert len(baseline_ids) == 138
+    assert registry["baseline_review_count"] == 138
+    assert not (baseline_ids & set(registered_ids))
+    assert len(registered_ids) == len(set(registered_ids))
+    assert len(actual_ids) == len(set(actual_ids))
+    assert len(actual_ids) == len(expected_ids)
+    assert set(actual_ids) == expected_ids
     assert len(records) == 135
 
     original_document["reviews"] = records
