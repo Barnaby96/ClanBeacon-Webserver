@@ -1,0 +1,13 @@
+
+# Preserve fingerprint-protected OSRS data representations.
+data/osrs_miniquest_catalogue_v1.json text eol=lf
+data/osrs_miniquest_requirements_source_v1.json text eol=lf
+data/osrs_quest_activation_plan_v1.json text eol=lf
+data/osrs_quest_catalogue_v1.json text eol=lf
+data/osrs_quest_requirements_source_v1.json text eol=lf
+data/osrs_quest_staging_v1.json text eol=lf
+data/osrs_requirement_proposals_v1.json text eol=lf
+data/osrs_requirement_reviews_v1.json text eol=lf
+
+# Historical approved snapshot requires its exact CRLF bytes.
+data/osrs_requirement_reviews_pre_activation_snapshot_v1.json -text

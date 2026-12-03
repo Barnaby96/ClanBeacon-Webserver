@@ -119,9 +119,9 @@ def load_staged_quest_requirements():
     )
 
     source_hashes = {
-        str(Path("data/osrs_requirement_reviews_v1.json")):
+        "data\\osrs_requirement_reviews_v1.json":
             _sha256(_REVIEW_PATH),
-        str(Path("data/osrs_requirement_proposals_v1.json")):
+        "data\\osrs_requirement_proposals_v1.json":
             _sha256(_PROPOSAL_PATH),
     }
 

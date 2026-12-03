@@ -962,3 +962,30 @@ def test_phase_aware_lifecycle_scenarios(
                 match=expected_failure,
             ):
                 loader.load_staged_quest_requirements()
+
+def test_legacy_provenance_keys_are_platform_independent(monkeypatch):
+    """Historical manifest keys must not depend on the host OS."""
+    from pathlib import PurePosixPath, PureWindowsPath
+
+    native_path = loader.Path
+    provenance_names = {
+        "data/osrs_requirement_reviews_v1.json",
+        "data/osrs_requirement_proposals_v1.json",
+    }
+
+    for path_type in (PurePosixPath, PureWindowsPath):
+        def simulated_path(*parts, **kwargs):
+            if (
+                len(parts) == 1
+                and isinstance(parts[0], str)
+                and parts[0] in provenance_names
+                and not kwargs
+            ):
+                return path_type(*parts)
+
+            return native_path(*parts, **kwargs)
+
+        with monkeypatch.context() as context:
+            context.setattr(loader, "Path", simulated_path)
+            quests = loader.load_staged_quest_requirements()
+            assert len(quests) == 12
