@@ -999,31 +999,6 @@ class UserCog(commands.Cog):
             )
             return
 
-        matched_teams = []
-
-        for role in ctx.author.roles:
-            team_data = database.get_team_by_discord_role_id(role.id)
-
-            if team_data is not None:
-                matched_teams.append(db_entities.Team(team_data))
-
-        if len(matched_teams) == 0:
-            await ctx.respond(
-                "You do not have a recognised bingo team role.",
-                ephemeral=True
-            )
-            return
-
-        if len(matched_teams) > 1:
-            await ctx.respond(
-                "You have more than one bingo team role. "
-                "Please ask an administrator to correct this.",
-                ephemeral=True
-            )
-            return
-
-        team = matched_teams[0]
-
         try:
             wom_player = get_group_member(rsn)
         except WiseOldManError as error:
@@ -1047,26 +1022,12 @@ class UserCog(commands.Cog):
                 0,
                 0,
                 0,
-                team.team_id,
+                None,
                 0
             )
             player_data = database.get_player_by_name(display_name)
 
         player = db_entities.Player(player_data)
-
-        if player.team_id != team.team_id:
-            current_team = db_entities.Team(
-                database.get_team_by_id(player.team_id)
-            )
-
-            await ctx.respond(
-                f"**{display_name}** is currently assigned to "
-                f"**{current_team.team_name}**, but your Discord role "
-                f"is for **{team.team_name}**. Please contact an "
-                f"administrator.",
-                ephemeral=True
-            )
-            return
 
         if player.discord_user_id is not None:
             await ctx.respond(
@@ -1085,7 +1046,9 @@ class UserCog(commands.Cog):
 
         await ctx.respond(
             f"Registration complete. Your Discord account is now "
-            f"linked to **{display_name}** on **{team.team_name}**.",
+            f"linked to **{display_name}**. "
+            "You can now link your dashboard account. "
+            "Bingo team assignments are managed separately.",
             ephemeral=True
         )
     @discord.slash_command(name="help", description="A list of all my cool commands!")

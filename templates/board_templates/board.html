@@ -395,7 +395,11 @@
                 </p>
 
                 <h1 class="osrs-page-title">
-                    Current Standings
+                    {% if teamname %}
+                        Current Standings
+                    {% else %}
+                        Current Board
+                    {% endif %}
                 </h1>
 
                 {% if teamname in teamnames %}
@@ -565,6 +569,7 @@
 
 <script>
     var teamName = {{ teamname | tojson }};
+    const hasTeamProgress = Boolean(teamName);
     var isOpen = false;
 
     function openPanel(
@@ -622,7 +627,9 @@
 
         document.getElementById(
             "progress"
-        ).innerText = isHidden === "true" ? "" : "Processing...";
+        ).innerText = (
+            isHidden === "true" || !hasTeamProgress
+        ) ? "" : "Processing...";
 
         modal.classList.add("is-open");
         modal.setAttribute(
@@ -638,7 +645,7 @@
             "tileModalClose"
         ).focus();
 
-        if (isHidden === "true") {
+        if (isHidden === "true" || !hasTeamProgress) {
             return;
         }
 

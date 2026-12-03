@@ -358,6 +358,7 @@
                 <a class="overlay-menu-sublink" href="/board">
                     Board
                 </a>
+                {% if has_current_event_access() %}
                 <a class="overlay-menu-sublink" href="/user/leaderboard">
                     Leaderboard
                 </a>
@@ -373,7 +374,6 @@
                 >
                     Player Data
                 </a>
-                {% if current_user.is_authenticated %}
                 <a
                     class="overlay-menu-sublink"
                     href="{{ url_for('user_routes.submit_evidence') }}"

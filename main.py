@@ -32,6 +32,7 @@ from utils.database import (
 )
 
 from utils.branding import BOT_NAME
+from utils.auth import has_current_event_access
 
 
 from utils import bingo_lifecycle
@@ -43,7 +44,8 @@ app.secret_key = os.environ.get('FLASK_SECRET_KEY', 'development secret')
 @app.context_processor
 def inject_branding():
     return {
-        "bot_name": BOT_NAME
+        "bot_name": BOT_NAME,
+        "has_current_event_access": has_current_event_access
     }
 
 login_manager = LoginManager(app)

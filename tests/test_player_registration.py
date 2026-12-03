@@ -345,3 +345,132 @@ def test_register_new_link_stores_discord_names(
 
     assert len(ctx.responses) == 1
     assert "Registration complete" in ctx.responses[0]["content"]
+
+
+@pytest.mark.parametrize(
+    "role_ids",
+    [
+        [],
+        [777],
+        [777, 888],
+    ],
+    ids=[
+        "no_team_roles",
+        "one_team_role",
+        "multiple_team_roles",
+    ]
+)
+def test_register_new_player_independent_of_team_roles(
+    monkeypatch,
+    role_ids
+):
+    for team_name, role_id in (
+        ("Recognised Team One", 777),
+        ("Recognised Team Two", 888),
+    ):
+        database.add_team(team_name, 0, "")
+
+        team = database.get_team_by_name(team_name)
+
+        database.set_team_discord_role_id(
+            team[3],
+            role_id
+        )
+
+        assert database.get_team_by_discord_role_id(
+            role_id
+        ) is not None
+
+    monkeypatch.setattr(
+        user_cog_module,
+        "get_group_member",
+        lambda rsn: {
+            "displayName": "Unassigned RSN"
+        }
+    )
+
+    ctx = FakeRegisterContext(
+        roles=[
+            SimpleNamespace(id=role_id)
+            for role_id in role_ids
+        ]
+    )
+
+    run_register(ctx, "Unassigned RSN")
+
+    player = database.get_player_by_name(
+        "Unassigned RSN"
+    )
+
+    assert player is not None
+    assert player[5] is None
+    assert player[7] == ctx.author.id
+    assert player[10] == ctx.author.display_name
+    assert player[11] == ctx.author.name
+
+    assert len(ctx.responses) == 1
+    assert ctx.responses[0]["ephemeral"] is True
+    assert "Registration complete" in ctx.responses[0]["content"]
+
+
+@pytest.mark.parametrize(
+    "role_ids",
+    [
+        [],
+        [777],
+    ],
+    ids=[
+        "no_team_roles",
+        "conflicting_team_role",
+    ]
+)
+def test_register_preserves_existing_roster_assignment(
+    monkeypatch,
+    role_ids
+):
+    existing_player = create_player("Rostered RSN")
+
+    database.add_team(
+        "Different Registration Team",
+        0,
+        ""
+    )
+
+    different_team = database.get_team_by_name(
+        "Different Registration Team"
+    )
+
+    database.set_team_discord_role_id(
+        different_team[3],
+        777
+    )
+
+    monkeypatch.setattr(
+        user_cog_module,
+        "get_group_member",
+        lambda rsn: {
+            "displayName": "Rostered RSN"
+        }
+    )
+
+    ctx = FakeRegisterContext(
+        roles=[
+            SimpleNamespace(id=role_id)
+            for role_id in role_ids
+        ]
+    )
+
+    run_register(ctx, "Rostered RSN")
+
+    player = database.get_player_by_name(
+        "Rostered RSN"
+    )
+
+    assert player is not None
+    assert player[0] == existing_player[0]
+    assert player[5] == existing_player[5]
+    assert player[7] == ctx.author.id
+
+    assert len(ctx.responses) == 1
+    assert ctx.responses[0]["ephemeral"] is True
+    assert "Registration complete" in ctx.responses[0]["content"]

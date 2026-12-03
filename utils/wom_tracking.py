@@ -83,6 +83,12 @@ def process_wom_competition():
 
             player = db_entities.Player(player_row)
 
+            # WOM determines competition membership.
+            # A local team assignment is also required
+            # before competition gains can be scored.
+            if player.team_id is None:
+                continue
+
             progress = participation.get("progress") or {}
             current_gain = progress.get("gained")
 
@@ -117,6 +123,11 @@ def process_wom_competition():
                         "error": str(error)
                     }
                 )
+                continue
+
+            # The database rechecks team eligibility
+            # whilst holding the player row lock.
+            if progress_result.get("skipped"):
                 continue
 
             result["players_processed"] += 1
