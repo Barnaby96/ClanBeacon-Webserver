@@ -667,3 +667,393 @@ def test_access_filter_precedes_kept_tile_selection_and_assembly(
 
     # No second assembly attempt may bypass the access gate.
     assert assembled_pools == [(allowed,)]
+
+
+def _dagannoth_prime_supreme_review_cases():
+    return (
+        (
+            "dagannoth_prime",
+            "dagannoth_prime_uniques",
+            frozenset((
+                "seers_ring", "skeletal_bottoms",
+                "skeletal_top", "mud_battlestaff",
+            )),
+            "build_reviewed_prime_drop_route_access_profiles",
+        ),
+        (
+            "dagannoth_supreme",
+            "dagannoth_supreme_uniques",
+            frozenset((
+                "archers_ring", "spined_chaps",
+                "spined_body", "seercull",
+            )),
+            "build_reviewed_supreme_drop_route_access_profiles",
+        ),
+    )
+
+
+def _dagannoth_review_drop_candidates(source_id, group_id):
+    from utils.board_generation import TileCategory
+    from utils.osrs_tile_catalogue import (
+        get_curated_tile_generation_candidates,
+    )
+
+    return tuple(
+        candidate
+        for candidate in get_curated_tile_generation_candidates()
+        if candidate.primary_category == TileCategory.DROP
+        and any(
+            route.source_id == source_id
+            or route.drop_group_id == group_id
+            for route in candidate.routes
+        )
+    )
+
+
+def test_dagannoth_prime_supreme_require_verified_access():
+    from utils.osrs_content_access import (
+        build_access_profile_for_content,
+        get_content_access_requirement,
+    )
+
+    for source_id, _, _, _ in _dagannoth_prime_supreme_review_cases():
+        requirement = get_content_access_requirement(source_id)
+
+        assert requirement.requirements_verified is True
+        assert requirement.required_quest_ids == ()
+        assert requirement.mandatory_skill_requirements == {}
+        assert requirement.additional_access_flags == frozenset()
+
+        profile = build_access_profile_for_content(source_id)
+
+        assert profile.effective_skill_requirements == {}
+        assert profile.access_flags == frozenset()
+
+
+def test_dagannoth_prime_supreme_exact_reviewed_drop_metadata():
+    from utils.board_generation import TrackingSource
+    from utils.osrs_drop_groups import get_drop_group_definition
+    from utils import osrs_generated_board_preview as preview
+
+    for source_id, group_id, items, builder_name in (
+        _dagannoth_prime_supreme_review_cases()
+    ):
+        candidates = _dagannoth_review_drop_candidates(
+            source_id, group_id
+        )
+
+        assert len(candidates) == 8
+
+        definition = get_drop_group_definition(group_id)
+
+        assert tuple(definition.source_ids) == (source_id,)
+        assert frozenset(definition.drop_ids) == items
+        assert tuple(definition.drop_counting_modes) == (
+            "distinct_drops",
+        ) * 4
+
+        assert all(len(candidate.routes) == 1 for candidate in candidates)
+
+        routes = tuple(candidate.routes[0] for candidate in candidates)
+
+        assert all(route.source_id == source_id for route in routes)
+        assert all(route.drop_group_id == group_id for route in routes)
+        assert all(
+            route.tracking_source == TrackingSource.DINK
+            for route in routes
+        )
+
+        assert {
+            route.target for route in routes
+            if route.drop_id is None
+        } == {1, 2, 3, 4}
+
+        assert {
+            route.drop_id for route in routes
+            if route.drop_id is not None
+        } == items
+
+        builder = getattr(preview, builder_name)
+        metadata = builder(candidates)
+
+        expected_keys = {
+            preview.build_generated_board_candidate_key(candidate)
+            for candidate in candidates
+        }
+
+        assert set(metadata) == expected_keys
+
+        for entries in metadata.values():
+            assert isinstance(entries, tuple)
+            assert len(entries) == 1
+
+            entry = entries[0]
+
+            assert entry["group_source_mapping_verified"] is True
+
+            reviews = entry["source_access_review_records"]
+
+            assert len(reviews) == 1
+            assert reviews[0]["source_id"] == source_id
+            assert reviews[0]["content_id"] == source_id
+            assert reviews[0]["requirements_reviewed"] is True
+            assert reviews[0]["evidence_refs"]
+
+
+def test_dagannoth_prime_supreme_metadata_fails_closed_on_drift():
+    from dataclasses import replace
+
+    from utils.board_generation import TileCategory
+    from utils.osrs_tile_catalogue import (
+        get_curated_tile_generation_candidates,
+    )
+    from utils import osrs_generated_board_preview as preview
+
+    catalogue = tuple(get_curated_tile_generation_candidates())
+
+    for source_id, group_id, _, builder_name in (
+        _dagannoth_prime_supreme_review_cases()
+    ):
+        candidates = _dagannoth_review_drop_candidates(
+            source_id, group_id
+        )
+
+        assert len(candidates) == 8
+
+        builder = getattr(preview, builder_name)
+
+        assert builder(candidates[:-1]) == {}
+        assert builder(candidates + (candidates[0],)) == {}
+
+        pet = next(
+            candidate for candidate in catalogue
+            if candidate.primary_category == TileCategory.PET
+            and any(
+                route.source_id == source_id
+                for route in candidate.routes
+            )
+        )
+
+        assert builder(candidates[:-1] + (pet,)) == {}
+
+        original_candidate = candidates[0]
+        original_route = original_candidate.routes[0]
+
+        altered_route = replace(
+            original_route,
+            source_id="dagannoth_rex",
+        )
+        altered_candidate = replace(
+            original_candidate,
+            routes=(altered_route,),
+        )
+
+        assert builder(
+            (altered_candidate,) + candidates[1:]
+        ) == {}
+
+
+def test_dagannoth_prime_supreme_opt_in_source_review(monkeypatch):
+    """Reviewed DROP access must not fall back to legacy eligibility."""
+    from dataclasses import replace
+
+    from utils.board_generation import TileCategory
+    from utils import osrs_generated_board_preview as preview
+    from utils import osrs_tile_catalogue as catalogue
+
+    all_candidates = tuple(
+        catalogue.get_curated_tile_generation_candidates()
+    )
+
+    prime = _dagannoth_review_drop_candidates(
+        "dagannoth_prime", "dagannoth_prime_uniques"
+    )
+    supreme = _dagannoth_review_drop_candidates(
+        "dagannoth_supreme", "dagannoth_supreme_uniques"
+    )
+
+    pets = tuple(
+        candidate for candidate in all_candidates
+        if candidate.primary_category == TileCategory.PET
+        and any(
+            route.source_id in (
+                "dagannoth_prime", "dagannoth_supreme"
+            )
+            for route in candidate.routes
+        )
+    )
+
+    kc = next(
+        candidate for candidate in all_candidates
+        if candidate.primary_category == TileCategory.KILLCOUNT
+    )
+
+    assert len(prime) == 8
+    assert len(supreme) == 8
+    assert len(pets) == 2
+
+    key = preview.build_generated_board_candidate_key
+
+    # This test checks integration plumbing, not the independent KC
+    # evaluator. Team statuses are simulated intentionally.
+    monkeypatch.setattr(
+        preview,
+        "build_verified_killcount_route_access_profiles",
+        lambda candidates: {},
+    )
+
+    monkeypatch.setattr(
+        preview,
+        "get_curated_generated_board_preview_summary",
+        lambda **kwargs: tuple(kwargs["generation_candidates"]),
+    )
+
+    for altered_prime in (False, True):
+        current_prime = prime
+
+        if altered_prime:
+            original_candidate = prime[0]
+            altered_route = replace(
+                original_candidate.routes[0],
+                source_id="synthetic_mismatched_source",
+            )
+            altered_candidate = replace(
+                original_candidate,
+                routes=(altered_route,),
+            )
+            current_prime = (
+                altered_candidate,
+            ) + prime[1:]
+
+        pool = (kc,) + current_prime + supreme + pets
+
+        monkeypatch.setattr(
+            catalogue,
+            "get_procedural_tile_generation_candidates",
+            lambda *, killcount_candidates: pool,
+        )
+
+        captured = {}
+
+        def fake_team_access(
+            candidates,
+            *,
+            capability_result,
+            participating_team_names,
+            route_access_profiles_by_candidate,
+        ):
+            captured["candidates"] = tuple(candidates)
+            captured["profiles"] = dict(
+                route_access_profiles_by_candidate
+            )
+
+            def status(candidate, team_name):
+                if candidate.primary_category == TileCategory.KILLCOUNT:
+                    return "accessible"
+
+                entries = route_access_profiles_by_candidate.get(
+                    key(candidate)
+                )
+
+                if (
+                    not isinstance(entries, tuple)
+                    or len(entries) != 1
+                    or not isinstance(entries[0], dict)
+                    or entries[0].get(
+                        "group_source_mapping_verified"
+                    ) is not True
+                ):
+                    return "unknown"
+
+                reviews = entries[0].get(
+                    "source_access_review_records"
+                )
+
+                if (
+                    not isinstance(reviews, tuple)
+                    or len(reviews) != 1
+                    or reviews[0].get("source_id")
+                    != candidate.routes[0].source_id
+                    or reviews[0].get(
+                        "requirements_reviewed"
+                    ) is not True
+                ):
+                    return "unknown"
+
+                # In the unaltered scenario, Beta cannot establish
+                # Supreme access. All other valid reviews pass.
+                if (
+                    not altered_prime
+                    and team_name == "Beta"
+                    and candidate.routes[0].source_id
+                    == "dagannoth_supreme"
+                ):
+                    return "unknown"
+
+                return "accessible"
+
+            return {
+                team_name: {
+                    key(candidate): status(candidate, team_name)
+                    for candidate in candidates
+                }
+                for team_name in participating_team_names
+            }
+
+        monkeypatch.setattr(
+            preview,
+            "build_candidate_access_by_team",
+            fake_team_access,
+        )
+
+        result = preview.get_opt_in_procedural_killcount_board_preview_summary(
+            killcount_candidates=(kc,),
+            capability_result=object(),
+            participating_team_names=("Alpha", "Beta"),
+        )
+
+        reviewed_keys = {
+            key(candidate)
+            for candidate in captured["candidates"]
+        }
+
+        expected_reviewed_keys = (
+            {key(kc)}
+            | {key(candidate) for candidate in current_prime}
+            | {key(candidate) for candidate in supreme}
+        )
+
+        assert reviewed_keys == expected_reviewed_keys
+
+        # PET candidates belong to the unchanged legacy path.
+        assert not any(
+            key(candidate) in reviewed_keys
+            for candidate in pets
+        )
+
+        result_keys = {
+            key(candidate) for candidate in result
+        }
+
+        assert key(kc) in result_keys
+        assert all(
+            key(candidate) in result_keys
+            for candidate in pets
+        )
+
+        prime_keys = {
+            key(candidate) for candidate in current_prime
+        }
+        supreme_keys = {
+            key(candidate) for candidate in supreme
+        }
+
+        if altered_prime:
+            # One altered source invalidates all eight Prime tiles.
+            assert not (prime_keys & result_keys)
+            assert supreme_keys <= result_keys
+        else:
+            assert prime_keys <= result_keys
+
+            # A single team's unknown status excludes Supreme.
+            assert not (supreme_keys & result_keys)

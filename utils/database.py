@@ -373,6 +373,7 @@ def ensure_schema():
                 condition_type TEXT NOT NULL,
                 condition_trigger TEXT,
                 target BIGINT NOT NULL DEFAULT 1,
+                required_source_id TEXT,
                 FOREIGN KEY (tile_id)
                     REFERENCES tiles(tile_id)
                     ON DELETE CASCADE,
@@ -389,6 +390,11 @@ def ensure_schema():
                     )
                 )
             )
+        ''')
+
+        cursor.execute('''
+            ALTER TABLE tile_conditions
+            ADD COLUMN IF NOT EXISTS required_source_id TEXT
         ''')
 
         cursor.execute('''
@@ -1225,6 +1231,8 @@ def ensure_schema():
                 route_mode_snapshot TEXT,
                 route_target_snapshot BIGINT,
                 require_unique_snapshot BOOLEAN,
+                required_source_id_snapshot TEXT,
+                observed_source_id_snapshot TEXT,
                 state TEXT NOT NULL DEFAULT 'APPLIED',
                 processed_at TIMESTAMPTZ NOT NULL
                     DEFAULT CURRENT_TIMESTAMP,
@@ -1259,6 +1267,16 @@ def ensure_schema():
         cursor.execute('''
             ALTER TABLE dink_event_progress
             ADD COLUMN IF NOT EXISTS team_id INTEGER
+        ''')
+
+        cursor.execute('''
+            ALTER TABLE dink_event_progress
+            ADD COLUMN IF NOT EXISTS required_source_id_snapshot TEXT
+        ''')
+
+        cursor.execute('''
+            ALTER TABLE dink_event_progress
+            ADD COLUMN IF NOT EXISTS observed_source_id_snapshot TEXT
         ''')
 
         cursor.execute('''
@@ -6989,7 +7007,9 @@ def _replay_suppressed_dink_progress_after_invalidation(
             dep.condition_target_snapshot,
             dep.route_mode_snapshot,
             dep.route_target_snapshot,
-            dep.require_unique_snapshot
+            dep.require_unique_snapshot,
+            dep.required_source_id_snapshot,
+            dep.observed_source_id_snapshot
         FROM dink_event_progress AS dep
         INNER JOIN dink_events AS de
             ON de.event_id = dep.event_id
@@ -7032,7 +7052,9 @@ def _replay_suppressed_dink_progress_after_invalidation(
         condition_target_snapshot,
         route_mode_snapshot,
         route_target_snapshot,
-        require_unique_snapshot
+        require_unique_snapshot,
+        required_source_id_snapshot,
+        observed_source_id_snapshot
     ) in candidates:
         cursor.execute(
             '''
@@ -7088,7 +7110,8 @@ def _replay_suppressed_dink_progress_after_invalidation(
                 condition.target,
                 path.route_mode,
                 path.route_target,
-                path.require_unique
+                path.require_unique,
+                condition.required_source_id
             FROM tile_conditions AS condition
             INNER JOIN tile_completion_paths AS path
                 ON path.tile_id = condition.tile_id
@@ -7121,7 +7144,8 @@ def _replay_suppressed_dink_progress_after_invalidation(
             live_condition_target,
             live_route_mode,
             live_route_target,
-            live_require_unique
+            live_require_unique,
+            live_required_source_id
         ) = live_definition
 
         frozen_definition = (
@@ -7134,7 +7158,8 @@ def _replay_suppressed_dink_progress_after_invalidation(
                 if route_target_snapshot is None
                 else int(route_target_snapshot)
             ),
-            bool(require_unique_snapshot)
+            bool(require_unique_snapshot),
+            required_source_id_snapshot
         )
 
         current_definition = (
@@ -7147,7 +7172,8 @@ def _replay_suppressed_dink_progress_after_invalidation(
                 if live_route_target is None
                 else int(live_route_target)
             ),
-            bool(live_require_unique)
+            bool(live_require_unique),
+            live_required_source_id
         )
 
         if current_definition != frozen_definition:
@@ -7158,6 +7184,15 @@ def _replay_suppressed_dink_progress_after_invalidation(
             )
 
         amount = int(amount)
+
+        if (
+            required_source_id_snapshot is not None
+            and observed_source_id_snapshot != required_source_id_snapshot
+        ):
+            raise ValueError(
+                "Suppressed Dink source does not match its "
+                "frozen requirement."
+            )
 
         if amount < 1:
             raise ValueError(
@@ -11560,12 +11595,28 @@ def _add_dink_event_progress(
     event_id,
     trigger,
     amount,
-    progress_results
+    progress_results,
+    observed_source_id=None
 ):
     if not progress_results:
         return 0
 
     for result in progress_results:
+        cursor.execute(
+            "SELECT required_source_id FROM tile_conditions "
+            "WHERE condition_id = %s FOR SHARE",
+            (result["condition_id"],),
+        )
+        source_row = cursor.fetchone()
+        if source_row is None:
+            raise ValueError("Dink event condition no longer exists.")
+        required_source_id_snapshot = source_row[0]
+        if (
+            required_source_id_snapshot is not None
+            and required_source_id_snapshot != observed_source_id
+        ):
+            raise ValueError("Dink event source restriction mismatch.")
+
         cursor.execute(
             '''
             INSERT INTO dink_event_progress (
@@ -11589,9 +11640,13 @@ def _add_dink_event_progress(
                 route_mode_snapshot,
                 route_target_snapshot,
                 require_unique_snapshot,
+                required_source_id_snapshot,
+                observed_source_id_snapshot,
                 state
             )
             VALUES (
+                %s,
+                %s,
                 %s,
                 %s,
                 %s,
@@ -11648,6 +11703,8 @@ def _add_dink_event_progress(
                 result.get(
                     "require_unique_snapshot"
                 ),
+                required_source_id_snapshot,
+                observed_source_id,
                 result.get(
                     "state",
                     "APPLIED"
@@ -11822,12 +11879,21 @@ def process_dink_event_progress(
             trigger = progress_item["trigger"]
             amount = progress_item.get("amount", 1)
 
+            observed_source_id = (
+                resolve_verified_dink_loot_source_id(
+                    progress_item.get("observed_loot_source")
+                )
+                if condition_type == "DROP"
+                else None
+            )
+
             results = _apply_event_condition_progress(
                 cursor=cursor,
                 player_id=player_id,
                 condition_type=condition_type,
                 trigger=trigger,
-                amount=amount
+                amount=amount,
+                observed_source_id=observed_source_id
             )
 
             _add_dink_event_progress(
@@ -11835,7 +11901,8 @@ def process_dink_event_progress(
                 event_id=event_id,
                 trigger=trigger,
                 amount=amount,
-                progress_results=results
+                progress_results=results,
+                observed_source_id=observed_source_id
             )
 
             all_results.extend(results)
@@ -12336,6 +12403,34 @@ def _validate_unique_drop_triggers(
             )
 
 
+
+def _normalise_optional_drop_source_id(condition_type, source_id):
+    """Validate an optional canonical source restriction."""
+    if source_id is None:
+        return None
+
+    if condition_type != "DROP":
+        raise ValueError(
+            "Source restrictions are only supported for DROP conditions."
+        )
+
+    if (
+        not isinstance(source_id, str)
+        or not source_id
+        or source_id.strip() != source_id
+        or any(
+            character not in
+            "abcdefghijklmnopqrstuvwxyz0123456789_"
+            for character in source_id
+        )
+    ):
+        raise ValueError(
+            "Required DROP source must be a canonical source ID."
+        )
+
+    return source_id
+
+
 def update_tile_with_conditions(
     tile_id,
     tile_name,
@@ -12408,12 +12503,18 @@ def update_tile_with_conditions(
                 f"{condition_type} conditions require a trigger."
             )
 
+        required_source_id = _normalise_optional_drop_source_id(
+            condition_type,
+            condition.get("required_source_id"),
+        )
+
         normalised_conditions.append(
             {
                 "completion_path": completion_path,
                 "condition_type": condition_type,
                 "condition_trigger": condition_trigger,
-                "target": target
+                "target": target,
+                "required_source_id": required_source_id
             }
         )
 
@@ -12703,16 +12804,18 @@ def update_tile_with_conditions(
                         completion_path,
                         condition_type,
                         condition_trigger,
-                        target
+                        target,
+                        required_source_id
                     )
-                    VALUES (%s, %s, %s, %s, %s)
+                    VALUES (%s, %s, %s, %s, %s, %s)
                     ''',
                     (
                         tile_id,
                         condition["completion_path"],
                         condition["condition_type"],
                         condition["condition_trigger"],
-                        condition["target"]
+                        condition["target"],
+                        condition["required_source_id"]
                     )
                 )
 
@@ -12799,12 +12902,18 @@ def _normalise_tile_with_conditions_input(
                 f"{condition_type} conditions require a trigger."
             )
 
+        required_source_id = _normalise_optional_drop_source_id(
+            condition_type,
+            condition.get("required_source_id"),
+        )
+
         normalised_conditions.append(
             {
                 "completion_path": completion_path,
                 "condition_type": condition_type,
                 "condition_trigger": condition_trigger,
-                "target": target
+                "target": target,
+                "required_source_id": required_source_id
             }
         )
 
@@ -12925,16 +13034,18 @@ def _insert_tile_with_conditions(
                 completion_path,
                 condition_type,
                 condition_trigger,
-                target
+                target,
+                required_source_id
             )
-            VALUES (%s, %s, %s, %s, %s)
+            VALUES (%s, %s, %s, %s, %s, %s)
             """,
             (
                 available_id,
                 condition["completion_path"],
                 condition["condition_type"],
                 condition["condition_trigger"],
-                condition["target"]
+                condition["target"],
+                condition["required_source_id"]
             )
         )
 
@@ -13134,7 +13245,8 @@ def add_tile_condition(
     completion_path,
     condition_type,
     condition_trigger,
-    target=1
+    target=1,
+    required_source_id=None
 ):
     condition_type = str(condition_type).strip().upper()
 
@@ -13143,6 +13255,11 @@ def add_tile_condition(
 
         if condition_trigger == "":
             condition_trigger = None
+
+    required_source_id = _normalise_optional_drop_source_id(
+        condition_type,
+        required_source_id,
+    )
 
     with connect() as conn:
         cursor = conn.cursor()
@@ -13153,9 +13270,10 @@ def add_tile_condition(
                 completion_path,
                 condition_type,
                 condition_trigger,
-                target
+                target,
+                required_source_id
             )
-            VALUES (%s, %s, %s, %s, %s)
+            VALUES (%s, %s, %s, %s, %s, %s)
             RETURNING condition_id
             ''',
             (
@@ -13163,7 +13281,8 @@ def add_tile_condition(
                 completion_path,
                 condition_type,
                 condition_trigger,
-                target
+                target,
+                required_source_id
             )
         )
         condition_id = cursor.fetchone()[0]
@@ -13722,12 +13841,64 @@ def evaluate_completion_path(
             completion_path=completion_path
         )
 
+
+# Only independently approved Dink source names belong here.
+# Keys are normalised human-readable Dink source strings.
+# An empty registry deliberately fails closed.
+DINK_VERIFIED_LOOT_SOURCE_IDS = {}
+
+
+def resolve_verified_dink_loot_source_id(observed_source):
+    """Resolve a Dink source only through an explicit mapping."""
+    if not isinstance(observed_source, str):
+        return None
+
+    name = observed_source.strip().casefold()
+
+    if not name:
+        return None
+
+    source_id = DINK_VERIFIED_LOOT_SOURCE_IDS.get(name)
+
+    if not isinstance(source_id, str) or not source_id:
+        return None
+
+    if any(
+        character not in
+        "abcdefghijklmnopqrstuvwxyz0123456789_"
+        for character in source_id
+    ):
+        return None
+
+    return source_id
+
+
+def has_source_restricted_drop_conditions(tile_id):
+    """Prevent legacy item-only crediting of restricted tiles."""
+    with connect() as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            """
+            SELECT EXISTS (
+                SELECT 1
+                FROM tile_conditions
+                WHERE tile_id = %s
+                  AND condition_type = 'DROP'
+                  AND required_source_id IS NOT NULL
+            )
+            """,
+            (tile_id,),
+        )
+        return bool(cursor.fetchone()[0])
+
+
 def _apply_event_condition_progress(
     cursor,
     player_id,
     condition_type,
     trigger,
-    amount=1
+    amount=1,
+    observed_source_id=None
 ):
     condition_type = str(
         condition_type
@@ -13793,7 +13964,8 @@ def _apply_event_condition_progress(
             condition.condition_trigger,
             path.route_mode,
             path.route_target,
-            path.require_unique
+            path.require_unique,
+            condition.required_source_id
         FROM tile_conditions AS condition
         JOIN tiles AS tile
           ON tile.tile_id = condition.tile_id
@@ -13828,8 +14000,17 @@ def _apply_event_condition_progress(
         condition_trigger_snapshot,
         route_mode_snapshot,
         route_target_snapshot,
-        require_unique_snapshot
+        require_unique_snapshot,
+        required_source_id
     ) in conditions:
+        # Reject a restricted DROP before changing progress.
+        # Missing or unrecognised sources fail closed.
+        if (
+            condition_type == "DROP"
+            and required_source_id is not None
+            and required_source_id != observed_source_id
+        ):
+            continue
         # Serialise all progress against this tile so two
         # simultaneous events cannot both claim the same
         # remaining contribution.
@@ -15724,6 +15905,7 @@ def reset_tables():
                 condition_type TEXT NOT NULL,
                 condition_trigger TEXT,
                 target BIGINT NOT NULL DEFAULT 1,
+                required_source_id TEXT,
                 FOREIGN KEY (tile_id)
                     REFERENCES tiles(tile_id)
                     ON DELETE CASCADE,
@@ -15982,6 +16164,8 @@ def reset_tables():
             route_mode_snapshot TEXT,
             route_target_snapshot BIGINT,
             require_unique_snapshot BOOLEAN,
+            required_source_id_snapshot TEXT,
+            observed_source_id_snapshot TEXT,
             state TEXT NOT NULL DEFAULT 'APPLIED',
             processed_at TIMESTAMPTZ NOT NULL
                 DEFAULT CURRENT_TIMESTAMP,

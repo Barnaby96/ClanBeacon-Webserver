@@ -317,7 +317,8 @@ def get_dink_event_progress(data):
                 {
                     "condition_type": "DROP",
                     "trigger": item_name.strip(),
-                    "amount": quantity
+                    "amount": quantity,
+                    "observed_loot_source": extra.get("source")
                 }
             )
 
@@ -724,6 +725,13 @@ def parse_loot(data, img_file) -> dict[str, list[str]]:
         if database.get_drop_whitelist_by_item_name(itemName) is not None:
             # Find the tile and team associated with this player / drop
             tile = Tile(database.get_tile_by_drop(itemName))
+
+            # Legacy processing is item-name-based. Never let it
+            # credit a source-restricted DROP condition.
+            if database.has_source_restricted_drop_conditions(
+                tile.tile_id
+            ):
+                continue
             team = Team(database.get_team_by_id(team.team_id))
             description = ""
             tile_completion_count = len(database.get_completed_tiles_by_team_id_and_tile_id(team.team_id, tile.tile_id))

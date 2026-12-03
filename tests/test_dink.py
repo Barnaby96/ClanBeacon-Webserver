@@ -4052,3 +4052,590 @@ def test_valid_dink_secret_does_not_create_auth_audit(
 
     assert audit_count == 0
     assert event_count == 1
+
+@pytest.mark.parametrize(
+    "observed_source",
+    [
+        "unrelated_test_source",
+        None,
+    ],
+)
+def test_source_restricted_drop_rejects_wrong_or_missing_dink_source(
+    client,
+    monkeypatch,
+    observed_source,
+):
+    """A restricted DROP must reject missing or unrelated sources."""
+    database.add_team("Dink Test Team", 0, "")
+
+    team = db_entities.Team(
+        database.get_team_by_name("Dink Test Team")
+    )
+
+    database.add_player(
+        "Dink Tester",
+        0,
+        0,
+        0,
+        team.team_id,
+        0,
+    )
+
+    tile_id = database.add_tile_with_conditions(
+        tile_name="Source Restricted Test Drop",
+        tile_points=1,
+        tile_rules="Only the approved source counts.",
+        conditions=[
+            {
+                "completion_path": 1,
+                "condition_type": "DROP",
+                "condition_trigger": "Synthetic Source Test Drop",
+                "target": 1,
+                "required_source_id": "synthetic_test_source",
+            }
+        ],
+    )
+
+    dink_account_hash = "test-dink-hash-source-restriction"
+
+    for boss in ("Goblin", "Man", "Spider"):
+        link_result = dink.ingest_dink_event({
+            "playerName": "Dink Tester",
+            "dinkAccountHash": dink_account_hash,
+            "type": "KILL_COUNT",
+            "extra": {
+                "boss": boss,
+                "killCount": 1,
+            },
+        })
+
+    assert link_result["status"] == "LINKED"
+
+    monkeypatch.setenv("TRACKING", "TRUE")
+
+    extra = {
+        "items": [
+            {
+                "name": "Synthetic Source Test Drop",
+                "quantity": 1,
+            }
+        ]
+    }
+
+    if observed_source is not None:
+        extra["source"] = observed_source
+
+    response = client.post(
+        TEST_DINK_ENDPOINT,
+        json={
+            "playerName": "Dink Tester",
+            "dinkAccountHash": dink_account_hash,
+            "type": "LOOT",
+            "extra": extra,
+        },
+    )
+
+    assert response.status_code == 200
+
+    completed_tiles = (
+        database.get_completed_tiles_by_team_id_and_tile_id(
+            team.team_id,
+            tile_id,
+        )
+    )
+
+    assert not completed_tiles, (
+        "A source-restricted DROP was credited despite "
+        f"an invalid observed source: {observed_source!r}"
+    )
+
+@pytest.mark.parametrize(
+    "required_source_id, observed_source",
+    [
+        ("synthetic_test_source", "Synthetic Test Source"),
+        (None, None),
+        (None, "Unrelated Test Source"),
+    ],
+)
+def test_source_restricted_drop_matching_and_unrestricted_backwards_compatibility(
+    client,
+    monkeypatch,
+    required_source_id,
+    observed_source,
+):
+    """Matching sources and unrestricted DROPs must still progress."""
+    # Synthetic test mapping: not a production OSRS approval.
+    monkeypatch.setitem(
+        database.DINK_VERIFIED_LOOT_SOURCE_IDS,
+        "synthetic test source",
+        "synthetic_test_source",
+    )
+    database.add_team("Dink Test Team", 0, "")
+
+    team = db_entities.Team(
+        database.get_team_by_name("Dink Test Team")
+    )
+
+    database.add_player(
+        "Dink Tester",
+        0,
+        0,
+        0,
+        team.team_id,
+        0,
+    )
+
+    condition = {
+        "completion_path": 1,
+        "condition_type": "DROP",
+        "condition_trigger": "Synthetic Compatible Test Drop",
+        "target": 1,
+    }
+
+    if required_source_id is not None:
+        condition["required_source_id"] = required_source_id
+
+    tile_id = database.add_tile_with_conditions(
+        tile_name="Source Compatibility Test Drop",
+        tile_points=1,
+        tile_rules="Test source matching compatibility.",
+        conditions=[condition],
+    )
+
+    dink_account_hash = "test-dink-hash-source-compatible"
+
+    for boss in ("Goblin", "Man", "Spider"):
+        link_result = dink.ingest_dink_event({
+            "playerName": "Dink Tester",
+            "dinkAccountHash": dink_account_hash,
+            "type": "KILL_COUNT",
+            "extra": {
+                "boss": boss,
+                "killCount": 1,
+            },
+        })
+
+    assert link_result["status"] == "LINKED"
+
+    monkeypatch.setenv("TRACKING", "TRUE")
+
+    extra = {
+        "items": [
+            {
+                "name": "Synthetic Compatible Test Drop",
+                "quantity": 1,
+            }
+        ]
+    }
+
+    if observed_source is not None:
+        extra["source"] = observed_source
+
+    response = client.post(
+        TEST_DINK_ENDPOINT,
+        json={
+            "playerName": "Dink Tester",
+            "dinkAccountHash": dink_account_hash,
+            "type": "LOOT",
+            "extra": extra,
+        },
+    )
+
+    assert response.status_code == 200
+
+    response_data = response.get_json()
+    assert response_data["processing_status"] == "PROCESSED"
+
+    completed_tiles = (
+        database.get_completed_tiles_by_team_id_and_tile_id(
+            team.team_id,
+            tile_id,
+        )
+    )
+
+    assert len(completed_tiles) == 1, (
+        "Matching or unrestricted DROP did not complete: "
+        f"required={required_source_id!r}, "
+        f"observed={observed_source!r}"
+    )
+
+
+@pytest.mark.parametrize("change_after_receipt", (False, True))
+def test_source_aware_suppressed_dink_replay(
+    monkeypatch, change_after_receipt
+):
+    monkeypatch.setitem(
+        database.DINK_VERIFIED_LOOT_SOURCE_IDS,
+        "synthetic replay source",
+        "synthetic_test_source",
+    )
+
+    database.add_team(
+        "Suppressed Dink Replay Team",
+        0,
+        ""
+    )
+
+    team = db_entities.Team(
+        database.get_team_by_name(
+            "Suppressed Dink Replay Team"
+        )
+    )
+
+    database.add_player(
+        "Bad Suppressed Dink Tester",
+        0,
+        0,
+        0,
+        team.team_id,
+        0
+    )
+
+    database.add_player(
+        "Legit Suppressed Dink Tester",
+        0,
+        0,
+        0,
+        team.team_id,
+        0
+    )
+
+    bad_player = db_entities.Player(
+        database.get_player_by_name(
+            "Bad Suppressed Dink Tester"
+        )
+    )
+
+    legit_player = db_entities.Player(
+        database.get_player_by_name(
+            "Legit Suppressed Dink Tester"
+        )
+    )
+
+    tile_id = database.add_tile_with_conditions(
+        tile_name="Suppressed Dink Replay Tile",
+        tile_points=6,
+        tile_rules="",
+        conditions=[
+            {
+                "completion_path": 1,
+                "condition_type": "DROP",
+                "condition_trigger": "Suppressed Replay Drop",
+                "target": 1,
+                "required_source_id": (
+                    None if change_after_receipt
+                    else "synthetic_test_source"
+                )
+            }
+        ]
+    )
+
+    bad_event_id = database.add_dink_event(
+        event_fingerprint=(
+            "bad-suppressed-dink-replay-event"
+        ),
+        raw_payload={
+            "playerName": "Bad Suppressed Dink Tester",
+            "type": "LOOT"
+        },
+        dink_account_hash=(
+            "bad-suppressed-dink-replay-hash"
+        ),
+        player_name="Bad Suppressed Dink Tester",
+        player_id=bad_player.player_id,
+        event_type="LOOT",
+        status="RECEIVED"
+    )
+
+    bad_result = database.process_dink_event_progress(
+        event_id=bad_event_id,
+        player_id=bad_player.player_id,
+        event_progress=[
+            {
+                "condition_type": "DROP",
+                "trigger": "Suppressed Replay Drop",
+                "amount": 1,
+                "observed_loot_source": "Synthetic Replay Source"
+            }
+        ]
+    )
+
+    assert bad_result["status"] == "PROCESSED"
+    assert len(bad_result["progress"]) == 1
+    assert bad_result["progress"][0]["completed"] is True
+
+    legit_event_id = database.add_dink_event(
+        event_fingerprint=(
+            "legit-suppressed-dink-replay-event"
+        ),
+        raw_payload={
+            "playerName": "Legit Suppressed Dink Tester",
+            "type": "LOOT"
+        },
+        dink_account_hash=(
+            "legit-suppressed-dink-replay-hash"
+        ),
+        player_name="Legit Suppressed Dink Tester",
+        player_id=legit_player.player_id,
+        event_type="LOOT",
+        status="RECEIVED"
+    )
+
+    legit_result = database.process_dink_event_progress(
+        event_id=legit_event_id,
+        player_id=legit_player.player_id,
+        event_progress=[
+            {
+                "condition_type": "DROP",
+                "trigger": "Suppressed Replay Drop",
+                "amount": 1,
+                "observed_loot_source": "Synthetic Replay Source"
+            }
+        ]
+    )
+
+    # Evidence received while the tile is already complete must
+    # remain replayable rather than being minimised as IGNORED.
+    assert legit_result["status"] == "PROCESSED"
+    assert len(legit_result["progress"]) == 1
+
+    suppressed_result = legit_result["progress"][0]
+
+    assert suppressed_result["state"] == (
+        "SUPPRESSED_COMPLETED"
+    )
+    assert suppressed_result["counted_amount"] == 0
+    assert suppressed_result["credited"] == 0.0
+    assert suppressed_result["completed"] is False
+
+    with database.connect() as conn:
+        cursor = conn.cursor()
+
+        cursor.execute(
+            '''
+            SELECT
+                state,
+                counted_amount,
+                credited,
+                completed,
+                condition_type_snapshot,
+                condition_trigger_snapshot,
+                condition_target_snapshot,
+                route_mode_snapshot,
+                route_target_snapshot,
+                require_unique_snapshot
+            FROM dink_event_progress
+            WHERE event_id = %s
+            ''',
+            (legit_event_id,)
+        )
+
+        assert cursor.fetchone() == (
+            "SUPPRESSED_COMPLETED",
+            0,
+            0,
+            False,
+            "DROP",
+            "Suppressed Replay Drop",
+            1,
+            "ALL",
+            None,
+            False
+        )
+
+    with database.connect() as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            "SELECT required_source_id_snapshot, "
+            "observed_source_id_snapshot "
+            "FROM dink_event_progress WHERE event_id = %s",
+            (legit_event_id,),
+        )
+        assert cursor.fetchone() == (
+            None if change_after_receipt else "synthetic_test_source",
+            "synthetic_test_source",
+        )
+
+    if change_after_receipt:
+        with database.connect() as conn:
+            cursor = conn.cursor()
+            cursor.execute(
+                "UPDATE tile_conditions SET required_source_id = %s "
+                "WHERE tile_id = %s",
+                ("synthetic_test_source", tile_id),
+            )
+        with pytest.raises(
+            ValueError, match="tile changed after the event was received"
+        ):
+            database.invalidate_bingo_evidence(subject_type='DINK_EVENT', subject_id=bad_event_id, reason_code='INCORRECT_EVIDENCE', review_source='DISCORD', reviewer_id=987654321, reviewer_name='Invalidation Reviewer')
+        with database.connect() as conn:
+            cursor = conn.cursor()
+            cursor.execute(
+                "SELECT COUNT(*) FROM evidence_invalidations "
+                "WHERE subject_type = %s AND subject_id = %s",
+                ("DINK_EVENT", bad_event_id),
+            )
+            assert cursor.fetchone()[0] == 0
+        return
+
+    invalidation_result = (
+        database.invalidate_bingo_evidence(
+            subject_type="DINK_EVENT",
+            subject_id=bad_event_id,
+            reason_code="INCORRECT_EVIDENCE",
+            review_source="DISCORD",
+            reviewer_id=987654321,
+            reviewer_name="Invalidation Reviewer"
+        )
+    )
+
+    # Removing the bad completion allows the later legitimate event
+    # to replay immediately, so the tile's final state is completed
+    # rather than reopened.
+    assert invalidation_result["reopened_tiles"] == []
+
+    with database.connect() as conn:
+        cursor = conn.cursor()
+
+        cursor.execute(
+            '''
+            SELECT
+                event_id,
+                state,
+                counted_amount,
+                credited,
+                completed
+            FROM dink_event_progress
+            WHERE event_id IN (%s, %s)
+            ORDER BY event_id
+            ''',
+            (
+                bad_event_id,
+                legit_event_id
+            )
+        )
+
+        progress_rows = cursor.fetchall()
+
+        assert progress_rows == [
+            (
+                bad_event_id,
+                "INVALIDATED",
+                1,
+                Decimal("1.000000000000"),
+                True
+            ),
+            (
+                legit_event_id,
+                "APPLIED",
+                1,
+                Decimal("1.000000000000"),
+                True
+            )
+        ]
+
+        cursor.execute(
+            '''
+            SELECT
+                points_awarded
+            FROM completed_tiles
+            WHERE team_id = %s
+              AND tile_id = %s
+            ''',
+            (
+                team.team_id,
+                tile_id
+            )
+        )
+
+        completion = cursor.fetchone()
+
+        assert completion is not None
+        assert float(completion[0]) == 6.0
+
+        cursor.execute(
+            '''
+            SELECT progress
+            FROM tile_condition_progress
+            WHERE team_id = %s
+              AND condition_id = (
+                  SELECT condition_id
+                  FROM tile_conditions
+                  WHERE tile_id = %s
+              )
+            ''',
+            (
+                team.team_id,
+                tile_id
+            )
+        )
+
+        assert cursor.fetchone()[0] == 1
+
+        cursor.execute(
+            '''
+            SELECT
+                player_points,
+                tiles_completed
+            FROM players
+            WHERE player_id = %s
+            ''',
+            (bad_player.player_id,)
+        )
+
+        bad_totals = cursor.fetchone()
+
+        cursor.execute(
+            '''
+            SELECT
+                player_points,
+                tiles_completed
+            FROM players
+            WHERE player_id = %s
+            ''',
+            (legit_player.player_id,)
+        )
+
+        legit_totals = cursor.fetchone()
+
+        cursor.execute(
+            '''
+            SELECT team_points
+            FROM teams
+            WHERE team_id = %s
+            ''',
+            (team.team_id,)
+        )
+
+        team_points = cursor.fetchone()[0]
+
+        cursor.execute(
+            '''
+            SELECT status
+            FROM dink_events
+            WHERE event_id = %s
+            ''',
+            (legit_event_id,)
+        )
+
+        legit_event_status = cursor.fetchone()[0]
+
+    assert float(bad_totals[0]) == 0.0
+    assert float(bad_totals[1]) == 0.0
+
+    assert float(legit_totals[0]) == 6.0
+    assert float(legit_totals[1]) == 1.0
+
+    assert float(team_points) == 6.0
+
+    # The event itself remains historically PROCESSED; its progress
+    # row carries the scoring lifecycle.
+    assert legit_event_status == "PROCESSED"
+
+    assert database.get_player_relevant_drop_summary(
+        bad_player.player_id
+    )["total_quantity"] == 0
+
+    assert database.get_player_relevant_drop_summary(
+        legit_player.player_id
+    )["total_quantity"] == 1

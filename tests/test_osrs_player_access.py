@@ -613,3 +613,36 @@ def test_team_drop_access_fails_closed_without_roster_or_coverage():
     ) == "unknown"
 
     assert fetch_log == ["Alice"]
+
+
+def test_unsired_access_remains_unverified():
+    from utils.osrs_content_access import (
+        build_access_profile_for_content,
+        get_content_access_requirement,
+    )
+
+    requirement = get_content_access_requirement("unsired")
+
+    assert requirement.display_name == "Abyssal Sire (Unsired)"
+    assert requirement.mandatory_skill_requirements == {
+        "slayer": 85,
+    }
+    assert requirement.required_quest_ids == ()
+    assert requirement.additional_access_flags == frozenset()
+    assert requirement.requirements_verified is False
+
+    profile = build_access_profile_for_content("unsired")
+
+    assert profile.effective_skill_requirements == {
+        "slayer": 85,
+    }
+    assert profile.access_flags == frozenset()
+
+    from utils.osrs_player_access import assess_player_source_access
+
+    assert assess_player_source_access(
+        profile,
+        {"slayer": 99},
+        source_id="unsired",
+        requirements_verified=requirement.requirements_verified,
+    ) == "unknown"

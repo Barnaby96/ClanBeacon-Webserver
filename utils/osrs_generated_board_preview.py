@@ -663,6 +663,170 @@ def build_reviewed_rex_drop_route_access_profiles(candidates):
     }
 
 
+def _build_reviewed_other_dagannoth_drop_route_access_profiles(
+    candidates, source_id,
+):
+    """Validate an exact Prime or Supreme DROP set before reviewing access.
+
+    Source/item mappings are fixed independently of the mutable catalogue.
+    This verifies source requirements, not live Dink drop-origin attribution.
+    """
+    from utils.board_generation import (
+        TileCandidate, TileCategory, TrackingSource,
+    )
+    from utils.osrs_drop_groups import get_drop_group_definition
+    from utils.osrs_drop_source_access_registry import (
+        build_reviewed_drop_source_access_profiles,
+    )
+
+    reviewed = {
+        'dagannoth_prime': (
+            'dagannoth_prime_uniques',
+            frozenset((
+                'seers_ring', 'skeletal_bottoms',
+                'skeletal_top', 'mud_battlestaff',
+            )),
+            'https://oldschool.runescape.wiki/w/Dagannoth_Prime',
+        ),
+        'dagannoth_supreme': (
+            'dagannoth_supreme_uniques',
+            frozenset((
+                'archers_ring', 'spined_chaps',
+                'spined_body', 'seercull',
+            )),
+            'https://oldschool.runescape.wiki/w/Dagannoth_Supreme',
+        ),
+    }
+
+    if source_id not in reviewed:
+        return {}
+
+    if not isinstance(candidates, (tuple, list)) or len(candidates) != 8:
+        return {}
+
+    group_id, items, boss_reference = reviewed[source_id]
+    expected_targets = frozenset((1, 2, 3, 4))
+
+    definition = get_drop_group_definition(group_id)
+
+    if (
+        definition is None
+        or tuple(definition.source_ids) != (source_id,)
+        or len(definition.drop_ids) != len(items)
+        or frozenset(definition.drop_ids) != items
+        or tuple(definition.drop_counting_modes)
+        != ('distinct_drops',) * 4
+    ):
+        return {}
+
+    observed_generic_targets = set()
+    observed_items = set()
+    seen_keys = set()
+
+    for candidate in candidates:
+        if (
+            not isinstance(candidate, TileCandidate)
+            or candidate.primary_category != TileCategory.DROP
+            or len(candidate.routes) != 1
+        ):
+            return {}
+
+        route = candidate.routes[0]
+
+        if (
+            route.route_type != TileCategory.DROP
+            or route.tracking_source != TrackingSource.DINK
+            or route.source_id != source_id
+            or route.drop_group_id != group_id
+            or route.boss_id is not None
+            or route.pet_id is not None
+            or route.pet_group_id is not None
+            or route.metric_id is not None
+            or route.skill_id is not None
+            or (
+                route.drop_id is not None
+                and route.drop_id not in items
+            )
+        ):
+            return {}
+
+        key = build_generated_board_candidate_key(candidate)
+
+        if key in seen_keys:
+            return {}
+
+        seen_keys.add(key)
+
+        if route.drop_id is None:
+            if (
+                route.target not in expected_targets
+                or route.target in observed_generic_targets
+            ):
+                return {}
+
+            observed_generic_targets.add(route.target)
+        else:
+            if (
+                route.target != 1
+                or route.drop_id in observed_items
+            ):
+                return {}
+
+            observed_items.add(route.drop_id)
+
+    if (
+        observed_generic_targets != expected_targets
+        or observed_items != items
+    ):
+        return {}
+
+    # The normal Waterbirth Island Dungeon route has alternatives.
+    # The 85 Agility shortcut and Slayer-only lair are not mandatory.
+    # These requirements do not establish individual combat readiness.
+    review = {
+        'source_id': source_id,
+        'content_id': source_id,
+        'requirements_reviewed': True,
+        'evidence_refs': (
+            boss_reference,
+            'https://oldschool.runescape.wiki/w/Waterbirth_Island_Dungeon',
+            'https://oldschool.runescape.wiki/w/Dagannoth_Kings',
+        ),
+    }
+
+    profiles = build_reviewed_drop_source_access_profiles(
+        (source_id,),
+        access_review_records=(review,),
+    )
+
+    if source_id not in profiles:
+        return {}
+
+    metadata = {
+        'group_source_mapping_verified': True,
+        'source_access_review_records': (review,),
+    }
+
+    return {
+        build_generated_board_candidate_key(candidate): (metadata,)
+        for candidate in candidates
+    }
+
+
+def build_reviewed_prime_drop_route_access_profiles(candidates):
+    """Return reviewed metadata for exactly eight Prime DROP tiles."""
+    return _build_reviewed_other_dagannoth_drop_route_access_profiles(
+        candidates, 'dagannoth_prime',
+    )
+
+
+def build_reviewed_supreme_drop_route_access_profiles(candidates):
+    """Return reviewed metadata for exactly eight Supreme DROP tiles."""
+    return _build_reviewed_other_dagannoth_drop_route_access_profiles(
+        candidates, 'dagannoth_supreme',
+    )
+
+
 def build_reviewed_five_boss_drop_route_access_profiles(candidates):
     """Supply opt-in reviewed DROP-group metadata for five curated bosses.
 
@@ -2320,6 +2484,28 @@ def get_opt_in_procedural_killcount_board_preview_summary(
             or candidate.routes[0].drop_group_id == 'dagannoth_rex_uniques'
         )
     )
+    # Review all eight Prime and eight Supreme DROP objectives separately.
+    # Match source OR group across every route so altered mappings and
+    # unexpected multi-route tiles cannot fall back to legacy handling.
+    # PET tiles remain outside this DROP-source review.
+    selected_prime_drop = tuple(
+        candidate for candidate in candidate_pool
+        if candidate.primary_category == TileCategory.DROP
+        and any(
+            route.source_id == 'dagannoth_prime'
+            or route.drop_group_id == 'dagannoth_prime_uniques'
+            for route in candidate.routes
+        )
+    )
+    selected_supreme_drop = tuple(
+        candidate for candidate in candidate_pool
+        if candidate.primary_category == TileCategory.DROP
+        and any(
+            route.source_id == 'dagannoth_supreme'
+            or route.drop_group_id == 'dagannoth_supreme_uniques'
+            for route in candidate.routes
+        )
+    )
     five_boss_sources = (
         'vorkath', 'kraken', 'sarachnis', 'giant_mole', 'scurrius',
     )
@@ -2469,7 +2655,8 @@ def get_opt_in_procedural_killcount_board_preview_summary(
     )
     reviewed_candidates = (
         selected_kc + selected_barrows_drop + selected_zulrah_drop
-        + selected_rex_drop + selected_five_boss_drop + selected_lunar_drop
+        + selected_rex_drop + selected_prime_drop + selected_supreme_drop
+        + selected_five_boss_drop + selected_lunar_drop
         + selected_chambers_drop + selected_theatre_drop + selected_tombs_drop
         + selected_araxxor_drop + selected_guardians_drop + selected_corporeal_drop
         + selected_fortis_drop + selected_nex_drop
@@ -2483,6 +2670,12 @@ def get_opt_in_procedural_killcount_board_preview_summary(
     )
     route_profiles.update(
         build_reviewed_rex_drop_route_access_profiles(selected_rex_drop)
+    )
+    route_profiles.update(
+        build_reviewed_prime_drop_route_access_profiles(selected_prime_drop)
+    )
+    route_profiles.update(
+        build_reviewed_supreme_drop_route_access_profiles(selected_supreme_drop)
     )
     route_profiles.update(
         build_reviewed_five_boss_drop_route_access_profiles(selected_five_boss_drop)
@@ -2542,6 +2735,12 @@ def get_opt_in_procedural_killcount_board_preview_summary(
     } | {
         build_generated_board_candidate_key(candidate)
         for candidate in selected_rex_drop
+    } | {
+        build_generated_board_candidate_key(candidate)
+        for candidate in selected_prime_drop
+    } | {
+        build_generated_board_candidate_key(candidate)
+        for candidate in selected_supreme_drop
     } | {
         build_generated_board_candidate_key(candidate)
         for candidate in selected_five_boss_drop

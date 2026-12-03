@@ -223,6 +223,17 @@ CURATED_CONTENT_ACCESS_REQUIREMENTS = (
         content_id="dagannoth_rex", display_name="Dagannoth Rex",
         requirements_verified=True,
     ),
+    # Normal Dagannoth Kings lair access has no universal mandatory
+    # skill or completed-quest gate. Optional shortcuts and Slayer-only
+    # areas are not universal requirements.
+    ContentAccessRequirement(
+        content_id="dagannoth_prime", display_name="Dagannoth Prime",
+        requirements_verified=True,
+    ),
+    ContentAccessRequirement(
+        content_id="dagannoth_supreme", display_name="Dagannoth Supreme",
+        requirements_verified=True,
+    ),
     ContentAccessRequirement(
         content_id="calvarion", display_name="Calvar'ion",
         requirements_verified=True,
@@ -230,6 +241,14 @@ CURATED_CONTENT_ACCESS_REQUIREMENTS = (
     ContentAccessRequirement(
         content_id="artio", display_name="Artio",
         requirements_verified=True,
+    ),
+    # Unsired source skill requirement. Task/alternative access
+    # has not been independently verified; retain unknown eligibility.
+    ContentAccessRequirement(
+        content_id="unsired",
+        display_name="Abyssal Sire (Unsired)",
+        mandatory_skill_requirements={"slayer": 85},
+        requirements_verified=False,
     ),
 )
 

@@ -712,3 +712,123 @@ def test_vorki_or_vorkath_unique_group_live_conversion():
         (1, "DROP", "Jar of decay", 1),
         (2, "PET", "Vorki", 1),
     }
+
+
+def test_generated_drop_source_restrictions_default_to_unrestricted():
+    """Catalogue sources alone must not activate restrictions."""
+    import pytest
+
+    from utils import osrs_generated_board_live_tiles as live
+    from utils.board_generation import TileCategory
+    from utils.osrs_tile_catalogue import (
+        get_curated_tile_generation_candidates,
+    )
+
+    candidates = [
+        candidate
+        for candidate in get_curated_tile_generation_candidates()
+        if candidate.primary_category == TileCategory.DROP
+        and len(candidate.routes) == 1
+        and candidate.routes[0].source_id == "dagannoth_prime"
+    ]
+
+    specific = next(
+        candidate for candidate in candidates
+        if candidate.routes[0].drop_id is not None
+    )
+    grouped = next(
+        candidate for candidate in candidates
+        if candidate.routes[0].drop_id is None
+        and candidate.routes[0].drop_group_id
+        == "dagannoth_prime_uniques"
+    )
+
+    for candidate in (specific, grouped):
+        payload = live.build_live_tile_payload_from_candidate(candidate)
+        assert payload["conditions"]
+        assert all(
+            "required_source_id" not in condition
+            for condition in payload["conditions"]
+        )
+
+    with pytest.raises(ValueError, match="verified Dink mapping"):
+        live.build_live_tile_payload_from_candidate(
+            specific,
+            approved_drop_source_ids=("dagannoth_prime",),
+        )
+
+    with pytest.raises(ValueError, match="canonical"):
+        live.build_live_tile_payload_from_candidate(
+            specific,
+            approved_drop_source_ids=("Dagannoth Prime",),
+        )
+
+
+def test_generated_drop_source_restrictions_propagate_when_approved(
+    monkeypatch,
+):
+    """Approved mappings reach both individual and grouped DROPs."""
+    from utils import database
+    from utils import osrs_generated_board_live_tiles as live
+    from utils.board_generation import TileCategory
+    from utils.osrs_generated_board_preview import (
+        build_generated_board_candidate_key,
+    )
+    from utils.osrs_tile_catalogue import (
+        get_curated_tile_generation_candidates,
+    )
+
+    monkeypatch.setitem(
+        database.DINK_VERIFIED_LOOT_SOURCE_IDS,
+        "synthetic test dagannoth source",
+        "dagannoth_prime",
+    )
+
+    candidates = [
+        candidate
+        for candidate in get_curated_tile_generation_candidates()
+        if candidate.primary_category == TileCategory.DROP
+        and len(candidate.routes) == 1
+        and candidate.routes[0].source_id == "dagannoth_prime"
+    ]
+
+    specific = next(
+        candidate for candidate in candidates
+        if candidate.routes[0].drop_id is not None
+    )
+    grouped = next(
+        candidate for candidate in candidates
+        if candidate.routes[0].drop_id is None
+        and candidate.routes[0].drop_group_id
+        == "dagannoth_prime_uniques"
+    )
+
+    selected = (specific, grouped)
+    keys = tuple(
+        build_generated_board_candidate_key(candidate)
+        for candidate in selected
+    )
+
+    payloads = live.build_live_tile_payloads_from_generated_board_keys(
+        keys,
+        generation_candidates=selected,
+        approved_drop_source_ids=("dagannoth_prime",),
+    )
+
+    assert len(payloads) == 2
+    assert all(
+        condition["required_source_id"] == "dagannoth_prime"
+        for payload in payloads
+        for condition in payload["conditions"]
+    )
+
+    unrestricted = live.build_live_tile_payloads_from_generated_board_keys(
+        keys,
+        generation_candidates=selected,
+    )
+
+    assert all(
+        "required_source_id" not in condition
+        for payload in unrestricted
+        for condition in payload["conditions"]
+    )

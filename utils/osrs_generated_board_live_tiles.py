@@ -23,6 +23,37 @@ from utils.osrs_tile_template_expansion import (
 from utils.osrs_drop_group_data import DROP_ROW_DATA
 
 
+
+def _validate_approved_drop_source_ids(source_ids):
+    """Validate explicitly approved source restrictions."""
+    if not isinstance(source_ids, (tuple, list, set, frozenset)):
+        raise ValueError("Approved DROP sources must be a collection.")
+
+    if any(
+        not isinstance(source_id, str)
+        or not source_id
+        or canonical_id(source_id) != source_id
+        for source_id in source_ids
+    ):
+        raise ValueError("Approved DROP source IDs must be canonical.")
+
+    approved = frozenset(source_ids)
+
+    if approved:
+        from utils.database import DINK_VERIFIED_LOOT_SOURCE_IDS
+
+        mapped_ids = frozenset(
+            DINK_VERIFIED_LOOT_SOURCE_IDS.values()
+        )
+
+        if not approved.issubset(mapped_ids):
+            raise ValueError(
+                "Approved DROP source lacks a verified Dink mapping."
+            )
+
+    return approved
+
+
 def _get_drop_name(drop_id):
     matching_names = {
         drop_name
@@ -107,7 +138,9 @@ def _get_pet_name(pet_id):
     return next(iter(matching_names))
 
 
-def _build_live_condition(route, completion_path):
+def _build_live_condition(
+    route, completion_path, *, approved_drop_source_ids=(),
+):
     if route.route_type == TileCategory.SKILL:
         if route.metric_id is None:
             raise ValueError(
@@ -147,15 +180,25 @@ def _build_live_condition(route, completion_path):
             f"Unsupported generated route type: {route.route_type}"
         )
 
-    return {
+    condition = {
         "completion_path": completion_path,
         "condition_type": condition_type,
         "condition_trigger": condition_trigger,
         "target": int(route.target),
     }
 
+    if (
+        condition_type == "DROP"
+        and route.source_id in approved_drop_source_ids
+    ):
+        condition["required_source_id"] = route.source_id
 
-def _build_drop_group_conditions(route, completion_path):
+    return condition
+
+
+def _build_drop_group_conditions(
+    route, completion_path, *, approved_drop_source_ids=(),
+):
     definition = get_drop_group_definition(
         route.drop_group_id
     )
@@ -186,7 +229,7 @@ def _build_drop_group_conditions(route, completion_path):
         else 1
     )
 
-    return [
+    conditions = [
         {
             "completion_path": completion_path,
             "condition_type": "DROP",
@@ -196,8 +239,19 @@ def _build_drop_group_conditions(route, completion_path):
         for drop_name in definition.distinct_drop_names
     ]
 
+    if route.source_id in approved_drop_source_ids:
+        for condition in conditions:
+            condition["required_source_id"] = route.source_id
 
-def build_live_tile_payload_from_candidate(candidate):
+    return conditions
+
+
+def build_live_tile_payload_from_candidate(
+    candidate, *, approved_drop_source_ids=(),
+):
+    approved_drop_source_ids = (
+        _validate_approved_drop_source_ids(approved_drop_source_ids)
+    )
     if candidate.route_mode == RouteMode.SINGLE:
         route = candidate.routes[0]
 
@@ -209,6 +263,7 @@ def build_live_tile_payload_from_candidate(candidate):
             conditions = _build_drop_group_conditions(
                 route,
                 completion_path=1,
+                approved_drop_source_ids=approved_drop_source_ids,
             )
             completion_paths = [
                 {
@@ -225,6 +280,7 @@ def build_live_tile_payload_from_candidate(candidate):
                 _build_live_condition(
                     route,
                     completion_path=1,
+                    approved_drop_source_ids=approved_drop_source_ids,
                 )
             ]
             completion_paths = [
@@ -255,6 +311,7 @@ def build_live_tile_payload_from_candidate(candidate):
                     _build_drop_group_conditions(
                         route,
                         completion_path=path_number,
+                        approved_drop_source_ids=approved_drop_source_ids,
                     )
                 )
 
@@ -274,6 +331,7 @@ def build_live_tile_payload_from_candidate(candidate):
                     _build_live_condition(
                         route,
                         completion_path=path_number,
+                        approved_drop_source_ids=approved_drop_source_ids,
                     )
                 )
 
@@ -310,6 +368,7 @@ def build_live_tile_payload_from_candidate(candidate):
             _build_live_condition(
                 route,
                 completion_path=1,
+                approved_drop_source_ids=approved_drop_source_ids,
             )
             for route in candidate.routes
         ]
@@ -330,6 +389,7 @@ def build_live_tile_payload_from_candidate(candidate):
             _build_live_condition(
                 route,
                 completion_path=1,
+                approved_drop_source_ids=approved_drop_source_ids,
             )
             for route in candidate.routes
         ]
@@ -373,6 +433,7 @@ def build_live_tile_payloads_from_generated_board_keys(
     tile_keys,
     *,
     generation_candidates=None,
+    approved_drop_source_ids=(),
 ):
     tile_keys = tuple(tile_keys)
 
@@ -403,7 +464,8 @@ def build_live_tile_payloads_from_generated_board_keys(
 
     return tuple(
         build_live_tile_payload_from_candidate(
-            candidate_by_key[tile_key]
+            candidate_by_key[tile_key],
+            approved_drop_source_ids=approved_drop_source_ids,
         )
         for tile_key in tile_keys
     )
