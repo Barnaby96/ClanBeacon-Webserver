@@ -347,5 +347,5 @@ def edit_player(player_id):
 @admin_required
 def delete_player(player_id):
     remove_player(player_id)
-    flash('Player deleted successfully!', 'success')
+    flash('Player removed from the event. Registration preserved.', 'success')
     return redirect(url_for('player_management.player_list'))

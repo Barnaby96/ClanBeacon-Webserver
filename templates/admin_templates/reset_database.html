@@ -1,11 +1,1 @@
-{% extends "base.html" %}
-
-{% block content %}
-<div class="container">
-    <h2>Reset Database</h2>
-    <h3>Only submit this form when you are starting a fresh bingo. This will wipe all previous bingo data!</h3>
-    <form action="/admin/reset_database" method="post">
-        <input type="submit" value="Submit">
-    </form>
-</div>
-{% endblock %}
+{# Retired: use the protected Bingo Setup event reset. #}

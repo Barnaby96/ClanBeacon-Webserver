@@ -396,11 +396,16 @@ def process_pending_dink_events(
             raw_payload
         )
 
-        result = database.process_dink_event_progress(
-            event_id=event_id,
-            player_id=player_id,
-            event_progress=event_progress
-        )
+        try:
+            result = database.process_dink_event_progress(
+                event_id=event_id,
+                player_id=player_id,
+                event_progress=event_progress
+            )
+        except database.DinkIdentityResetError:
+            # An unlink occurred after the pending events were selected.
+            # Preserve the historical event and continue without credit.
+            continue
 
         completion_notifications.notify_progress_completions(
             result["progress"]
@@ -518,11 +523,16 @@ def ingest_dink_event(data, img_file=None):
     scoring_ignored = received_status == 'IGNORED'
 
     def update_ingested_identity(event_id, player_id, status):
-        database.update_dink_event_identity(
+        updated = database.update_dink_event_identity(
             event_id,
             player_id,
             'IGNORED' if scoring_ignored else status
         )
+
+        if not updated:
+            raise database.DinkIdentityResetError(
+                "Dink event predates an identity verification reset."
+            )
 
     if scoring_ignored:
         cleanup_ignored_dink_event(event_id)
@@ -539,119 +549,131 @@ def ingest_dink_event(data, img_file=None):
             screenshot_sha256
         )
 
-    identity = database.get_dink_identity_by_hash(
-        dink_account_hash
-    )
-
-    if identity is not None and identity[3] == 'LINKED':
-        player_id = identity[1]
-        linked_player = database.get_player_by_id(
-            player_id
+    try:
+        identity = database.get_dink_identity_by_hash(
+            dink_account_hash
         )
 
-        if linked_player is None:
-            update_ingested_identity(
-                event_id,
-                None,
-                'PENDING_IDENTITY'
+        if identity is not None and identity[3] == 'LINKED':
+            player_id = identity[1]
+            linked_player = database.get_player_by_id(
+                player_id
             )
 
-            return {
-                'event_id': event_id,
-                'scoring_ignored': scoring_ignored,
-                'status': 'CONFLICT',
-                'player_id': None,
-                'observations': None
-            }
-
-        linked_player_name = db_entities.Player(
-            linked_player
-        ).player_name
-
-        if linked_player_name.lower() != player_name.lower():
-            update_ingested_identity(
-                event_id,
-                None,
-                'PENDING_IDENTITY'
-            )
-
-            return {
-                'event_id': event_id,
-                'scoring_ignored': scoring_ignored,
-                'status': 'CONFLICT',
-                'player_id': None,
-                'observations': None
-            }
-
-        update_ingested_identity(
-            event_id,
-            player_id,
-            'RECEIVED'
-        )
-
-        return {
-            'event_id': event_id,
-            'scoring_ignored': scoring_ignored,
-            'status': 'LINKED',
-            'player_id': player_id,
-            'observations': (
-                database.count_dink_hash_observations(
-                    dink_account_hash
+            if linked_player is None:
+                update_ingested_identity(
+                    event_id,
+                    None,
+                    'PENDING_IDENTITY'
                 )
+
+                return {
+                    'event_id': event_id,
+                    'scoring_ignored': scoring_ignored,
+                    'status': 'CONFLICT',
+                    'player_id': None,
+                    'observations': None
+                }
+
+            linked_player_name = db_entities.Player(
+                linked_player
+            ).player_name
+
+            if linked_player_name.lower() != player_name.lower():
+                update_ingested_identity(
+                    event_id,
+                    None,
+                    'PENDING_IDENTITY'
+                )
+
+                return {
+                    'event_id': event_id,
+                    'scoring_ignored': scoring_ignored,
+                    'status': 'CONFLICT',
+                    'player_id': None,
+                    'observations': None
+                }
+
+            update_ingested_identity(
+                event_id,
+                player_id,
+                'RECEIVED'
             )
-        }
 
-    identity_status = database.record_pending_dink_identity(
-        dink_account_hash,
-        player_name
-    )
+            return {
+                'event_id': event_id,
+                'scoring_ignored': scoring_ignored,
+                'status': 'LINKED',
+                'player_id': player_id,
+                'observations': (
+                    database.count_dink_hash_observations(
+                        dink_account_hash
+                    )
+                )
+            }
 
-    if identity_status == 'CONFLICT':
-        update_ingested_identity(
-            event_id,
-            None,
-            'PENDING_IDENTITY'
+        identity_status = database.record_pending_dink_identity(
+            dink_account_hash,
+            player_name,
+            event_id=event_id
         )
+
+        if identity_status == 'CONFLICT':
+            update_ingested_identity(
+                event_id,
+                None,
+                'PENDING_IDENTITY'
+            )
+
+            return {
+                'event_id': event_id,
+                'scoring_ignored': scoring_ignored,
+                'status': 'CONFLICT',
+                'player_id': None,
+                'observations': None
+            }
+
+        link_result = database.try_link_dink_identity(
+            dink_account_hash,
+            player_name,
+            event_id=event_id
+        )
+
+        if link_result['status'] == 'LINKED':
+            update_ingested_identity(
+                event_id,
+                link_result['player_id'],
+                'RECEIVED'
+            )
+
+            process_pending_dink_events(
+                dink_account_hash,
+                link_result['player_id']
+            )
+
+        else:
+            update_ingested_identity(
+                event_id,
+                None,
+                'PENDING_IDENTITY'
+            )
 
         return {
             'event_id': event_id,
             'scoring_ignored': scoring_ignored,
-            'status': 'CONFLICT',
+            'status': link_result['status'],
+            'player_id': link_result['player_id'],
+            'observations': link_result['observations']
+        }
+    except database.DinkIdentityResetError:
+        # Keep the stored event for review without automatic credit.
+        return {
+            'event_id': event_id,
+            'scoring_ignored': False,
+            'status': 'PENDING',
             'player_id': None,
             'observations': None
         }
-
-    link_result = database.try_link_dink_identity(
-        dink_account_hash,
-        player_name
-    )
-
-    if link_result['status'] == 'LINKED':
-        update_ingested_identity(
-            event_id,
-            link_result['player_id'],
-            'RECEIVED'
-        )
-
-        process_pending_dink_events(
-            dink_account_hash,
-            link_result['player_id']
-        )
-
-    else:
-        update_ingested_identity(
-            event_id,
-            None,
-            'PENDING_IDENTITY'
-        )
-
-    return {
-        'event_id': event_id,
-        'scoring_ignored': scoring_ignored,
-        'status': link_result['status'],
-        'player_id': link_result['player_id'],
-        'observations': link_result['observations']
-    }
 
 
 # function to parse death data
@@ -1319,13 +1341,23 @@ def handle_request(provided_secret):
                 or ingestion_result["event_id"]
             )
 
-            processing_result = (
-                database.process_dink_event_progress(
-                    event_id=processing_event_id,
-                    player_id=ingestion_result["player_id"],
-                    event_progress=event_progress
+            try:
+                processing_result = (
+                    database.process_dink_event_progress(
+                        event_id=processing_event_id,
+                        player_id=ingestion_result["player_id"],
+                        event_progress=event_progress
+                    )
                 )
-            )
+            except database.DinkIdentityResetError:
+                # Acknowledge the receipt without scoring the event.
+                # Do not clean up or alter the historical evidence.
+                processing_result = None
+                ingestion_result.update({
+                    "status": "PENDING",
+                    "player_id": None,
+                    "observations": None
+                })
 
         if processing_result is not None:
             completion_notifications.notify_progress_completions(

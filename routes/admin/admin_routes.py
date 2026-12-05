@@ -63,6 +63,75 @@ def user_accounts():
                 url_for('admin_routes.user_accounts')
             )
 
+        if action == 'unlink_character':
+            from flask import current_app, session
+            from itsdangerous import BadData, URLSafeTimedSerializer
+
+            serializer = URLSafeTimedSerializer(
+                current_app.secret_key,
+                salt="clanbeacon-organiser-character-unlink-v1"
+            )
+
+            token = request.form.get('unlink_token', '')
+            session_nonce = session.get('character_unlink_nonce')
+
+            try:
+                state = serializer.loads(token, max_age=1800)
+            except BadData:
+                abort(400)
+
+            if (
+                not isinstance(state, dict)
+                or not isinstance(session_nonce, str)
+                or not isinstance(state.get("nonce"), str)
+                or not secrets.compare_digest(
+                    state["nonce"], session_nonce
+                )
+                or state.get("actor_id") != str(current_user.id)
+                or state.get("user_id") != target_user_id
+            ):
+                abort(400)
+
+            confirmation_username = request.form.get(
+                "confirmation_username", ""
+            )
+
+            if confirmation_username != state["username"]:
+                flash(
+                    "Type the account username exactly to unlink its character.",
+                    "danger"
+                )
+                return redirect(url_for('admin_routes.user_accounts'))
+
+            try:
+                result = database.unlink_dashboard_character(
+                    target_user_id,
+                    state["player_id"],
+                    confirmation={
+                        "username": confirmation_username,
+                        "player_name": state["player_name"],
+                        "reset_at": state["reset_at"]
+                    }
+                )
+            except ValueError as error:
+                flash(str(error), "danger")
+            else:
+                current_app.logger.info(
+                    "Character unlink: organiser=%s user=%s player=%s",
+                    current_user.id,
+                    result["user_id"],
+                    result["player_id"]
+                )
+                flash(
+                    f'Unlinked {result["player_name"]} from '
+                    f'{result["username"]}. Discord registration and '
+                    'Dink verification have been reset. Character and '
+                    'Bingo records have been preserved.',
+                    "success"
+                )
+
+            return redirect(url_for('admin_routes.user_accounts'))
+
         if action == 'reset_password':
             target_user = database.get_user_by_id(
                 target_user_id
@@ -180,9 +249,57 @@ def user_accounts():
 
     users = database.get_dashboard_users()
 
+    from flask import current_app, session
+    from itsdangerous import URLSafeTimedSerializer
+
+    if not isinstance(session.get("character_unlink_nonce"), str):
+        session["character_unlink_nonce"] = secrets.token_urlsafe(32)
+
+    serializer = URLSafeTimedSerializer(
+        current_app.secret_key,
+        salt="clanbeacon-organiser-character-unlink-v1"
+    )
+
+    unlink_forms = {}
+    displayed_users = {user[0]: user for user in users}
+
+    for (
+        user_id,
+        username,
+        player_id,
+        player_name,
+        reset_at,
+        unlink_allowed
+    ) in database.get_dashboard_character_unlink_states():
+        displayed = displayed_users.get(user_id)
+
+        if (
+            not unlink_allowed
+            or displayed is None
+            or displayed[1] != username
+            or displayed[5] != player_id
+            or displayed[6] != player_name
+        ):
+            continue
+
+        unlink_forms[user_id] = serializer.dumps({
+            "nonce": session["character_unlink_nonce"],
+            "actor_id": str(current_user.id),
+            "user_id": user_id,
+            "username": username,
+            "player_id": player_id,
+            "player_name": player_name,
+            "reset_at": (
+                reset_at.isoformat()
+                if reset_at is not None
+                else None
+            )
+        })
+
     return render_template(
         'admin_templates/user_accounts.html',
         users=users,
+        unlink_forms=unlink_forms,
         account_roles=[
             'PLAYER',
             'ADMIN',
@@ -1790,14 +1907,20 @@ def bingo_setup():
                     'danger'
                 )
             else:
-                database.reset_bingo_event_data()
-
-                flash(
-                    'Bingo event data has been reset. Dashboard accounts and '
-                    'Dink identity records were kept. Teams, players and '
-                    'Dink player links were cleared.',
-                    'success'
-                )
+                try:
+                    database.reset_bingo_event_data(
+                        expected_competition_id=reset_competition_id
+                    )
+                except ValueError as error:
+                    flash(str(error), 'danger')
+                else:
+                    flash(
+                        'Bingo event data has been reset. Player registrations, '
+                        'dashboard accounts, Discord and Dink links were kept. '
+                        'Teams, team assignments and current event progress '
+                        'were cleared.',
+                        'success'
+                    )
 
             return redirect(url_for('admin_routes.bingo_setup'))
 
@@ -1972,16 +2095,6 @@ def bingo_setup():
 
 
 
-@admin_routes.route('/reset_database', methods=['GET', 'POST'])
-@admin_required
-def reset_database():
-    if not current_user.is_admin:
-        flash("You do not have permission to access this page.", "danger")
-        return redirect(url_for('home'))
-    if request.method == 'POST':
-        database.reset_tables()
-        flash("Database reset successfully.")
-    return render_template('admin_templates/reset_database.html')
 
 
 @admin_routes.route('/start_tracking', methods=['GET', 'POST'])

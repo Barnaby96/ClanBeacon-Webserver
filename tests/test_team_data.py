@@ -200,7 +200,7 @@ def test_team_page_competition_countdown(
     if has_timing:
         database.import_wom_competition(
             123456,
-            {},
+            {"CountdownTeam": ["CountdownPlayer"]},
             "Countdown Test",
             competition_starts_at=(
                 "2026-09-05T16:00:00.000Z"

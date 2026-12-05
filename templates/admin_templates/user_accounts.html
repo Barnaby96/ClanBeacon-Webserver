@@ -46,6 +46,11 @@
                     and organiser access. You cannot remove organiser access
                     from your own account.
                 </p>
+                <p class="osrs-panel-description">
+                    Character unlinking resets dashboard, Discord and Dink
+                    associations without deleting character or Bingo records.
+                    Unlinking is unavailable during an active Bingo event.
+                </p>
             </header>
 
             <div class="osrs-panel-body">
@@ -78,6 +83,28 @@
                                 <td>
                                     {% if user[6] %}
                                         {{ user[6] }}
+                                        {% if unlink_forms.get(user[0]) %}
+                                            <form
+                                                class="osrs-user-unlink-form"
+                                                action="{{ url_for('admin_routes.user_accounts') }}"
+                                                method="post"
+                                                data-username="{{ user[1] }}"
+                                                data-player-name="{{ user[6] }}"
+                                            >
+                                                <input type="hidden" name="action" value="unlink_character">
+                                                <input type="hidden" name="user_id" value="{{ user[0] }}">
+                                                <input type="hidden" name="unlink_token" value="{{ unlink_forms[user[0]] }}">
+                                                <input type="hidden" name="confirmation_username" value="">
+                                                <button
+                                                    class="osrs-button osrs-danger-button"
+                                                    type="submit"
+                                                >
+                                                    Unlink Character
+                                                </button>
+                                            </form>
+                                        {% else %}
+                                            <div>Unlinking unavailable</div>
+                                        {% endif %}
                                     {% else %}
                                         Not linked
                                     {% endif %}
@@ -207,5 +234,39 @@
             ).value = confirmation;
         });
     });
+
+    document.querySelectorAll('.osrs-user-unlink-form').forEach((form) => {
+        form.addEventListener('submit', (event) => {
+            const username = form.dataset.username;
+            const playerName = form.dataset.playerName;
+
+            const warning = [
+                `Unlink ${playerName} from ${username}?`,
+                'This removes the dashboard association, Discord registration and Dink verification.',
+                'Character records, team assignments, Bingo progress and historical evidence will be preserved.',
+                'The player must register again, relink their dashboard account and complete fresh Dink verification.',
+                `Type ${username} exactly to confirm.`
+            ].join('\n\n');
+
+            const confirmation = window.prompt(warning);
+
+            if (confirmation !== username) {
+                event.preventDefault();
+
+                if (confirmation !== null) {
+                    window.alert(
+                        'Character unlink cancelled. The username did not match exactly.'
+                    );
+                }
+
+                return;
+            }
+
+            form.querySelector(
+                'input[name="confirmation_username"]'
+            ).value = confirmation;
+        });
+    });
+
 </script>
 {% endblock %}

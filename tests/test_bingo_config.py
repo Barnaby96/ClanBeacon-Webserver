@@ -1026,7 +1026,7 @@ def test_bingo_setup_reset_refuses_wrong_password(
         assert cursor.fetchone()[0] == 1
 
 
-def test_bingo_setup_reset_clears_event_data_teams_players_and_unlinks_dink_identities(
+def test_bingo_setup_reset_clears_event_data_and_preserves_registrations(
     client
 ):
     create_admin_user()
@@ -1128,9 +1128,10 @@ def test_bingo_setup_reset_clears_event_data_teams_players_and_unlinks_dink_iden
         "Test Team"
     ) is None
 
-    assert database.get_player_by_name(
-        "Test Player"
-    ) is None
+    player = database.get_player_by_name("Test Player")
+    assert player is not None
+    assert player[0] == player_id
+    assert player[5] is None
 
     with database.connect() as conn:
         cursor = conn.cursor()
@@ -1153,7 +1154,7 @@ def test_bingo_setup_reset_clears_event_data_teams_players_and_unlinks_dink_iden
             ''',
             ("Bingo Setup Admin",)
         )
-        assert cursor.fetchone()[0] is None
+        assert cursor.fetchone()[0] == player_id
 
         cursor.execute(
             '''
@@ -1178,12 +1179,9 @@ def test_bingo_setup_reset_clears_event_data_teams_players_and_unlinks_dink_iden
             ("reset-test-hash",)
         )
 
-        assert cursor.fetchone() == (
-            None,
-            "Test Player",
-            "PENDING",
-            None
-        )
+        identity = cursor.fetchone()
+        assert identity[:3] == (player_id, "Test Player", "LINKED")
+        assert identity[3] is not None
 
 
 @pytest.mark.parametrize("role", ["ADMIN", "PLAYER"])
@@ -1549,3 +1547,55 @@ def test_bingo_setup_wom_manual_refresh_busy_does_not_audit(
     )
 
     assert database.get_recent_wom_refresh_audit_rows() == []
+
+
+
+def test_bingo_setup_reset_refuses_active_event(client, monkeypatch):
+    create_admin_user()
+    login_admin(client)
+    monkeypatch.setenv("TRACKING", "FALSE")
+    database.import_wom_competition(123456, {"Active Reset Team": ["Active Reset Player"]}, "active-reset")
+    with database.connect() as conn:
+        cursor = conn.cursor()
+        cursor.execute("""
+            INSERT INTO bingo_config (config_id, wom_competition_id,
+                wom_competition_starts_at, wom_competition_ends_at)
+            VALUES (1, 123456, clock_timestamp() - INTERVAL '1 hour',
+                clock_timestamp() + INTERVAL '1 hour')
+            ON CONFLICT (config_id) DO UPDATE SET
+                wom_competition_id = EXCLUDED.wom_competition_id,
+                wom_competition_starts_at = EXCLUDED.wom_competition_starts_at,
+                wom_competition_ends_at = EXCLUDED.wom_competition_ends_at
+        """)
+        conn.commit()
+    response = client.post("/admin/bingo_setup", data={
+        "action": "reset_bingo_data", "reset_password": "test-password",
+        "reset_competition_id": "123456"
+    }, follow_redirects=True)
+    assert response.status_code == 200
+    assert "Bingo event data cannot be reset during an active event." in response.get_data(as_text=True)
+    assert database.get_wom_competition_id() == 123456
+    assert database.get_team_by_name("Active Reset Team") is not None
+    assert database.get_player_by_name("Active Reset Player") is not None
+
+
+def test_event_reset_refuses_stale_competition_confirmation(client):
+    import pytest
+    database.import_wom_competition(123456, {"Reset Guard Team": ["Reset Guard Player"]},
+        "reset-guard", competition_starts_at="2020-01-01T00:00:00Z",
+        competition_ends_at="2020-01-02T00:00:00Z")
+    with pytest.raises(ValueError, match="configured competition has changed"):
+        database.reset_bingo_event_data(expected_competition_id=123455)
+    assert database.get_wom_competition_id() == 123456
+    assert database.get_team_by_name("Reset Guard Team") is not None
+    assert database.get_player_by_name("Reset Guard Player") is not None
+
+
+def test_event_reset_refuses_incomplete_competition_timing(client):
+    import pytest
+    database.import_wom_competition(123456, {"Reset Guard Team": ["Reset Guard Player"]}, "reset-guard")
+    with pytest.raises(ValueError, match="Competition timing is incomplete or invalid"):
+        database.reset_bingo_event_data(expected_competition_id=123456)
+    assert database.get_wom_competition_id() == 123456
+    assert database.get_team_by_name("Reset Guard Team") is not None
+    assert database.get_player_by_name("Reset Guard Player") is not None

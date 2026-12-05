@@ -980,16 +980,136 @@ class UserCog(commands.Cog):
     ):
         await ctx.defer(ephemeral=True)
 
+        registration_started_at = (
+            database.get_discord_registration_started_at()
+        )
+
         existing_link = database.get_player_by_discord_user_id(ctx.author.id)
         if existing_link is not None:
             player = db_entities.Player(existing_link)
 
-            database.link_player_to_discord(
+            if str(rsn).strip().casefold() != player.player_name.casefold():
+                # This is a different character, not a Discord name refresh.
+                # The database helper independently rechecks lifecycle and ownership.
+                timing = database.get_wom_competition_timing()
+                if timing is not None and (
+                    timing["starts_at"] <= registration_started_at < timing["ends_at"]
+                ):
+                    await ctx.respond(
+                        "Characters cannot be switched during an active Bingo event.",
+                        ephemeral=True
+                    )
+                    return
+
+                def resolve_target():
+                    member = get_group_member(rsn)
+                    if member is None:
+                        raise ValueError("The requested character was not found in the configured Wise Old Man group.")
+                    name = str(member.get("displayName") or "").strip()
+                    raw_id = member.get("id")
+                    if raw_id is None:
+                        raw_id = member.get("playerId")
+                    try:
+                        wom_id = int(raw_id)
+                    except (ValueError, TypeError):
+                        raise ValueError("The requested character has no valid WOM identity. Contact an organiser.")
+                    if not name or wom_id <= 0:
+                        raise ValueError("The requested character has no valid WOM identity. Contact an organiser.")
+                    return name, wom_id
+
+                try:
+                    target_name, target_wom_id = resolve_target()
+                except (WiseOldManError, ValueError) as error:
+                    await ctx.respond(str(error), ephemeral=True)
+                    return
+
+                if target_name.casefold() == player.player_name.casefold():
+                    await ctx.respond("This is your existing character. Run `/register` with its current name.", ephemeral=True)
+                    return
+
+                import time
+                actor_id = ctx.author.id
+                old_player_id = player.player_id
+                view = discord.ui.View(timeout=60)
+                confirm = discord.ui.Button(label="Confirm character change", style=discord.ButtonStyle.danger)
+                cancel = discord.ui.Button(label="Cancel", style=discord.ButtonStyle.secondary)
+                deadline = time.monotonic() + 60
+                finished = False
+
+                async def claim_confirmation(interaction):
+                    nonlocal finished
+                    if interaction.user.id != actor_id:
+                        await interaction.response.send_message("This confirmation belongs to another participant.", ephemeral=True)
+                        return False
+                    if finished or time.monotonic() >= deadline:
+                        await interaction.response.send_message("This confirmation is no longer available. Run `/register` again.", ephemeral=True)
+                        return False
+                    # Claim before awaiting, so repeat or concurrent clicks cannot switch twice.
+                    finished = True
+                    view.stop()
+                    await interaction.response.defer(ephemeral=True)
+                    return True
+
+                async def confirm_switch(interaction):
+                    if not await claim_confirmation(interaction):
+                        return
+                    try:
+                        # Recheck membership after the participant confirms the exact target.
+                        if resolve_target() != (target_name, target_wom_id):
+                            raise ValueError("The WOM character changed. Run /register again.")
+                        result = database.switch_registered_character(
+                            actor_id, old_player_id, target_name, target_wom_id,
+                            interaction.user.display_name, interaction.user.name,
+                            registration_started_at=registration_started_at
+                        )
+                    except (WiseOldManError, ValueError) as error:
+                        await interaction.followup.send(str(error), ephemeral=True)
+                        return
+                    dashboard_message = (
+                        "Your existing dashboard account has been retained. "
+                        if result["dashboard_linked"] else
+                        "You can link your dashboard account using the normal link code. "
+                    )
+                    await interaction.followup.send(
+                        f"Character switch complete. You are now registered as **{result['player_name']}**. "
+                        + dashboard_message
+                        + "Three fresh Dink observations are required. Team assignments are managed through WOM.",
+                        ephemeral=True
+                    )
+
+                async def cancel_switch(interaction):
+                    if await claim_confirmation(interaction):
+                        await interaction.followup.send("Character change cancelled. Your registration is unchanged.", ephemeral=True)
+
+                confirm.callback = confirm_switch
+                cancel.callback = cancel_switch
+                view.add_item(confirm)
+                view.add_item(cancel)
+                await ctx.respond(
+                    f"You are currently registered as **{player.player_name}**. "
+                    f"Switch to **{target_name}**? Your dashboard account will be retained, "
+                    "previous progress will not be transferred, and fresh Dink verification will be required. "
+                    "Team assignments remain managed through WOM. This confirmation expires after 60 seconds.",
+                    ephemeral=True, view=view
+                )
+                return
+
+            refreshed = database.link_player_to_discord(
                 player.player_id,
                 ctx.author.id,
                 ctx.author.display_name,
-                ctx.author.name
+                ctx.author.name,
+                refresh_only=True,
+                registration_started_at=registration_started_at
             )
+
+            if not refreshed:
+                await ctx.respond(
+                    "Your registration changed whilst this command "
+                    "was processing. Please run `/register` again.",
+                    ephemeral=True
+                )
+                return
 
             await ctx.respond(
                 f"Your Discord account is already linked to "
@@ -1037,12 +1157,22 @@ class UserCog(commands.Cog):
             )
             return
 
-        database.link_player_to_discord(
+        linked = database.link_player_to_discord(
             player.player_id,
             ctx.author.id,
             ctx.author.display_name,
-            ctx.author.name
+            ctx.author.name,
+            registration_started_at=registration_started_at
         )
+
+        if not linked:
+            await ctx.respond(
+                "Registration could not be completed because "
+                "the character or Discord association changed. "
+                "Please run `/register` again.",
+                ephemeral=True
+            )
+            return
 
         await ctx.respond(
             f"Registration complete. Your Discord account is now "

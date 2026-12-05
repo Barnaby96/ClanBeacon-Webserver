@@ -4639,3 +4639,178 @@ def test_source_aware_suppressed_dink_replay(
     assert database.get_player_relevant_drop_summary(
         legit_player.player_id
     )["total_quantity"] == 1
+
+
+
+@pytest.mark.parametrize(
+    "reset_player,reset_hash",
+    [
+        pytest.param(True, False, id="player-boundary"),
+        pytest.param(False, True, id="hash-boundary"),
+        pytest.param(True, True, id="combined-boundaries"),
+    ]
+)
+def test_dink_identity_reset_requires_fresh_observations(
+    reset_player,
+    reset_hash
+):
+    database.add_team("Reset Test Team", 0, "")
+
+    team = db_entities.Team(
+        database.get_team_by_name("Reset Test Team")
+    )
+
+    database.add_player(
+        "Reset Tester",
+        0,
+        0,
+        0,
+        team.team_id,
+        0
+    )
+
+    player = db_entities.Player(
+        database.get_player_by_name("Reset Tester")
+    )
+
+    account_hash = "dink-reset-boundary-test-hash"
+
+    with database.connect() as conn:
+        cursor = conn.cursor()
+
+        for number in range(3):
+            cursor.execute(
+                """
+                INSERT INTO dink_events (
+                    event_fingerprint,
+                    dink_account_hash,
+                    player_name,
+                    event_type,
+                    raw_payload,
+                    status,
+                    received_at
+                )
+                VALUES (
+                    %s,
+                    %s,
+                    'Reset Tester',
+                    'KILL_COUNT',
+                    '{}'::jsonb,
+                    'PENDING_IDENTITY',
+                    CURRENT_TIMESTAMP - INTERVAL '1 hour'
+                )
+                """,
+                (
+                    f"historical-reset-event-{number}",
+                    account_hash
+                )
+            )
+
+        cursor.execute(
+            """
+            SELECT *
+            FROM dink_events
+            ORDER BY event_id
+            """
+        )
+        historical_events = cursor.fetchall()
+
+        cursor.execute("SELECT clock_timestamp()")
+        reset_at = cursor.fetchone()[0]
+
+        if reset_player:
+            cursor.execute(
+                """
+                INSERT INTO player_identity_resets (
+                    player_id,
+                    reset_at
+                )
+                VALUES (%s, %s)
+                """,
+                (player.player_id, reset_at)
+            )
+
+        if reset_hash:
+            cursor.execute(
+                """
+                INSERT INTO dink_identity_resets (
+                    dink_account_hash,
+                    reset_at
+                )
+                VALUES (%s, %s)
+                """,
+                (account_hash, reset_at)
+            )
+
+        conn.commit()
+
+    assert database.count_dink_identity_observations(
+        account_hash,
+        "Reset Tester"
+    ) == 0
+
+    assert database.count_dink_hash_observations(
+        account_hash
+    ) == 0
+
+    assert database.get_pending_dink_events_by_hash(
+        account_hash
+    ) == []
+
+    for number, boss in enumerate(
+        ("Goblin", "Man", "Spider"),
+        start=1
+    ):
+        result = dink.ingest_dink_event({
+            "playerName": "Reset Tester",
+            "dinkAccountHash": account_hash,
+            "type": "KILL_COUNT",
+            "extra": {
+                "boss": boss,
+                "killCount": 1
+            }
+        })
+
+        assert result["observations"] == number
+
+        if number < 3:
+            assert result["status"] == "PENDING"
+            assert result["player_id"] is None
+        else:
+            assert result["status"] == "LINKED"
+            assert result["player_id"] == player.player_id
+
+        assert database.count_dink_identity_observations(
+            account_hash,
+            "Reset Tester"
+        ) == number
+
+        assert database.count_dink_hash_observations(
+            account_hash
+        ) == number
+
+    identity = database.get_dink_identity_by_hash(
+        account_hash
+    )
+
+    assert identity[1] == player.player_id
+    assert identity[3] == "LINKED"
+
+    assert database.get_pending_dink_events_by_hash(
+        account_hash
+    ) == []
+
+    with database.connect() as conn:
+        cursor = conn.cursor()
+
+        cursor.execute(
+            """
+            SELECT *
+            FROM dink_events
+            WHERE event_fingerprint LIKE
+                'historical-reset-event-%'
+            ORDER BY event_id
+            """
+        )
+
+        assert cursor.fetchall() == historical_events

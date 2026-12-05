@@ -594,5 +594,5 @@ def remove_team_webhook(team_id):
 @admin_required
 def delete_team(team_id):
     remove_team(team_id)
-    flash('Team deleted successfully!', 'success')
+    flash('Team deleted successfully! Player registrations preserved.', 'success')
     return redirect(url_for('team_routes.team_list'))

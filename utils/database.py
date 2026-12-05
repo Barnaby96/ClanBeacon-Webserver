@@ -815,6 +815,23 @@ def ensure_schema():
         ''')
 
         cursor.execute('''
+            CREATE TABLE IF NOT EXISTS player_identity_resets (
+                player_id INTEGER PRIMARY KEY,
+                reset_at TIMESTAMPTZ NOT NULL,
+                FOREIGN KEY (player_id)
+                    REFERENCES players(player_id)
+                    ON DELETE CASCADE
+            )
+        ''')
+
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS dink_identity_resets (
+                dink_account_hash TEXT PRIMARY KEY,
+                reset_at TIMESTAMPTZ NOT NULL
+            )
+        ''')
+
+        cursor.execute('''
             CREATE UNIQUE INDEX IF NOT EXISTS
                 idx_dink_identities_linked_player
             ON dink_identities (player_id)
@@ -1980,7 +1997,8 @@ def soft_delete_bingo_history_record(
 
     return row is not None
 
-def reset_bingo_event_data():
+def reset_bingo_event_data(*, expected_competition_id=None):
+    """Clear current event data without destroying registered identities."""
     tables_to_clear = [
         "bingo_config",
         "chats",
@@ -2009,66 +2027,64 @@ def reset_bingo_event_data():
         "tiles",
         "wom_condition_state",
         "wom_metric_state",
-        "wom_refresh_audit"
+        "wom_poll_slots",
+        "wom_refresh_audit",
     ]
 
     table_list = ", ".join(tables_to_clear)
 
     with connect() as conn:
         cursor = conn.cursor()
-
+        _lock_dink_identity_transaction(cursor, exclusive=True)
+        # Serialise configuration changes with the reset, including the
+        # case where the configuration row has not yet been created.
+        cursor.execute("LOCK TABLE bingo_config IN ACCESS EXCLUSIVE MODE")
         cursor.execute(
-            '''
-            UPDATE dink_identities
-            SET
-                player_id = NULL,
-                status = 'PENDING',
-                linked_at = NULL
-            WHERE player_id IS NOT NULL
-               OR status != 'PENDING'
-               OR linked_at IS NOT NULL
-            '''
+            """
+            SELECT wom_competition_id, wom_competition_starts_at,
+                   wom_competition_ends_at, clock_timestamp()
+            FROM bingo_config WHERE config_id = 1
+            """
         )
+        competition = cursor.fetchone()
+        current_id = competition[0] if competition is not None else None
+        if expected_competition_id is not None and (
+            current_id is None
+            or str(current_id) != str(expected_competition_id)
+        ):
+            raise ValueError("The configured competition has changed. Refresh the page.")
+        if competition is not None:
+            competition_id, starts_at, ends_at, now = competition
+            if any(value is not None for value in (competition_id, starts_at, ends_at)):
+                if starts_at is None or ends_at is None or starts_at >= ends_at:
+                    raise ValueError("Competition timing is incomplete or invalid. Reset refused.")
+                if starts_at <= now < ends_at:
+                    raise ValueError("Bingo event data cannot be reset during an active event.")
 
+        # Do not recycle event identifiers: delayed requests must not
+        # address a different event or evidence row after the reset.
         cursor.execute(
-            '''
-            UPDATE users
-            SET player_id = NULL
-            WHERE player_id IS NOT NULL
-            '''
-        )
-
-        cursor.execute(
-            f'''
+            f"""
             TRUNCATE TABLE {table_list}
-            RESTART IDENTITY
-            '''
+            CONTINUE IDENTITY
+            """
         )
 
+        # Registration belongs to the character, not to the event roster.
+        # Detach every player before deleting teams (the FK cascades).
         cursor.execute(
-            '''
-            DELETE FROM players
-            '''
+            """
+            UPDATE players
+            SET team_id = NULL,
+                deaths = 0,
+                gp_gained = 0,
+                tiles_completed = 0,
+                pet_count = 0,
+                player_points = 0
+            """
         )
 
-        cursor.execute(
-            '''
-            DELETE FROM teams
-            '''
-        )
-
-        cursor.execute(
-            '''
-            ALTER SEQUENCE players_player_id_seq RESTART WITH 1
-            '''
-        )
-
-        cursor.execute(
-            '''
-            ALTER SEQUENCE teams_team_id_seq RESTART WITH 1
-            '''
-        )
-
+        cursor.execute("DELETE FROM teams")
         conn.commit()
 
 
@@ -3816,7 +3832,15 @@ def preview_wom_competition_import(
     with connect() as conn:
         cursor = conn.cursor()
 
+        # An empty mapping is supported for configuration-only setup, but
+        # never as an instruction to remove an existing roster.
+        if not any(teams.values()):
+            cursor.execute("SELECT EXISTS (SELECT 1 FROM players WHERE team_id IS NOT NULL)")
+            if cursor.fetchone()[0] or teams:
+                raise ValueError("A WOM import must contain at least one participant.")
+
         team_ids_by_name = {}
+        imported_player_ids = []
 
         for team_name in teams:
             cursor.execute(
@@ -3957,6 +3981,8 @@ def preview_wom_competition_import(
                         })
                         continue
 
+                imported_player_ids.append(player_row[0])
+
                 if existing_player_name != player_name:
                     plan["players_to_update"].append({
                         "player_name": existing_player_name,
@@ -3999,6 +4025,26 @@ def preview_wom_competition_import(
                             "current_team_name": current_team_name,
                             "new_team_name": team_name
                         })
+
+        # Show removals in the existing membership-change preview.
+        # Do not propose destructive membership changes for a conflicting plan.
+        if not plan["conflicts"]:
+            cursor.execute(
+                '''
+                SELECT p.player_name, t.team_name
+                FROM players p
+                JOIN teams t ON t.team_id = p.team_id
+                WHERE NOT (p.player_id = ANY(%s::integer[]))
+                ORDER BY LOWER(p.player_name), p.player_id
+                ''',
+                (imported_player_ids,)
+            )
+            for player_name, team_name in cursor.fetchall():
+                plan["memberships_to_update"].append({
+                    "player_name": player_name,
+                    "current_team_name": team_name,
+                    "new_team_name": "Unassigned (not in WOM roster)"
+                })
 
         cursor.execute(
             '''
@@ -4098,6 +4144,16 @@ def import_wom_competition(
     with connect() as conn:
         cursor = conn.cursor()
 
+        _lock_dink_identity_transaction(cursor, exclusive=True)
+
+        if not any(teams.values()):
+            # Prevent assignments being added between the empty-roster
+            # check and commit. The preview uses a separate read connection.
+            cursor.execute("LOCK TABLE players IN SHARE ROW EXCLUSIVE MODE")
+            cursor.execute("SELECT EXISTS (SELECT 1 FROM players WHERE team_id IS NOT NULL)")
+            if cursor.fetchone()[0] or teams:
+                raise ValueError("A WOM import must contain at least one participant.")
+
         plan = preview_wom_competition_import(
             competition_id,
             teams,
@@ -4116,6 +4172,7 @@ def import_wom_competition(
         teams_created = 0
         players_created = 0
         players_reused = 0
+        imported_player_ids = []
 
         for team_name, player_names in teams.items():
             cursor.execute(
@@ -4194,6 +4251,7 @@ def import_wom_competition(
                             wom_player_id
                         )
                         VALUES (%s, 0, 0, 0, %s, 0, %s)
+                        RETURNING player_id
                         ''',
                         (
                             player_name,
@@ -4201,6 +4259,7 @@ def import_wom_competition(
                             wom_player_id
                         )
                     )
+                    player_id = cursor.fetchone()[0]
                     players_created += 1
 
                 else:
@@ -4227,6 +4286,22 @@ def import_wom_competition(
                     )
 
                     players_reused += 1
+
+                imported_player_ids.append(player_id)
+
+        # WOM owns membership; keep registration and every earned contribution.
+        # Match by the actual persisted player IDs, including WOM-backed renames.
+        if imported_player_ids:
+            cursor.execute(
+                '''
+                UPDATE players SET team_id = NULL
+                WHERE team_id IS NOT NULL
+                  AND NOT (player_id = ANY(%s::integer[]))
+                ''',
+                (imported_player_ids,)
+            )
+        elif teams:
+            raise ValueError("A WOM import must contain at least one participant.")
 
         cursor.execute(
             '''
@@ -4410,6 +4485,536 @@ def add_user(username, password):
         conn.commit()
 
 
+
+class DinkIdentityResetError(ValueError):
+    """Automatic Dink processing crossed an identity reset boundary."""
+
+
+def _lock_dink_identity_transaction(cursor, *, exclusive=False):
+    """Coordinate organiser unlinking with Dink identity transactions."""
+    if exclusive:
+        cursor.execute(
+            "SELECT pg_advisory_xact_lock(281151, 1)"
+        )
+    else:
+        cursor.execute(
+            "SELECT pg_advisory_xact_lock_shared(281151, 1)"
+        )
+
+
+def _dink_event_precedes_identity_reset(
+    cursor,
+    event_id,
+    player_id=None
+):
+    """Check both hash and character verification reset boundaries."""
+    if event_id is None:
+        return False
+
+    cursor.execute(
+        """
+        SELECT EXISTS (
+            SELECT 1
+            FROM dink_events AS event
+            WHERE event.event_id = %s
+              AND (
+                  EXISTS (
+                      SELECT 1
+                      FROM dink_identity_resets AS hash_reset
+                      WHERE hash_reset.dink_account_hash =
+                          event.dink_account_hash
+                        AND event.received_at <= hash_reset.reset_at
+                  )
+                  OR EXISTS (
+                      SELECT 1
+                      FROM player_identity_resets AS player_reset
+                      JOIN players AS reset_player
+                        ON reset_player.player_id =
+                            player_reset.player_id
+                      WHERE (
+                          player_reset.player_id = %s
+                          OR player_reset.player_id = event.player_id
+                          OR LOWER(reset_player.player_name) =
+                              LOWER(event.player_name)
+                      )
+                        AND event.received_at <= player_reset.reset_at
+                  )
+              )
+        )
+        """,
+        (event_id, player_id)
+    )
+
+    return cursor.fetchone()[0]
+
+
+def get_dashboard_character_unlink_states():
+    """Return confirmation snapshots and current unlink eligibility."""
+    with connect() as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            """
+            SELECT
+                u.user_id,
+                u.username,
+                p.player_id,
+                p.player_name,
+                r.reset_at,
+                CASE
+                    WHEN c.wom_competition_id IS NULL
+                     AND c.wom_competition_starts_at IS NULL
+                     AND c.wom_competition_ends_at IS NULL
+                    THEN TRUE
+                    WHEN c.wom_competition_starts_at IS NOT NULL
+                     AND c.wom_competition_ends_at IS NOT NULL
+                     AND c.wom_competition_starts_at <
+                         c.wom_competition_ends_at
+                    THEN (
+                        clock_timestamp() <
+                            c.wom_competition_starts_at
+                        OR clock_timestamp() >=
+                            c.wom_competition_ends_at
+                    )
+                    ELSE FALSE
+                END AS unlink_allowed
+            FROM users AS u
+            JOIN players AS p ON p.player_id = u.player_id
+            LEFT JOIN player_identity_resets AS r
+                ON r.player_id = p.player_id
+            LEFT JOIN bingo_config AS c ON c.config_id = 1
+            ORDER BY u.user_id
+            """
+        )
+        return cursor.fetchall()
+
+
+def unlink_dashboard_character(
+    user_id,
+    expected_player_id,
+    *,
+    confirmation=None
+):
+    """Remove account associations without deleting player or event data.
+
+    This helper is intended for authorised organiser operations only.
+    The calling route must enforce authorisation and CSRF protection.
+    """
+    if expected_player_id is None:
+        raise ValueError("A linked character must be selected.")
+
+    with connect() as conn:
+        cursor = conn.cursor()
+        _lock_dink_identity_transaction(cursor, exclusive=True)
+
+        # Prevent competition configuration changes during the operation.
+        cursor.execute("LOCK TABLE bingo_config IN SHARE MODE")
+
+        cursor.execute(
+            """
+            SELECT
+                wom_competition_id,
+                wom_competition_starts_at,
+                wom_competition_ends_at
+            FROM bingo_config
+            WHERE config_id = 1
+            """
+        )
+        competition = cursor.fetchone()
+
+        cursor.execute(
+            """
+            SELECT username, player_id
+            FROM users
+            WHERE user_id = %s
+            FOR UPDATE
+            """,
+            (user_id,)
+        )
+        user = cursor.fetchone()
+
+        if user is None:
+            raise ValueError("Dashboard user not found.")
+
+        username, current_player_id = user
+
+        if current_player_id is None:
+            raise ValueError(
+                "This dashboard account is already unlinked."
+            )
+
+        if current_player_id != expected_player_id:
+            raise ValueError(
+                "The linked character has changed. Refresh the page."
+            )
+
+        cursor.execute(
+            """
+            SELECT player_name
+            FROM players
+            WHERE player_id = %s
+            FOR UPDATE
+            """,
+            (current_player_id,)
+        )
+        player = cursor.fetchone()
+
+        if player is None:
+            raise ValueError("Linked character could not be found.")
+
+        player_name = player[0]
+
+        if confirmation is not None:
+            if (
+                confirmation["username"] != username
+                or confirmation["player_name"] != player_name
+            ):
+                raise ValueError(
+                    "The account or character has changed. Refresh the page."
+                )
+
+            # The player row is already locked. Compare the signed
+            # form's reset boundary inside this transaction.
+            cursor.execute(
+                """
+                SELECT (
+                    SELECT reset_at
+                    FROM player_identity_resets
+                    WHERE player_id = %s
+                ) IS NOT DISTINCT FROM %s::timestamptz
+                """,
+                (
+                    current_player_id,
+                    confirmation["reset_at"]
+                )
+            )
+
+            if not cursor.fetchone()[0]:
+                raise ValueError(
+                    "The character registration has changed. Refresh the page."
+                )
+
+        # Include identities associated with this player and pending
+        # observations claiming the same character name. Preserve
+        # unrelated identities and existing conflict evidence.
+        cursor.execute(
+            """
+            SELECT dink_account_hash, status
+            FROM dink_identities
+            WHERE player_id = %s
+               OR (
+                   player_id IS NULL
+                   AND status = 'PENDING'
+                   AND LOWER(observed_rsn) = LOWER(%s)
+               )
+            ORDER BY dink_account_hash
+            FOR UPDATE
+            """,
+            (
+                current_player_id,
+                player_name
+            )
+        )
+        identities = cursor.fetchall()
+
+        # Use database wall-clock time after acquiring the locks.
+        cursor.execute("SELECT clock_timestamp()")
+        reset_at = cursor.fetchone()[0]
+
+        if competition is not None:
+            competition_id, starts_at, ends_at = competition
+
+            if (
+                competition_id is not None
+                or starts_at is not None
+                or ends_at is not None
+            ):
+                if (
+                    starts_at is None
+                    or ends_at is None
+                    or starts_at >= ends_at
+                ):
+                    raise ValueError(
+                        "Competition timing is incomplete or invalid. "
+                        "Character unlinking is unavailable."
+                    )
+
+                if starts_at <= reset_at < ends_at:
+                    raise ValueError(
+                        "Characters cannot be unlinked during "
+                        "an active Bingo event."
+                    )
+
+        cursor.execute(
+            """
+            INSERT INTO player_identity_resets (
+                player_id,
+                reset_at
+            )
+            VALUES (%s, %s)
+            ON CONFLICT (player_id)
+            DO UPDATE SET reset_at = GREATEST(
+                player_identity_resets.reset_at,
+                EXCLUDED.reset_at
+            )
+            """,
+            (
+                current_player_id,
+                reset_at
+            )
+        )
+
+        removed_identities = 0
+        preserved_conflicts = 0
+
+        for dink_hash, status in identities:
+            cursor.execute(
+                """
+                INSERT INTO dink_identity_resets (
+                    dink_account_hash,
+                    reset_at
+                )
+                VALUES (%s, %s)
+                ON CONFLICT (dink_account_hash)
+                DO UPDATE SET reset_at = GREATEST(
+                    dink_identity_resets.reset_at,
+                    EXCLUDED.reset_at
+                )
+                """,
+                (
+                    dink_hash,
+                    reset_at
+                )
+            )
+
+            if status == "CONFLICT":
+                cursor.execute(
+                    """
+                    UPDATE dink_identities
+                    SET
+                        player_id = NULL,
+                        linked_at = NULL
+                    WHERE dink_account_hash = %s
+                      AND player_id = %s
+                      AND status = 'CONFLICT'
+                    """,
+                    (
+                        dink_hash,
+                        current_player_id
+                    )
+                )
+                preserved_conflicts += cursor.rowcount
+
+            else:
+                cursor.execute(
+                    """
+                    DELETE FROM dink_identities
+                    WHERE dink_account_hash = %s
+                      AND status != 'CONFLICT'
+                    """,
+                    (dink_hash,)
+                )
+                removed_identities += cursor.rowcount
+
+        cursor.execute(
+            """
+            UPDATE players
+            SET
+                discord_user_id = NULL,
+                discord_display_name = NULL,
+                discord_username = NULL
+            WHERE player_id = %s
+            """,
+            (current_player_id,)
+        )
+
+        if cursor.rowcount != 1:
+            raise ValueError("Character unlink could not be completed.")
+
+        cursor.execute(
+            """
+            UPDATE users
+            SET player_id = NULL
+            WHERE user_id = %s
+              AND player_id = %s
+            """,
+            (
+                user_id,
+                expected_player_id
+            )
+        )
+
+        if cursor.rowcount != 1:
+            raise ValueError(
+                "The linked character has changed. Refresh the page."
+            )
+
+        cursor.execute(
+            """
+            DELETE FROM dashboard_link_codes
+            WHERE user_id = %s
+            """,
+            (user_id,)
+        )
+
+        conn.commit()
+
+    return {
+        "user_id": user_id,
+        "username": username,
+        "player_id": current_player_id,
+        "player_name": player_name,
+        "removed_identities": removed_identities,
+        "preserved_conflicts": preserved_conflicts,
+        "reset_at": reset_at
+    }
+
+
+
+def switch_registered_character(
+    discord_user_id, expected_player_id, target_name, target_wom_player_id,
+    discord_display_name=None, discord_username=None, *, registration_started_at
+):
+    """Atomically switch a confirmed Discord registration between events.
+
+    The caller must authenticate the Discord user, resolve the target in WOM,
+    and obtain explicit confirmation. Team assignments and scoring are not
+    changed. A target with an existing ownership or Dink verification claim
+    requires organiser review instead of self-service takeover.
+    """
+    target_name = str(target_name or '').strip()
+    if not target_name or target_wom_player_id is None or registration_started_at is None:
+        raise ValueError("A verified WOM character and fresh confirmation are required.")
+    try:
+        target_wom_player_id = int(target_wom_player_id)
+    except (TypeError, ValueError):
+        raise ValueError("A valid WOM player ID is required.")
+    if target_wom_player_id <= 0 or expected_player_id is None:
+        raise ValueError("A valid current registration and WOM player ID are required.")
+
+    with connect() as conn:
+        cursor = conn.cursor()
+        _lock_dink_identity_transaction(cursor, exclusive=True)
+        cursor.execute("LOCK TABLE bingo_config IN SHARE MODE")
+        cursor.execute("""SELECT wom_competition_id, wom_competition_starts_at,
+                          wom_competition_ends_at FROM bingo_config WHERE config_id = 1""")
+        competition = cursor.fetchone()
+
+        # Match the existing dashboard-link user-first locking order. The
+        # exclusive player-table lock keeps player writes and row locks out
+        # of this transaction while the target is selected and transferred.
+        cursor.execute("SELECT user_id FROM users WHERE player_id = %s FOR UPDATE",
+                       (expected_player_id,))
+        account = cursor.fetchone()
+        cursor.execute("LOCK TABLE players IN EXCLUSIVE MODE")
+        cursor.execute("SELECT user_id FROM users WHERE player_id = %s", (expected_player_id,))
+        if cursor.fetchone() != account:
+            raise ValueError("Your dashboard association changed. Run /register again.")
+        cursor.execute("""SELECT player_name, wom_player_id, discord_user_id
+                          FROM players WHERE player_id = %s""", (expected_player_id,))
+        old = cursor.fetchone()
+        if old is None or old[2] != discord_user_id:
+            raise ValueError("Your registration changed. Run /register again.")
+        old_name, old_wom_id, _ = old
+        cursor.execute("SELECT clock_timestamp()")
+        now = cursor.fetchone()[0]
+        if registration_started_at > now:
+            raise ValueError("Invalid registration confirmation time.")
+        if competition is not None and any(v is not None for v in competition):
+            _, starts_at, ends_at = competition
+            if starts_at is None or ends_at is None or starts_at >= ends_at:
+                raise ValueError("Competition timing is incomplete or invalid. Character switching is unavailable.")
+            if starts_at <= now < ends_at:
+                raise ValueError("Characters cannot be switched during an active Bingo event.")
+        if old_name.casefold() == target_name.casefold() or old_wom_id == target_wom_player_id:
+            raise ValueError("This is your existing character, not a character switch.")
+
+        cursor.execute("""SELECT player_id, player_name, wom_player_id, discord_user_id
+                          FROM players WHERE wom_player_id = %s
+                             OR LOWER(BTRIM(player_name)) = LOWER(BTRIM(%s))
+                          ORDER BY player_id""", (target_wom_player_id, target_name))
+        candidates = cursor.fetchall()
+        if len(candidates) > 1:
+            raise ValueError("Conflicting character identities. Contact an organiser.")
+        target = candidates[0] if candidates else None
+        target_id = target[0] if target else None
+        if target is not None:
+            if target_id == expected_player_id or target[2] not in (None, target_wom_player_id):
+                raise ValueError("Conflicting WOM identity. Contact an organiser.")
+            if target[1].casefold() != target_name.casefold():
+                raise ValueError("The character name differs from the stored WOM identity. Contact an organiser.")
+            if target[3] is not None:
+                raise ValueError("That character is already linked to a Discord account.")
+            cursor.execute("SELECT 1 FROM users WHERE player_id = %s", (target_id,))
+            if cursor.fetchone() is not None:
+                raise ValueError("That character is already linked to a dashboard account.")
+        cursor.execute("""SELECT 1 FROM player_identity_resets
+                          WHERE player_id IN (%s, %s) AND reset_at >= %s""",
+                       (expected_player_id, target_id, registration_started_at))
+        if cursor.fetchone() is not None:
+            raise ValueError("A character registration changed. Run /register again.")
+
+        # Do not let self-service switching override an existing Dink claim,
+        # even where the target has no Discord or dashboard association.
+        cursor.execute("""SELECT 1 FROM dink_identities
+                          WHERE status IN ('LINKED', 'CONFLICT')
+                            AND (player_id = %s OR LOWER(observed_rsn) = LOWER(%s))""",
+                       (target_id, target_name))
+        if cursor.fetchone() is not None:
+            raise ValueError("That character has an existing Dink identity claim. Contact an organiser.")
+        if target is None:
+            cursor.execute("""INSERT INTO players (player_name, deaths, gp_gained,
+                                  tiles_completed, team_id, pet_count, wom_player_id)
+                              VALUES (%s, 0, 0, 0, NULL, 0, %s) RETURNING player_id""",
+                           (target_name, target_wom_player_id))
+            target_id = cursor.fetchone()[0]
+
+        # Use the same verification boundaries as the organiser unlink.
+        # Reset pending observations on the destination as well, so events
+        # received before this switch cannot satisfy fresh verification.
+        for player_id, name in ((expected_player_id, old_name), (target_id, target_name)):
+            cursor.execute("""INSERT INTO player_identity_resets (player_id, reset_at)
+                              VALUES (%s, %s) ON CONFLICT (player_id) DO UPDATE
+                              SET reset_at = GREATEST(player_identity_resets.reset_at, EXCLUDED.reset_at)""",
+                           (player_id, now))
+            cursor.execute("""SELECT dink_account_hash, status FROM dink_identities
+                              WHERE player_id = %s OR (player_id IS NULL AND status = 'PENDING'
+                                    AND LOWER(observed_rsn) = LOWER(%s))
+                              ORDER BY dink_account_hash FOR UPDATE""", (player_id, name))
+            for dink_hash, status in cursor.fetchall():
+                cursor.execute("""INSERT INTO dink_identity_resets (dink_account_hash, reset_at)
+                                  VALUES (%s, %s) ON CONFLICT (dink_account_hash) DO UPDATE
+                                  SET reset_at = GREATEST(dink_identity_resets.reset_at, EXCLUDED.reset_at)""",
+                               (dink_hash, now))
+                if status == 'CONFLICT':
+                    cursor.execute("""UPDATE dink_identities SET player_id = NULL, linked_at = NULL
+                                      WHERE dink_account_hash = %s AND player_id = %s""", (dink_hash, player_id))
+                else:
+                    cursor.execute("DELETE FROM dink_identities WHERE dink_account_hash = %s", (dink_hash,))
+
+        cursor.execute("""UPDATE players SET discord_user_id = NULL,
+                              discord_display_name = NULL, discord_username = NULL
+                          WHERE player_id = %s AND discord_user_id = %s""",
+                       (expected_player_id, discord_user_id))
+        if cursor.rowcount != 1:
+            raise ValueError("Your registration changed. Run /register again.")
+        cursor.execute("""UPDATE players SET discord_user_id = %s, discord_display_name = %s,
+                              discord_username = %s, wom_player_id = COALESCE(wom_player_id, %s)
+                          WHERE player_id = %s AND discord_user_id IS NULL""",
+                       (discord_user_id, discord_display_name, discord_username, target_wom_player_id, target_id))
+        if cursor.rowcount != 1:
+            raise ValueError("The target registration changed. Run /register again.")
+        if account is not None:
+            cursor.execute("UPDATE users SET player_id = %s WHERE user_id = %s AND player_id = %s",
+                           (target_id, account[0], expected_player_id))
+            if cursor.rowcount != 1:
+                raise ValueError("Your dashboard association changed. Run /register again.")
+            cursor.execute("DELETE FROM dashboard_link_codes WHERE user_id = %s", (account[0],))
+        conn.commit()
+    return {"old_player_id": expected_player_id, "old_player_name": old_name,
+            "player_id": target_id, "player_name": target_name,
+            "dashboard_linked": account is not None, "reset_at": now}
+
+
 def create_dashboard_link_code(user_id):
     raw_code = secrets.token_hex(6).upper()
     display_code = (
@@ -4430,6 +5035,7 @@ def create_dashboard_link_code(user_id):
             SELECT player_id
             FROM users
             WHERE user_id = %s
+            FOR UPDATE
             ''',
             (user_id,)
         )
@@ -4489,18 +5095,13 @@ def redeem_dashboard_link_code(
     with connect() as conn:
         cursor = conn.cursor()
 
+        # Locate the candidate account without locking the code.
         cursor.execute(
             '''
-            SELECT
-                dlc.user_id,
-                u.username,
-                u.player_id
-            FROM dashboard_link_codes dlc
-            INNER JOIN users u
-                ON u.user_id = dlc.user_id
-            WHERE dlc.code_hash = %s
-              AND dlc.expires_at > CURRENT_TIMESTAMP
-            FOR UPDATE
+            SELECT user_id
+            FROM dashboard_link_codes
+            WHERE code_hash = %s
+              AND expires_at > clock_timestamp()
             ''',
             (code_hash,)
         )
@@ -4512,8 +5113,45 @@ def redeem_dashboard_link_code(
             )
 
         dashboard_user_id = link_code[0]
-        dashboard_username = link_code[1]
-        existing_player_id = link_code[2]
+
+        # Use the same user-first locking order as code creation
+        # and organiser unlinking.
+        cursor.execute(
+            '''
+            SELECT username, player_id
+            FROM users
+            WHERE user_id = %s
+            FOR UPDATE
+            ''',
+            (dashboard_user_id,)
+        )
+        dashboard_user = cursor.fetchone()
+
+        if dashboard_user is None:
+            raise ValueError(
+                "That dashboard link code is invalid or has expired."
+            )
+
+        # Revalidate the exact code after acquiring the user lock.
+        # It may have been replaced, consumed or revoked whilst waiting.
+        cursor.execute(
+            '''
+            SELECT user_id
+            FROM dashboard_link_codes
+            WHERE user_id = %s
+              AND code_hash = %s
+              AND expires_at > clock_timestamp()
+            FOR UPDATE
+            ''',
+            (dashboard_user_id, code_hash)
+        )
+
+        if cursor.fetchone() is None:
+            raise ValueError(
+                "That dashboard link code is invalid or has expired."
+            )
+
+        dashboard_username, existing_player_id = dashboard_user
 
         if existing_player_id is not None:
             raise ValueError(
@@ -4997,7 +5635,22 @@ def add_team(team_name, team_points, team_webhook):
 def remove_team(team_id):
     with connect() as conn:
         cursor = conn.cursor()
+        _lock_dink_identity_transaction(cursor, exclusive=True)
+        # Lock the referenced team before detaching its roster. This also
+        # prevents a concurrent FK-backed assignment from slipping between
+        # the UPDATE and the DELETE and being removed by the cascade.
+        cursor.execute(
+            "SELECT team_id FROM teams WHERE team_id = %s FOR UPDATE",
+            (team_id,)
+        )
+        if cursor.fetchone() is None:
+            return
+        cursor.execute(
+            "UPDATE players SET team_id = NULL WHERE team_id = %s",
+            (team_id,)
+        )
         cursor.execute("DELETE FROM teams WHERE team_id = %s", (team_id,))
+        conn.commit()
 
 
 def get_teams():
@@ -5135,7 +5788,13 @@ def rename_player(old_player_name, new_player_name):
 def remove_player(player_id):
     with connect() as conn:
         cursor = conn.cursor()
-        cursor.execute("DELETE FROM players WHERE player_id = %s", (player_id,))
+        # Removing an event participant must not revoke registration.
+        _lock_dink_identity_transaction(cursor, exclusive=True)
+        cursor.execute(
+            "UPDATE players SET team_id = NULL WHERE player_id = %s",
+            (player_id,)
+        )
+        conn.commit()
 
 
 def get_players():
@@ -5266,34 +5925,110 @@ def get_player_by_discord_user_id(discord_user_id):
         )
         return cursor.fetchone()
 
+def get_discord_registration_started_at():
+    """Return the database clock for a new registration attempt."""
+    with connect() as conn:
+        cursor = conn.cursor()
+        cursor.execute("SELECT clock_timestamp()")
+        return cursor.fetchone()[0]
+
+
 def link_player_to_discord(
     player_id,
     discord_user_id,
     discord_display_name=None,
-    discord_username=None
+    discord_username=None,
+    *,
+    refresh_only=False,
+    registration_started_at=None
 ):
-    with connect() as conn:
-        cursor = conn.cursor()
-        cursor.execute(
-            """
-            UPDATE players
-            SET discord_user_id = %s,
-                discord_display_name = %s,
-                discord_username = %s
-            WHERE player_id = %s
-              AND (
-                  discord_user_id IS NULL
-                  OR discord_user_id = %s
-              )
-            """,
-            (
-                discord_user_id,
-                discord_display_name,
-                discord_username,
-                player_id,
-                discord_user_id
+    """Link or refresh a Discord association and report success.
+
+    Command callers must supply their registration attempt timestamp.
+    A refresh must never recreate an association removed by an organiser.
+    """
+    from psycopg2.errors import UniqueViolation
+
+    try:
+        with connect() as conn:
+            cursor = conn.cursor()
+
+            # Serialise against the organiser unlink transaction.
+            cursor.execute(
+                """
+                SELECT discord_user_id
+                FROM players
+                WHERE player_id = %s
+                FOR UPDATE
+                """,
+                (player_id,)
             )
-        )
+            player = cursor.fetchone()
+
+            if player is None:
+                return False
+
+            existing_discord_id = player[0]
+
+            if refresh_only:
+                if existing_discord_id != discord_user_id:
+                    return False
+            elif (
+                existing_discord_id is not None
+                and existing_discord_id != discord_user_id
+            ):
+                return False
+
+            # Check the reset in a separate statement after locking
+            # the player so that a concurrent unlink is visible.
+            if registration_started_at is not None:
+                cursor.execute(
+                    """
+                    SELECT 1
+                    FROM player_identity_resets
+                    WHERE player_id = %s
+                      AND reset_at >= %s
+                    """,
+                    (
+                        player_id,
+                        registration_started_at
+                    )
+                )
+
+                if cursor.fetchone() is not None:
+                    return False
+
+            cursor.execute(
+                """
+                UPDATE players
+                SET discord_user_id = %s,
+                    discord_display_name = %s,
+                    discord_username = %s
+                WHERE player_id = %s
+                  AND (
+                      discord_user_id = %s
+                      OR (
+                          NOT %s
+                          AND discord_user_id IS NULL
+                      )
+                  )
+                """,
+                (
+                    discord_user_id,
+                    discord_display_name,
+                    discord_username,
+                    player_id,
+                    discord_user_id,
+                    refresh_only
+                )
+            )
+
+            return cursor.rowcount == 1
+
+    except UniqueViolation:
+        # A concurrent registration may have claimed this Discord ID
+        # for another character. The transaction is rolled back.
+        return False
 
 def record_dink_auth_failure(
     failure_reason,
@@ -5528,6 +6263,22 @@ def count_dink_identity_observations(
             WHERE dink_account_hash = %s
               AND lower(player_name) = lower(%s)
               AND duplicate_of_event_id IS NULL
+              AND NOT EXISTS (
+                  SELECT 1
+                  FROM dink_identity_resets AS hash_reset
+                  WHERE hash_reset.dink_account_hash =
+                      dink_events.dink_account_hash
+                    AND dink_events.received_at <= hash_reset.reset_at
+              )
+              AND NOT EXISTS (
+                  SELECT 1
+                  FROM player_identity_resets AS player_reset
+                  JOIN players AS reset_player
+                    ON reset_player.player_id = player_reset.player_id
+                  WHERE LOWER(reset_player.player_name) =
+                      LOWER(dink_events.player_name)
+                    AND dink_events.received_at <= player_reset.reset_at
+              )
             ''',
             (
                 dink_account_hash,
@@ -5545,6 +6296,22 @@ def count_dink_hash_observations(dink_account_hash):
             FROM dink_events
             WHERE dink_account_hash = %s
               AND duplicate_of_event_id IS NULL
+              AND NOT EXISTS (
+                  SELECT 1
+                  FROM dink_identity_resets AS hash_reset
+                  WHERE hash_reset.dink_account_hash =
+                      dink_events.dink_account_hash
+                    AND dink_events.received_at <= hash_reset.reset_at
+              )
+              AND NOT EXISTS (
+                  SELECT 1
+                  FROM player_identity_resets AS player_reset
+                  JOIN players AS reset_player
+                    ON reset_player.player_id = player_reset.player_id
+                  WHERE LOWER(reset_player.player_name) =
+                      LOWER(dink_events.player_name)
+                    AND dink_events.received_at <= player_reset.reset_at
+              )
             ''',
             (dink_account_hash,)
         )
@@ -5552,10 +6319,18 @@ def count_dink_hash_observations(dink_account_hash):
 
 def record_pending_dink_identity(
     dink_account_hash,
-    player_name
+    player_name,
+    *,
+    event_id=None
     ):
     with connect() as conn:
         cursor = conn.cursor()
+        _lock_dink_identity_transaction(cursor)
+
+        if _dink_event_precedes_identity_reset(
+            cursor, event_id
+        ):
+            return 'PENDING'
 
         cursor.execute(
             '''
@@ -5625,6 +6400,7 @@ def manually_link_dink_identity(
 ):
     with connect() as conn:
         cursor = conn.cursor()
+        _lock_dink_identity_transaction(cursor)
 
         cursor.execute(
             '''
@@ -5733,10 +6509,22 @@ def manually_link_dink_identity(
 def try_link_dink_identity(
     dink_account_hash,
     player_name,
-    required_observations=3
+    required_observations=3,
+    *,
+    event_id=None
     ):
     with connect() as conn:
         cursor = conn.cursor()
+        _lock_dink_identity_transaction(cursor)
+
+        if _dink_event_precedes_identity_reset(
+            cursor, event_id
+        ):
+            return {
+                'status': 'PENDING',
+                'observations': 0,
+                'player_id': None
+            }
 
         cursor.execute(
             '''
@@ -5795,6 +6583,22 @@ def try_link_dink_identity(
             WHERE dink_account_hash = %s
               AND lower(player_name) = lower(%s)
               AND duplicate_of_event_id IS NULL
+              AND NOT EXISTS (
+                  SELECT 1
+                  FROM dink_identity_resets AS hash_reset
+                  WHERE hash_reset.dink_account_hash =
+                      dink_events.dink_account_hash
+                    AND dink_events.received_at <= hash_reset.reset_at
+              )
+              AND NOT EXISTS (
+                  SELECT 1
+                  FROM player_identity_resets AS player_reset
+                  JOIN players AS reset_player
+                    ON reset_player.player_id = player_reset.player_id
+                  WHERE LOWER(reset_player.player_name) =
+                      LOWER(dink_events.player_name)
+                    AND dink_events.received_at <= player_reset.reset_at
+              )
             ''',
             (
                 dink_account_hash,
@@ -6207,6 +7011,12 @@ def update_dink_event_identity(
 ):
     with connect() as conn:
         cursor = conn.cursor()
+        _lock_dink_identity_transaction(cursor)
+
+        if _dink_event_precedes_identity_reset(
+            cursor, event_id, player_id
+        ):
+            return False
 
         _update_dink_event_identity(
             cursor=cursor,
@@ -6216,6 +7026,7 @@ def update_dink_event_identity(
         )
 
         conn.commit()
+        return True
 
 
 def _record_staff_review_decision(
@@ -11581,6 +12392,32 @@ def get_pending_dink_events_by_hash(dink_account_hash):
             WHERE dink_account_hash = %s
               AND status = 'PENDING_IDENTITY'
               AND duplicate_of_event_id IS NULL
+              AND NOT EXISTS (
+                  SELECT 1
+                  FROM dink_identity_resets AS hash_reset
+                  WHERE hash_reset.dink_account_hash =
+                      dink_events.dink_account_hash
+                    AND dink_events.received_at <= hash_reset.reset_at
+              )
+              AND NOT EXISTS (
+                  SELECT 1
+                  FROM player_identity_resets AS player_reset
+                  JOIN players AS reset_player
+                    ON reset_player.player_id = player_reset.player_id
+                  WHERE LOWER(reset_player.player_name) =
+                      LOWER(dink_events.player_name)
+                    AND dink_events.received_at <= player_reset.reset_at
+              )
+              AND NOT EXISTS (
+                  SELECT 1
+                  FROM dink_identities AS linked_identity
+                  JOIN player_identity_resets AS linked_reset
+                    ON linked_reset.player_id = linked_identity.player_id
+                  WHERE linked_identity.dink_account_hash =
+                      dink_events.dink_account_hash
+                    AND linked_identity.status = 'LINKED'
+                    AND dink_events.received_at <= linked_reset.reset_at
+              )
             ORDER BY
                 received_at,
                 event_id
@@ -11779,6 +12616,20 @@ def process_dink_event_progress(
 ):
     with connect() as conn:
         cursor = conn.cursor()
+        _lock_dink_identity_transaction(cursor)
+
+        # Automatic processing must recheck the reset boundary,
+        # even when an event was selected before the unlink.
+        # Explicit staff review retains its existing validation.
+        if (
+            review_source is None
+            and _dink_event_precedes_identity_reset(
+                cursor, event_id, player_id
+            )
+        ):
+            raise DinkIdentityResetError(
+                "Dink event predates an identity verification reset."
+            )
 
         cursor.execute(
             '''
@@ -15679,6 +16530,23 @@ def reset_tables():
                 )
                 OR status != 'LINKED'
             )
+        )
+    ''')
+
+    cursor.execute('''
+        CREATE TABLE player_identity_resets (
+            player_id INTEGER PRIMARY KEY,
+            reset_at TIMESTAMPTZ NOT NULL,
+            FOREIGN KEY (player_id)
+                REFERENCES players(player_id)
+                ON DELETE CASCADE
+        )
+    ''')
+
+    cursor.execute('''
+        CREATE TABLE dink_identity_resets (
+            dink_account_hash TEXT PRIMARY KEY,
+            reset_at TIMESTAMPTZ NOT NULL
         )
     ''')
 
