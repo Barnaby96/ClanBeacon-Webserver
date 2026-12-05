@@ -72,3 +72,11 @@ utils/osrs_drop_source_access_registry.py text eol=lf
 utils/osrs_phase5_quest_resolver.py text eol=lf
 utils/osrs_phase6_curated_corrections.py text eol=lf
 utils/osrs_phase6_curated_corrections_batch02.py text eol=lf
+
+# Preserve historically approved CRLF source bytes (281.200).
+scripts/run_clanbeacon_regression.py -text
+tests/test_osrs_content_access.py -text
+utils/board_generation.py -text
+utils/osrs_quest_data.py -text
+utils/osrs_quest_requirements.py -text
+utils/osrs_tile_templates.py -text
